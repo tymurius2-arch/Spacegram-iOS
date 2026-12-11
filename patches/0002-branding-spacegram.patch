@@ -2084,18 +2084,26 @@ index bb35640b..0683fdd5 100644
      case apps
      case shortcuts
 diff --git a/submodules/TelegramUI/Sources/AppDelegate.swift b/submodules/TelegramUI/Sources/AppDelegate.swift
-index fe72c3ad..9fc19f4f 100644
+index fe72c3ad..a8aa0488 100644
 --- a/submodules/TelegramUI/Sources/AppDelegate.swift
 +++ b/submodules/TelegramUI/Sources/AppDelegate.swift
-@@ -363,6 +363,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
+@@ -363,6 +363,15 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
          precondition(!testIsLaunched)
          testIsLaunched = true
          NSLog("[SG.Launch] didFinishLaunching") // MARK: Swiftgram
++        SpacegramPlugins.shared.sendHandler = { [weak self] peerId, text in
++            DispatchQueue.main.async {
++                guard let context = self?.contextValue?.context else {
++                    return
++                }
++                let _ = context.engine.messages.enqueueOutgoingMessage(to: PeerId(peerId), replyTo: nil, content: .text(text, [])).start()
++            }
++        }
 +        SpacegramPlugins.shared.startEnabled()
          
          let _ = voipTokenPromise.get().start(next: { token in
              self.voipDeviceToken.set(.single(token))
-@@ -1067,7 +1068,6 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
+@@ -1067,7 +1076,6 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
                      PresentationAppIcon(isSGPro: true, name: "SGPro", imageName: "SGPro"),
                      PresentationAppIcon(isSGPro: true, name: "SGDay", imageName: "SGDay"),
                      PresentationAppIcon(isSGPro: true, name: "SGGold", imageName: "SGGold"),
@@ -2103,7 +2111,7 @@ index fe72c3ad..9fc19f4f 100644
                      PresentationAppIcon(name: "SGNeon", imageName: "SGNeon"),
                      PresentationAppIcon(name: "SGNeonBlue", imageName: "SGNeonBlue"),
                      PresentationAppIcon(name: "SGGlass", imageName: "SGGlass"),
-@@ -3780,6 +3780,8 @@ extension AppDelegate {
+@@ -3780,6 +3788,8 @@ extension AppDelegate {
      }
      
      func sendReceiptForVerification(primaryContext: AccountContext) async {

@@ -310,10 +310,10 @@ index b56740d4..4da69954 100644
      public var showRepostToStory: Bool
 diff --git a/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
 new file mode 100644
-index 00000000..1c764e90
+index 00000000..e94cfa9b
 --- /dev/null
 +++ b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
-@@ -0,0 +1,184 @@
+@@ -0,0 +1,210 @@
 +import Foundation
 +import JavaScriptCore
 +
@@ -335,6 +335,9 @@ index 00000000..1c764e90
 +    private var contexts: [String: JSContext] = [:]
 +    private var handlers: [String: [String: [JSValue]]] = [:]
 +    public private(set) var log: [String] = []
++    private let lock = NSRecursiveLock()
++    /// Выставляется приложением: отправка текста в чат (peerId как Int64) от имени активного аккаунта.
++    public var sendHandler: ((Int64, String) -> Void)?
 +
 +    private init() {}
 +
@@ -434,6 +437,10 @@ index 00000000..1c764e90
 +    }
 +
 +    private func append(_ line: String) {
++        self.lock.lock()
++        defer {
++            self.lock.unlock()
++        }
 +        self.log.append(line)
 +        if self.log.count > 200 {
 +            self.log.removeFirst(self.log.count - 200)
@@ -441,6 +448,10 @@ index 00000000..1c764e90
 +    }
 +
 +    private func load(_ id: String) {
++        self.lock.lock()
++        defer {
++            self.lock.unlock()
++        }
 +        if self.contexts[id] != nil {
 +            return
 +        }
@@ -460,6 +471,12 @@ index 00000000..1c764e90
 +        let setFn: @convention(block) (String, Any?) -> Void = { key, value in
 +            UserDefaults.standard.set(value, forKey: storageKey + key)
 +        }
++        let sendFn: @convention(block) (Double, String) -> Void = { [weak self] peerId, text in
++            guard let self = self, let handler = self.sendHandler else {
++                return
++            }
++            handler(Int64(peerId), text)
++        }
 +        let onFn: @convention(block) (String, JSValue) -> Void = { [weak self] event, callback in
 +            guard let self = self else {
 +                return
@@ -473,6 +490,7 @@ index 00000000..1c764e90
 +        let api = JSValue(newObjectIn: context)
 +        api?.setObject(logFn, forKeyedSubscript: "log" as NSString)
 +        api?.setObject(onFn, forKeyedSubscript: "on" as NSString)
++        api?.setObject(sendFn, forKeyedSubscript: "sendMessage" as NSString)
 +        api?.setObject("1.0", forKeyedSubscript: "version" as NSString)
 +        let storage = JSValue(newObjectIn: context)
 +        storage?.setObject(getFn, forKeyedSubscript: "get" as NSString)
@@ -485,12 +503,20 @@ index 00000000..1c764e90
 +    }
 +
 +    private func unload(_ id: String) {
++        self.lock.lock()
++        defer {
++            self.lock.unlock()
++        }
 +        self.contexts[id] = nil
 +        self.handlers[id] = nil
 +    }
 +
 +    /// Delivers an event to every enabled plugin that subscribed with `spacegram.on(event, fn)`.
 +    public func emit(_ event: String, payload: String) {
++        self.lock.lock()
++        defer {
++            self.lock.unlock()
++        }
 +        for (_, byEvent) in self.handlers {
 +            for callback in byEvent[event] ?? [] {
 +                callback.call(withArguments: [payload])
@@ -527,10 +553,10 @@ index 1474df55..5b7b7137 100644
              switch state.embeddedState {
 diff --git a/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift b/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift
 new file mode 100644
-index 00000000..b7e896eb
+index 00000000..daedb789
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,111 @@
 +import Foundation
 +import Postbox
 +import SGSimpleSettings
@@ -628,6 +654,34 @@ index 00000000..b7e896eb
 +func spacegramSendDelay() -> Double {
 +    return SGSimpleSettings.shared.spacegramDelayedSend ? 5.0 : 0.0
 +}
++
++/// Передаёт плагинам входящие личные сообщения (только свежие, чтобы не отвечать на старую историю при догрузке).
++func spacegramNotifyPlugins(_ messages: [Message]) {
++    let now = Int32(Date().timeIntervalSince1970)
++    for message in messages {
++        if !message.flags.contains(.Incoming) || now - message.timestamp > 90 {
++            continue
++        }
++        let isPrivate = message.id.peerId.namespace == Namespaces.Peer.CloudUser
++        let escaped = message.text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"").replacingOccurrences(of: "\n", with: "\\n").replacingOccurrences(of: "\r", with: "")
++        let payload = "{\"peerId\":\(message.id.peerId.toInt64()),\"messageId\":\(message.id.id),\"isPrivate\":\(isPrivate),\"outgoing\":false,\"text\":\"\(escaped)\"}"
++        SpacegramPlugins.shared.emit("message_in", payload: payload)
++    }
++}
+diff --git a/submodules/TelegramCore/Sources/State/AccountStateEventHub.swift b/submodules/TelegramCore/Sources/State/AccountStateEventHub.swift
+index f8bdba48..41002093 100644
+--- a/submodules/TelegramCore/Sources/State/AccountStateEventHub.swift
++++ b/submodules/TelegramCore/Sources/State/AccountStateEventHub.swift
+@@ -261,6 +261,9 @@ final class AccountStateEventHub {
+         let _ = (signal
+         |> deliverOn(self.queue)).start(next: { [weak self] messages in
+             if let strongSelf = self {
++                for item in messages {
++                    spacegramNotifyPlugins(item.0)
++                }
+                 strongSelf.notificationMessagesPipe.putNext(messages)
+             }
+         }, completed: {
 diff --git a/submodules/TelegramCore/Sources/State/ManagedAccountPresence.swift b/submodules/TelegramCore/Sources/State/ManagedAccountPresence.swift
 index 7256668b..514bc47c 100644
 --- a/submodules/TelegramCore/Sources/State/ManagedAccountPresence.swift
