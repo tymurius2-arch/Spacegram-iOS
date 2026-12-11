@@ -26,7 +26,7 @@ jobs:
           fi
 
       - name: Checkout Spacegram patches
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Fetch Swiftgram sources
         run: |
@@ -46,6 +46,9 @@ jobs:
             echo "Applying $p"
             git apply --whitespace=nowarn "$p"
           done
+
+      - name: Refresh fake provisioning profiles
+        run: python3 "$GITHUB_WORKSPACE/scripts/refresh_fake_profiles.py" "$SOURCE_DIR"
 
       - name: Select Xcode
         run: |
@@ -101,10 +104,12 @@ jobs:
         run: |
           set -ex
           mkdir -p "$GITHUB_WORKSPACE/out"
-          cp "$SOURCE_DIR"/bazel-out/applebin_ios-ios_arm*-opt-ST-*/bin/Telegram/Telegram.ipa "$GITHUB_WORKSPACE/out/Spacegram.ipa"
+          IPA=$(find "$SOURCE_DIR"/bazel-out/ -path '*/bin/Telegram/*.ipa' -type f | head -1)
+          echo "Found $IPA"
+          cp "$IPA" "$GITHUB_WORKSPACE/out/Spacegram.ipa"
 
       - name: Upload IPA
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: Spacegram-ipa-${{ github.run_number }}
           path: out/Spacegram.ipa
