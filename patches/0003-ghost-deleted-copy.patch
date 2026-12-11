@@ -1,0 +1,295 @@
+diff --git a/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift b/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
+index 2a7ab11..33e952e 100644
+--- a/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
++++ b/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
+@@ -26,6 +26,7 @@ import UndoUI
+ 
+ private enum SGControllerSection: Int32, SGItemListSection {
+     case search
++    case spacegram
+     case trending
+     case content
+     case tabs
+@@ -45,6 +46,12 @@ private enum SGControllerSection: Int32, SGItemListSection {
+ }
+ 
+ private enum SGBoolSetting: String {
++    case spacegramGhostNoRead
++    case spacegramGhostNoTyping
++    case spacegramGhostOffline
++    case spacegramGhostNoStoryView
++    case spacegramSaveDeleted
++    case spacegramBypassCopyProtection
+     case hidePhoneInSettings
+     case showTabNames
+     case showContactsTab
+@@ -154,6 +161,17 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
+     entries.append(.searchInput(id: id.count, section: .search, title: NSAttributedString(string: "🔍"), text: state.searchQuery ?? "", placeholder: strings.Common_Search))
+     
+     
++    // MARK: Spacegram
++    entries.append(.header(id: id.count, section: .spacegram, text: i18n("Spacegram.Ghost.Header", lang), badge: nil))
++    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramGhostNoRead, value: SGSimpleSettings.shared.spacegramGhostNoRead, text: i18n("Spacegram.GhostNoRead", lang), enabled: true))
++    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramGhostNoTyping, value: SGSimpleSettings.shared.spacegramGhostNoTyping, text: i18n("Spacegram.GhostNoTyping", lang), enabled: true))
++    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramGhostOffline, value: SGSimpleSettings.shared.spacegramGhostOffline, text: i18n("Spacegram.GhostOffline", lang), enabled: true))
++    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramGhostNoStoryView, value: SGSimpleSettings.shared.spacegramGhostNoStoryView, text: i18n("Spacegram.GhostNoStoryView", lang), enabled: true))
++    entries.append(.notice(id: id.count, section: .spacegram, text: i18n("Spacegram.Ghost.Notice", lang)))
++    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramSaveDeleted, value: SGSimpleSettings.shared.spacegramSaveDeleted, text: i18n("Spacegram.SaveDeleted", lang), enabled: true))
++    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramBypassCopyProtection, value: SGSimpleSettings.shared.spacegramBypassCopyProtection, text: i18n("Spacegram.BypassCopyProtection", lang), enabled: true))
++    entries.append(.notice(id: id.count, section: .spacegram, text: i18n("Spacegram.SaveDeleted.Notice", lang)))
++    
+     if SGSimpleSettings.shared.canUseNY {
+         entries.append(.header(id: id.count, section: .trending, text: i18n("Settings.NY.Header", lang), badge: newStr))
+         entries.append(.toggle(id: id.count, section: .trending, settingName: .nyStyleSnow, value: SGSimpleSettings.shared.nyStyle == SGSimpleSettings.NYStyle.snow.rawValue, text: i18n("Settings.NY.Style.snow", lang), enabled: true))
+@@ -427,6 +445,18 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
+             SGSimpleSettings.shared.uploadSpeedBoost = value
+         case .hideReactions:
+             SGSimpleSettings.shared.hideReactions = value
++        case .spacegramGhostNoRead:
++            SGSimpleSettings.shared.spacegramGhostNoRead = value
++        case .spacegramGhostNoTyping:
++            SGSimpleSettings.shared.spacegramGhostNoTyping = value
++        case .spacegramGhostOffline:
++            SGSimpleSettings.shared.spacegramGhostOffline = value
++        case .spacegramGhostNoStoryView:
++            SGSimpleSettings.shared.spacegramGhostNoStoryView = value
++        case .spacegramSaveDeleted:
++            SGSimpleSettings.shared.spacegramSaveDeleted = value
++        case .spacegramBypassCopyProtection:
++            SGSimpleSettings.shared.spacegramBypassCopyProtection = value
+         case .showRepostToStory:
+             SGSimpleSettings.shared.showRepostToStoryV2 = value
+         case .contextShowSelectFromUser:
+diff --git a/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift b/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
+index b56740d..6e55938 100644
+--- a/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
++++ b/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
+@@ -97,6 +97,12 @@ public class SGSimpleSettings {
+     }
+     
+     public enum Keys: String, CaseIterable {
++        case spacegramGhostNoRead
++        case spacegramGhostNoTyping
++        case spacegramGhostOffline
++        case spacegramGhostNoStoryView
++        case spacegramSaveDeleted
++        case spacegramBypassCopyProtection
+         case hidePhoneInSettings
+         case showTabNames
+         case startTelescopeWithRearCam
+@@ -260,6 +266,12 @@ public class SGSimpleSettings {
+     }
+     
+     public static let defaultValues: [String: Any] = [
++        Keys.spacegramGhostNoRead.rawValue: false,
++        Keys.spacegramGhostNoTyping.rawValue: false,
++        Keys.spacegramGhostOffline.rawValue: false,
++        Keys.spacegramGhostNoStoryView.rawValue: false,
++        Keys.spacegramSaveDeleted.rawValue: true,
++        Keys.spacegramBypassCopyProtection.rawValue: false,
+         Keys.hidePhoneInSettings.rawValue: true,
+         Keys.showTabNames.rawValue: true,
+         Keys.startTelescopeWithRearCam.rawValue: false,
+@@ -427,6 +439,26 @@ public class SGSimpleSettings {
+     @UserDefault(key: Keys.hideReactions.rawValue)
+     public var hideReactions: Bool
+ 
++    // MARK: Spacegram
++    @UserDefault(key: Keys.spacegramGhostNoRead.rawValue)
++    public var spacegramGhostNoRead: Bool
++
++    @UserDefault(key: Keys.spacegramGhostNoTyping.rawValue)
++    public var spacegramGhostNoTyping: Bool
++
++    @UserDefault(key: Keys.spacegramGhostOffline.rawValue)
++    public var spacegramGhostOffline: Bool
++
++    @UserDefault(key: Keys.spacegramGhostNoStoryView.rawValue)
++    public var spacegramGhostNoStoryView: Bool
++
++    @UserDefault(key: Keys.spacegramSaveDeleted.rawValue)
++    public var spacegramSaveDeleted: Bool
++
++    @UserDefault(key: Keys.spacegramBypassCopyProtection.rawValue)
++    public var spacegramBypassCopyProtection: Bool
++
++
+     // @available(*, deprecated, message: "Use showRepostToStoryV2 instead")
+     @UserDefault(key: Keys.showRepostToStory.rawValue)
+     public var showRepostToStory: Bool
+diff --git a/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift b/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift
+new file mode 100644
+index 0000000..549d86e
+--- /dev/null
++++ b/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift
+@@ -0,0 +1,51 @@
++import Foundation
++import Postbox
++import SGSimpleSettings
++
++// MARK: Spacegram — функции ядра: режим призрака, сохранение удалённых сообщений, обход запрета копирования
++
++func spacegramGhostNoRead() -> Bool {
++    return SGSimpleSettings.shared.spacegramGhostNoRead
++}
++
++func spacegramGhostNoTyping() -> Bool {
++    return SGSimpleSettings.shared.spacegramGhostNoTyping
++}
++
++func spacegramGhostOffline() -> Bool {
++    return SGSimpleSettings.shared.spacegramGhostOffline
++}
++
++func spacegramGhostNoStoryView() -> Bool {
++    return SGSimpleSettings.shared.spacegramGhostNoStoryView
++}
++
++func spacegramBypassCopyProtection() -> Bool {
++    return SGSimpleSettings.shared.spacegramBypassCopyProtection
++}
++
++func spacegramSaveDeletedMessages() -> Bool {
++    return SGSimpleSettings.shared.spacegramSaveDeleted
++}
++
++public let spacegramDeletedMarkerPrefix = "\n\n🗑 "
++
++/// Вместо удаления дописывает к сообщению пометку «удалено» со временем удаления.
++/// Пометка дописывается в конец текста, поэтому смещения форматирования (entities) не ломаются.
++func spacegramMarkMessagesDeleted(transaction: Transaction, ids: [MessageId]) {
++    let formatter = DateFormatter()
++    formatter.dateFormat = "dd.MM.yyyy HH:mm"
++    let suffix = spacegramDeletedMarkerPrefix + "удалено " + formatter.string(from: Date())
++    for id in ids {
++        transaction.updateMessage(id, update: { currentMessage in
++            if currentMessage.text.contains(spacegramDeletedMarkerPrefix) {
++                return .skip
++            }
++            var storeForwardInfo: StoreMessageForwardInfo?
++            if let forwardInfo = currentMessage.forwardInfo {
++                storeForwardInfo = StoreMessageForwardInfo(authorId: forwardInfo.author?.id, sourceId: forwardInfo.source?.id, sourceMessageId: forwardInfo.sourceMessageId, date: forwardInfo.date, authorSignature: forwardInfo.authorSignature, psaType: forwardInfo.psaType, flags: forwardInfo.flags)
++            }
++            return .update(StoreMessage(id: currentMessage.id, customStableId: nil, globallyUniqueId: currentMessage.globallyUniqueId, groupingKey: currentMessage.groupingKey, threadId: currentMessage.threadId, timestamp: currentMessage.timestamp, flags: StoreMessageFlags(currentMessage.flags), tags: currentMessage.tags, globalTags: currentMessage.globalTags, localTags: currentMessage.localTags, forwardInfo: storeForwardInfo, authorId: currentMessage.author?.id, text: currentMessage.text + suffix, attributes: currentMessage.attributes, media: currentMessage.media))
++        })
++    }
++}
+diff --git a/submodules/TelegramCore/Sources/State/ManagedAccountPresence.swift b/submodules/TelegramCore/Sources/State/ManagedAccountPresence.swift
+index 7256668..514bc47 100644
+--- a/submodules/TelegramCore/Sources/State/ManagedAccountPresence.swift
++++ b/submodules/TelegramCore/Sources/State/ManagedAccountPresence.swift
+@@ -42,7 +42,9 @@ private final class AccountPresenceManagerImpl {
+         self.onlineTimer?.invalidate()
+     }
+     
+-    private func updatePresence(_ isOnline: Bool) {
++    private func updatePresence(_ isOnlineValue: Bool) {
++        // MARK: Spacegram — режим призрака: всегда «не в сети»
++        let isOnline = isOnlineValue && !spacegramGhostOffline()
+         let request: Signal<Api.Bool, MTRpcError>
+         if isOnline {
+             let timer = SignalKitTimer(timeout: 30.0, repeat: false, completion: { [weak self] in
+diff --git a/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift b/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift
+index e8e0887..e60f80c 100644
+--- a/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift
++++ b/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift
+@@ -142,6 +142,10 @@ private func actionFromActivity(_ activity: PeerInputActivity?) -> Api.SendMessa
+ }
+ 
+ private func requestActivity(postbox: Postbox, network: Network, accountPeerId: PeerId, peerId: PeerId, threadId: Int64?, activity: PeerInputActivity?) -> Signal<Void, NoError> {
++    // MARK: Spacegram — режим призрака: не отправлять «печатает»
++    if spacegramGhostNoTyping() {
++        return .complete()
++    }
+     return postbox.transaction { transaction -> Signal<Void, NoError> in
+         if let peer = transaction.getPeer(peerId) {
+             if peerId == accountPeerId {
+diff --git a/submodules/TelegramCore/Sources/State/ManagedSynchronizeViewStoriesOperations.swift b/submodules/TelegramCore/Sources/State/ManagedSynchronizeViewStoriesOperations.swift
+index e38c0f9..5a15a9b 100644
+--- a/submodules/TelegramCore/Sources/State/ManagedSynchronizeViewStoriesOperations.swift
++++ b/submodules/TelegramCore/Sources/State/ManagedSynchronizeViewStoriesOperations.swift
+@@ -119,6 +119,10 @@ func managedSynchronizeViewStoriesOperations(postbox: Postbox, network: Network,
+ }
+ 
+ private func pushStoriesAreSeen(postbox: Postbox, network: Network, stateManager: AccountStateManager, peer: Peer, operation: SynchronizeViewStoriesOperation) -> Signal<Void, NoError> {
++    // MARK: Spacegram — режим призрака: не отмечать истории просмотренными
++    if spacegramGhostNoStoryView() {
++        return .complete()
++    }
+     guard let inputPeer = apiInputPeer(peer) else {
+         return .complete()
+     }
+diff --git a/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift b/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift
+index cf1ab15..1b9d12b 100644
+--- a/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift
++++ b/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift
+@@ -274,6 +274,11 @@ extension ReplayContext {
+     }
+     
+     func applyDeleteMessagesWithGlobalIds(_ ids: [Int32]) {
++        // MARK: Spacegram — сохранение удалённых сообщений
++        if spacegramSaveDeletedMessages() {
++            spacegramMarkMessagesDeleted(transaction: transaction, ids: transaction.messageIdsForGlobalIds(ids))
++            return
++        }
+         var resourceIds: [MediaResourceId] = []
+         transaction.deleteMessagesWithGlobalIds(ids, forEachMedia: { media in
+             addMessageMediaResourceIdsToRemove(media: media, resourceIds: &resourceIds)
+@@ -285,6 +290,11 @@ extension ReplayContext {
+     }
+     
+     func applyDeleteMessages(_ ids: [MessageId]) {
++        // MARK: Spacegram — сохранение удалённых сообщений
++        if spacegramSaveDeletedMessages() {
++            spacegramMarkMessagesDeleted(transaction: transaction, ids: ids)
++            return
++        }
+         _internal_deleteMessages(transaction: transaction, mediaBox: mediaBox, ids: ids, manualAddMessageThreadStatsDifference: { id, add, remove in
+             self.addMessageThreadStatsDifference(threadKey: id, remove: remove, addedMessagePeer: nil, addedMessageId: nil, isOutgoing: false)
+         })
+diff --git a/submodules/TelegramCore/Sources/State/SynchronizePeerReadState.swift b/submodules/TelegramCore/Sources/State/SynchronizePeerReadState.swift
+index b2e6589..19b9649 100644
+--- a/submodules/TelegramCore/Sources/State/SynchronizePeerReadState.swift
++++ b/submodules/TelegramCore/Sources/State/SynchronizePeerReadState.swift
+@@ -252,6 +252,10 @@ private func validatePeerReadState(network: Network, postbox: Postbox, stateMana
+ }
+ 
+ private func pushPeerReadState(network: Network, postbox: Postbox, stateManager: AccountStateManager, peerId: PeerId, readState: PeerReadState) -> Signal<PeerReadState, PeerReadStateValidationError> {
++    // MARK: Spacegram — режим призрака: не отправлять «прочитано»
++    if spacegramGhostNoRead() {
++        return .single(readState)
++    }
+     if peerId.namespace == Namespaces.Peer.SecretChat {
+         // Decide whether a request is needed before looking the peer up: inputSecretChat goes
+         // through loadedPeerWithId, which never emits when the peer row is missing and fails
+diff --git a/submodules/TelegramCore/Sources/TelegramEngine/Messages/Stories.swift b/submodules/TelegramCore/Sources/TelegramEngine/Messages/Stories.swift
+index e74f207..2e909e9 100644
+--- a/submodules/TelegramCore/Sources/TelegramEngine/Messages/Stories.swift
++++ b/submodules/TelegramCore/Sources/TelegramEngine/Messages/Stories.swift
+@@ -2123,6 +2123,11 @@ func _internal_markStoryAsSeen(account: Account, peerId: PeerId, id: Int32, asPi
+             }
+             #endif
+             
++            // MARK: Spacegram — режим призрака
++            if spacegramGhostNoStoryView() {
++                return .complete()
++            }
++            
+             return account.network.request(Api.functions.stories.incrementStoryViews(peer: inputPeer, id: [id]))
+             |> `catch` { _ -> Signal<Api.Bool, NoError> in
+                 return .single(.boolFalse)
+diff --git a/submodules/TelegramCore/Sources/Utils/MessageUtils.swift b/submodules/TelegramCore/Sources/Utils/MessageUtils.swift
+index 5e2bce1..3dee2d5 100644
+--- a/submodules/TelegramCore/Sources/Utils/MessageUtils.swift
++++ b/submodules/TelegramCore/Sources/Utils/MessageUtils.swift
+@@ -536,6 +536,10 @@ public extension Message {
+     }
+     
+     func isCopyProtected() -> Bool {
++        // MARK: Spacegram — обход запрета копирования
++        if spacegramBypassCopyProtection() {
++            return false
++        }
+         if self.flags.contains(.CopyProtected) {
+             return true
+         } else if let group = self.peers[self.id.peerId] as? TelegramGroup, group.flags.contains(.copyProtectionEnabled) {

@@ -1,0 +1,1918 @@
+diff --git a/Swiftgram/SGStrings/Sources/LocalizationManager.swift b/Swiftgram/SGStrings/Sources/LocalizationManager.swift
+index 331586a..49043ca 100644
+--- a/Swiftgram/SGStrings/Sources/LocalizationManager.swift
++++ b/Swiftgram/SGStrings/Sources/LocalizationManager.swift
+@@ -65,6 +65,10 @@ public class SGLocalizationManager {
+     }
+     
+     public func downloadLocale(_ locale: String) {
++        // MARK: Spacegram — строки Swiftgram с сервера не загружаем (там старое название)
++        if ({ return true }()) {
++            return
++        }
+         #if DEBUG
+         SGLogger.shared.log("Strings", "DEBUG ignoring locale download: \(locale)")
+         if ({ return true }()) {
+diff --git a/Swiftgram/SGStrings/Strings/af.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/af.lproj/SGLocalizable.strings
+index 8d1f56d..da45198 100644
+--- a/Swiftgram/SGStrings/Strings/af.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/af.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Versteek \"%@\"";
+ "Settings.Folders.RememberLast" = "Maak laaste lêer oop";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram sal die laaste gebruikte lêer oopmaak na herbegin of rekeningwissel.";
++"Settings.Folders.RememberLast.Notice" = "Spacegram sal die laaste gebruikte lêer oopmaak na herbegin of rekeningwissel.";
+ 
+ "Settings.Folders.CompactNames" = "Kleiner spasie";
+ "Settings.Folders.AllChatsTitle" = "\"Alle Chats\" titel";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Herbegin benodig";
+ "Common.RestartNow" = "Herbegin Nou";
+ "Common.OpenTelegram" = "Maak Telegram oop";
+-"Common.UseTelegramForPremium" = "Let daarop dat om Telegram Premium te kry, moet jy die amptelike Telegram-app gebruik. Nadat jy Telegram Premium verkry het, sal al sy funksies beskikbaar word in Swiftgram.";
++"Common.UseTelegramForPremium" = "Let daarop dat om Telegram Premium te kry, moet jy die amptelike Telegram-app gebruik. Nadat jy Telegram Premium verkry het, sal al sy funksies beskikbaar word in Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Hou vas om te Wys of te Rapporteer.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Kies vanaf Outeur";
+ 
+ "Settings.ContextMenu" = "KONTEKSMENU";
+-"Settings.ContextMenu.Notice" = "Gedeaktiveerde inskrywings sal beskikbaar wees in die \"Swiftgram\" sub-menu.";
++"Settings.ContextMenu.Notice" = "Gedeaktiveerde inskrywings sal beskikbaar wees in die \"Spacegram\" sub-menu.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Chat List Swipe Options";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Verberg Kanaal Onderpaneel";
+ 
+ "Settings.CallConfirmation" = "Bel Bevestiging";
+-"Settings.CallConfirmation.Notice" = "Swiftgram sal om jou bevestiging vra voordat 'n oproep gemaak word.";
++"Settings.CallConfirmation.Notice" = "Spacegram sal om jou bevestiging vra voordat 'n oproep gemaak word.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Maak 'n Oproep?";
+diff --git a/Swiftgram/SGStrings/Strings/ar.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ar.lproj/SGLocalizable.strings
+index 3297ca1..56fe608 100644
+--- a/Swiftgram/SGStrings/Strings/ar.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/ar.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "إخفاء \"%@\"";
+ "Settings.Folders.RememberLast" = "فتح المجلد الأخير";
+-"Settings.Folders.RememberLast.Notice" = "سيفتح Swiftgram آخر مجلد مستخدم عند إعادة تشغيل التطبيق أو تبديل الحسابات.";
++"Settings.Folders.RememberLast.Notice" = "سيفتح Spacegram آخر مجلد مستخدم عند إعادة تشغيل التطبيق أو تبديل الحسابات.";
+ 
+ "Settings.Folders.CompactNames" = "مسافات أصغر";
+ "Settings.Folders.AllChatsTitle" = "عنوان \"كل المحادثات\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "إعادة التشغيل مطلوب";
+ "Common.RestartNow" = "إعادة التشغيل الآن";
+ "Common.OpenTelegram" = "افتح Telegram";
+-"Common.UseTelegramForPremium" = "يُرجى ملاحظة أنه للحصول على Telegram Premium، يجب عليك استخدام تطبيق تيليجرام الرسمي. بمجرد حصولك على Telegram Premium، ستصبح جميع ميزاته متاحة في Swiftgram.";
++"Common.UseTelegramForPremium" = "يُرجى ملاحظة أنه للحصول على Telegram Premium، يجب عليك استخدام تطبيق تيليجرام الرسمي. بمجرد حصولك على Telegram Premium، ستصبح جميع ميزاته متاحة في Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "اضغط للعرض أو الإبلاغ.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "حدد من المؤلف";
+ 
+ "Settings.ContextMenu" = "قائمة السياق";
+-"Settings.ContextMenu.Notice" = "المدخلات المعطلة ستكون متوفرة في القائمة الفرعية \"Swiftgram\".";
++"Settings.ContextMenu.Notice" = "المدخلات المعطلة ستكون متوفرة في القائمة الفرعية \"Spacegram\".";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "خيارات التمرير لقائمة المحادثة";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "إخفاء لوحة قاعدة القناة";
+ 
+ "Settings.CallConfirmation" = "تأكيد الاتصال";
+-"Settings.CallConfirmation.Notice" = "سيطلب Swiftgram تأكيدك قبل إجراء مكالمة.";
++"Settings.CallConfirmation.Notice" = "سيطلب Spacegram تأكيدك قبل إجراء مكالمة.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "هل ترغب في إجراء مكالمة؟";
+diff --git a/Swiftgram/SGStrings/Strings/ca.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ca.lproj/SGLocalizable.strings
+index 773a0db..c8dc9ba 100644
+--- a/Swiftgram/SGStrings/Strings/ca.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/ca.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Amaga \"%@\"";
+ "Settings.Folders.RememberLast" = "Obrir l'última carpeta";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram obrirà l'última carpeta utilitzada després de reiniciar o canviar de compte.";
++"Settings.Folders.RememberLast.Notice" = "Spacegram obrirà l'última carpeta utilitzada després de reiniciar o canviar de compte.";
+ 
+ "Settings.Folders.CompactNames" = "Espaiat més petit";
+ "Settings.Folders.AllChatsTitle" = "Títol \"Tots els xats\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Reinici requerit";
+ "Common.RestartNow" = "Reiniciar Ara";
+ "Common.OpenTelegram" = "Obrir Telegram";
+-"Common.UseTelegramForPremium" = "Recorda que per obtenir Telegram Premium, has d'utilitzar l'aplicació oficial de Telegram. Un cop hagis obtingut Telegram Premium, totes les seves funcions estaran disponibles a Swiftgram.";
++"Common.UseTelegramForPremium" = "Recorda que per obtenir Telegram Premium, has d'utilitzar l'aplicació oficial de Telegram. Un cop hagis obtingut Telegram Premium, totes les seves funcions estaran disponibles a Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Mantingues per Mostrar o Informar.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Seleccionar de l'Autor";
+ 
+ "Settings.ContextMenu" = "MENÚ CONTEXTUAL";
+-"Settings.ContextMenu.Notice" = "Les entrades desactivades estaran disponibles al submenú \"Swiftgram\".";
++"Settings.ContextMenu.Notice" = "Les entrades desactivades estaran disponibles al submenú \"Spacegram\".";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Opcions desplaçament de la llista de xats";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Amaga el panell inferior del canal";
+ 
+ "Settings.CallConfirmation" = "Confirmació de trucada";
+-"Settings.CallConfirmation.Notice" = "Swiftgram et demanarà la teva confirmació abans de fer una trucada.";
++"Settings.CallConfirmation.Notice" = "Spacegram et demanarà la teva confirmació abans de fer una trucada.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Vols fer una trucada?";
+diff --git a/Swiftgram/SGStrings/Strings/cs.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/cs.lproj/SGLocalizable.strings
+index 962769f..8bf2a7b 100644
+--- a/Swiftgram/SGStrings/Strings/cs.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/cs.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Skrýt \"%@\"";
+ "Settings.Folders.RememberLast" = "Otevřít poslední složku";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram otevře poslední použitou složku po restartu nebo přepnutí účtu.";
++"Settings.Folders.RememberLast.Notice" = "Spacegram otevře poslední použitou složku po restartu nebo přepnutí účtu.";
+ 
+ "Settings.Folders.CompactNames" = "Menší vzdálenost";
+ "Settings.Folders.AllChatsTitle" = "Název \"Všechny chaty\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Vyžadován restart";
+ "Common.RestartNow" = "Restartovat nyní";
+ "Common.OpenTelegram" = "Otevřít Telegram";
+-"Common.UseTelegramForPremium" = "Vezměte prosím na vědomí, že abyste získali Premium, musíte použít oficiální aplikaci Telegram . Jakmile získáte Telegram Premium, všechny jeho funkce budou k dispozici ve Swiftgramu.";
++"Common.UseTelegramForPremium" = "Vezměte prosím na vědomí, že abyste získali Premium, musíte použít oficiální aplikaci Telegram . Jakmile získáte Telegram Premium, všechny jeho funkce budou k dispozici ve Spacegramu.";
+ 
+ "Message.HoldToShowOrReport" = "Podržte pro zobrazení nebo nahlášení.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Vybrat od autora";
+ 
+ "Settings.ContextMenu" = "KONTEXTOVÉ MENU";
+-"Settings.ContextMenu.Notice" = "Zakázané položky budou dostupné v podmenu \"Swiftgram\".";
++"Settings.ContextMenu.Notice" = "Zakázané položky budou dostupné v podmenu \"Spacegram\".";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Možnosti potáhnutí v seznamu chatu";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Skrýt panel dolního kanálu";
+ 
+ "Settings.CallConfirmation" = "Potvrzení hovoru";
+-"Settings.CallConfirmation.Notice" = "Swiftgram požádá o vaši potvrzení před uskutečněním hovoru.";
++"Settings.CallConfirmation.Notice" = "Spacegram požádá o vaši potvrzení před uskutečněním hovoru.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Uskutečnit hovor?";
+diff --git a/Swiftgram/SGStrings/Strings/da.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/da.lproj/SGLocalizable.strings
+index 612faa0..2e5c3af 100644
+--- a/Swiftgram/SGStrings/Strings/da.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/da.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Skjul \"%@\"";
+ "Settings.Folders.RememberLast" = "Åbn sidste mappe";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram vil åbne den sidst brugte mappe efter genstart eller konto skift.";
++"Settings.Folders.RememberLast.Notice" = "Spacegram vil åbne den sidst brugte mappe efter genstart eller konto skift.";
+ 
+ "Settings.Folders.CompactNames" = "Mindre afstand";
+ "Settings.Folders.AllChatsTitle" = "\"Alle Chats\" titel";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Genstart krævet";
+ "Common.RestartNow" = "Genstart Nu";
+ "Common.OpenTelegram" = "Åben Telegram";
+-"Common.UseTelegramForPremium" = "Bemærk venligst, at for at få Telegram Premium skal du bruge den officielle Telegram app. Når du har fået Telegram Premium, vil alle dens funktioner blive tilgængelige i Swiftgram.";
++"Common.UseTelegramForPremium" = "Bemærk venligst, at for at få Telegram Premium skal du bruge den officielle Telegram app. Når du har fået Telegram Premium, vil alle dens funktioner blive tilgængelige i Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Hold for at Vise eller Rapportere.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Vælg fra Forfatter";
+ 
+ "Settings.ContextMenu" = "KONTEKSTMENU";
+-"Settings.ContextMenu.Notice" = "Deaktiverede indgange vil være tilgængelige i \"Swiftgram\" undermenuen.";
++"Settings.ContextMenu.Notice" = "Deaktiverede indgange vil være tilgængelige i \"Spacegram\" undermenuen.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Chat List Swipe Options";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Skjul Kanal Bund Panel";
+ 
+ "Settings.CallConfirmation" = "Opkaldsbekræftelse";
+-"Settings.CallConfirmation.Notice" = "Swiftgram vil bede om din bekræftelse, før der foretages et opkald.";
++"Settings.CallConfirmation.Notice" = "Spacegram vil bede om din bekræftelse, før der foretages et opkald.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Foretage et opkald?";
+diff --git a/Swiftgram/SGStrings/Strings/de.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/de.lproj/SGLocalizable.strings
+index dce777f..8252bc8 100644
+--- a/Swiftgram/SGStrings/Strings/de.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/de.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Verberge \"%@\"";
+ "Settings.Folders.RememberLast" = "Letzten Ordner öffnen";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram wird den zuletzt genutzten Order öffnen, wenn du den Account wechselst oder die App neustartest";
++"Settings.Folders.RememberLast.Notice" = "Spacegram wird den zuletzt genutzten Order öffnen, wenn du den Account wechselst oder die App neustartest";
+ 
+ "Settings.Folders.CompactNames" = "Kleinerer Abstand";
+ "Settings.Folders.AllChatsTitle" = "Titel \"Alle Chats\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Benötigt Neustart";
+ "Common.RestartNow" = "Jetzt neustarten";
+ "Common.OpenTelegram" = "Telegram öffnen";
+-"Common.UseTelegramForPremium" = "Bitte beachten Sie, dass Sie die offizielle Telegram-App verwenden müssen, um Telegram Premium zu erhalten. Sobald Sie Telegram Premium erhalten haben, werden alle Funktionen in Swiftgram verfügbar.";
++"Common.UseTelegramForPremium" = "Bitte beachten Sie, dass Sie die offizielle Telegram-App verwenden müssen, um Telegram Premium zu erhalten. Sobald Sie Telegram Premium erhalten haben, werden alle Funktionen in Spacegram verfügbar.";
+ 
+ "Message.HoldToShowOrReport" = "Halten, zum Ansehen oder melden.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Vom Autor auswählen";
+ 
+ "Settings.ContextMenu" = "KONTEXTMENÜ";
+-"Settings.ContextMenu.Notice" = "Deaktivierte Einträge sind im 'Swiftgram'-Untermenü verfügbar.";
++"Settings.ContextMenu.Notice" = "Deaktivierte Einträge sind im 'Spacegram'-Untermenü verfügbar.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Chatlisten-Wisch-Optionen";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Kanalunteres Bedienfeld ausblenden";
+ 
+ "Settings.CallConfirmation" = "Anrufbestätigung";
+-"Settings.CallConfirmation.Notice" = "Swiftgram wird um Ihre Bestätigung bitten, bevor ein Anruf getätigt wird.";
++"Settings.CallConfirmation.Notice" = "Spacegram wird um Ihre Bestätigung bitten, bevor ein Anruf getätigt wird.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Einen Anruf tätigen?";
+diff --git a/Swiftgram/SGStrings/Strings/el.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/el.lproj/SGLocalizable.strings
+index a509c14..dbc4ce1 100644
+--- a/Swiftgram/SGStrings/Strings/el.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/el.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Απόκρυψη \"%@\"";
+ "Settings.Folders.RememberLast" = "Άνοιγμα Τελευταίου Φακέλου";
+-"Settings.Folders.RememberLast.Notice" = "Το Swiftgram θα ανοίξει τον τελευταίο φάκελο όταν επανεκκινήσετε την εφαρμογή ή αλλάξετε λογαριασμούς.";
++"Settings.Folders.RememberLast.Notice" = "Το Spacegram θα ανοίξει τον τελευταίο φάκελο όταν επανεκκινήσετε την εφαρμογή ή αλλάξετε λογαριασμούς.";
+ 
+ "Settings.Folders.CompactNames" = "Μικρότερη απόσταση";
+ "Settings.Folders.AllChatsTitle" = "\"Όλες οι συνομιλίες\" τίτλος";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Απαιτείται επανεκκίνηση";
+ "Common.RestartNow" = "Επανεκκίνηση Τώρα";
+ "Common.OpenTelegram" = "Άνοιγμα Telegram";
+-"Common.UseTelegramForPremium" = "Παρακαλώ σημειώστε ότι για να πάρετε Telegram Premium, θα πρέπει να χρησιμοποιήσετε την επίσημη εφαρμογή Telegram. Μόλις λάβετε Telegram Premium, όλα τα χαρακτηριστικά του θα είναι διαθέσιμα στο Swiftgram.";
++"Common.UseTelegramForPremium" = "Παρακαλώ σημειώστε ότι για να πάρετε Telegram Premium, θα πρέπει να χρησιμοποιήσετε την επίσημη εφαρμογή Telegram. Μόλις λάβετε Telegram Premium, όλα τα χαρακτηριστικά του θα είναι διαθέσιμα στο Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Κρατήστε για προβολή ή αναφορά.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Επιλέξτε από τον Συγγραφέα";
+ 
+ "Settings.ContextMenu" = "KONTEXTMENÜ";
+-"Settings.ContextMenu.Notice" = "Deaktivierte Einträge sind im 'Swiftgram'-Untermenü verfügbar.";
++"Settings.ContextMenu.Notice" = "Deaktivierte Einträge sind im 'Spacegram'-Untermenü verfügbar.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Επιλογές Συρσίματος Λίστας Συνομιλίας";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Απόκρυψη Καναλιού Κάτω Πάνελ";
+ 
+ "Settings.CallConfirmation" = "Επιβεβαίωση Κλήσης";
+-"Settings.CallConfirmation.Notice" = "Η Swiftgram θα ζητήσει την επιβεβαίωσή σας πριν πραγματοποιήσει μια κλήση.";
++"Settings.CallConfirmation.Notice" = "Η Spacegram θα ζητήσει την επιβεβαίωσή σας πριν πραγματοποιήσει μια κλήση.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Να κάνω μια Κλήση;";
+diff --git a/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
+index 164281b..6e3996a 100644
+--- a/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
+@@ -20,7 +20,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Hide \"%@\"";
+ "Settings.Folders.RememberLast" = "Open Last Folder";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram will open the last used folder when you restart the app or switch accounts.";
++"Settings.Folders.RememberLast.Notice" = "Spacegram will open the last used folder when you restart the app or switch accounts.";
+ 
+ "Settings.Folders.CompactNames" = "Smaller spacing";
+ "Settings.Folders.AllChatsTitle" = "\"All Chats\" title";
+@@ -51,7 +51,7 @@
+ /* Do not translate */
+ "Settings.Translation.Backend.gtranslate" = "GTranslate";
+ "Settings.Translation.Backend.system" = "System";
+-"Settings.Translation.Backend.Notice" = "Swiftgram will fallback to %@ if selected translation service is not available.";
++"Settings.Translation.Backend.Notice" = "Spacegram will fallback to %@ if selected translation service is not available.";
+ 
+ "Settings.Transcription.Header" = "VOICE-TO-TEXT";
+ "Settings.Transcription.Backend" = "Service";
+@@ -59,7 +59,7 @@
+ "Settings.Transcription.Backend.default" = "Telegram";
+ /* Do not translate */
+ "Settings.Transcription.Backend.apple" = "Apple";
+-"Settings.Transcription.Backend.Notice" = "Swiftgram will fallback to %@ if selected transcription service is not available.";
++"Settings.Transcription.Backend.Notice" = "Spacegram will fallback to %@ if selected transcription service is not available.";
+ 
+ "Stories.Warning.Author" = "Author";
+ "Stories.Warning.ViewStory" = "View Story?";
+@@ -108,7 +108,7 @@
+ "Common.RestartRequired" = "Restart required";
+ "Common.RestartNow" = "Restart Now";
+ "Common.OpenTelegram" = "Open Telegram";
+-"Common.UseTelegramForPremium" = "Please note that to get Telegram Premium, you must use the official Telegram app. Once you have obtained Telegram Premium, all its features will become available in Swiftgram.";
++"Common.UseTelegramForPremium" = "Please note that to get Telegram Premium, you must use the official Telegram app. Once you have obtained Telegram Premium, all its features will become available in Spacegram.";
+ "Common.UpdateOS" = "iOS update required";
+ "Common.KnowWhatYouDo" = "Please, change these settings only if you know what they do.";
+ 
+@@ -124,7 +124,7 @@
+ "ContextMenu.SelectFromUser" = "Select from Author";
+ 
+ "Settings.ContextMenu" = "CONTEXT MENU";
+-"Settings.ContextMenu.Notice" = "Disabled entries will be available in \"Swiftgram\" sub-menu.";
++"Settings.ContextMenu.Notice" = "Disabled entries will be available in \"Spacegram\" sub-menu.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Chat List Swipe Options";
+@@ -174,7 +174,7 @@
+ "Settings.secondsInMessages" = "Seconds in Messages";
+ 
+ "Settings.CallConfirmation" = "Call Confirmation";
+-"Settings.CallConfirmation.Notice" = "Swiftgram will ask for your confirmation before making a call.";
++"Settings.CallConfirmation.Notice" = "Spacegram will ask for your confirmation before making a call.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Make a Call?";
+@@ -202,11 +202,11 @@
+ "SessionBackup.LoggedIn" = "Logged In";
+ "SessionBackup.LoggedOut" = "Logged Out";
+ "SessionBackup.DeleteAll.Title" = "Delete All Sessions?";
+-"SessionBackup.DeleteAll.Text" = "All sessions will be removed from Keychain.\n\nAccounts will not be logged out from Swiftgram.";
++"SessionBackup.DeleteAll.Text" = "All sessions will be removed from Keychain.\n\nAccounts will not be logged out from Spacegram.";
+ "SessionBackup.DeleteSingle.Title" = "Delete 1 (one) Session?";
+-"SessionBackup.DeleteSingle.Text" = "%@ session will be removed from Keychain.\n\nAccount will not be logged out from Swiftgram.";
++"SessionBackup.DeleteSingle.Text" = "%@ session will be removed from Keychain.\n\nAccount will not be logged out from Spacegram.";
+ "SessionBackup.RemoveFromApp.Title" = "Remove account from App?";
+-"SessionBackup.RemoveFromApp.Text" = "%@ session WILL BE REMOVED from Swiftgram! Session will remain active, so you can restore it later.";
++"SessionBackup.RemoveFromApp.Text" = "%@ session WILL BE REMOVED from Spacegram! Session will remain active, so you can restore it later.";
+ "SessionBackup.Notice" = "Sessions are encrypted and stored in the device Keychain. Sessions never leave your device.\n\nIMPORTANT: To restore sessions on a new device or after an OS reset, you MUST enable encrypted backups, otherwise Keychain won't be transfered.\n\nNOTE: Sessions may still be revoked by Telegram or from another device.";
+ 
+ "AuthorizationError.Notice" = "Telegram logged out current session.";
+@@ -233,11 +233,11 @@
+ 
+ "PayWall.SessionBackup.Title" = "Accounts Backup";
+ "PayWall.SessionBackup.Notice" = "Log-in to accounts without code, even after reinstall. Secure storage with on-device Keychain.";
+-"PayWall.SessionBackup.Description" = "Changing device or deleting Swiftgram is no longer an issue. Restore all Sessions that are still Active on Telegram servers.";
++"PayWall.SessionBackup.Description" = "Changing device or deleting Spacegram is no longer an issue. Restore all Sessions that are still Active on Telegram servers.";
+ 
+ "PayWall.MessageFilter.Title" = "Message Filter";
+ "PayWall.MessageFilter.Notice" = "Reduce visibility of SPAM, promotions and annoying messages.";
+-"PayWall.MessageFilter.Description" = "Create a list of keywords you don't want to see often and Swiftgram will reduce distractions.";
++"PayWall.MessageFilter.Description" = "Create a list of keywords you don't want to see often and Spacegram will reduce distractions.";
+ 
+ "PayWall.Notifications.Title" = "Disable @mentions and replies";
+ "PayWall.Notifications.Notice" = "Hide or mute non-important notifications.";
+@@ -248,10 +248,10 @@
+ "PayWall.InputToolbar.Description" = "Apply and clear Formatting or insert new lines like a Pro.";
+ 
+ "PayWall.AppIcons.Title" = "Unique App Icons and Badges";
+-"PayWall.AppIcons.Notice" = "Customize Swiftgram look on your home screen and screenshots.";
++"PayWall.AppIcons.Notice" = "Customize Spacegram look on your home screen and screenshots.";
+ 
+-"PayWall.About.Title" = "About Swiftgram Pro";
+-"PayWall.About.Notice" = "Free version of Swiftgram provides dozens of features and improvements over Telegram app. Innovating and keeping Swiftgram in sync with monthly Telegram updates is a huge effort that requires a lot of time and expensive hardware.\n\nSwiftgram is an open-source app that respects your privacy and doesn't bother you with ads. Subscribing to Swiftgram Pro you get access to exclusive features and support an independent developer.";
++"PayWall.About.Title" = "About Spacegram Pro";
++"PayWall.About.Notice" = "Free version of Spacegram provides dozens of features and improvements over Telegram app. Innovating and keeping Spacegram in sync with monthly Telegram updates is a huge effort that requires a lot of time and expensive hardware.\n\nSpacegram is an open-source app that respects your privacy and doesn't bother you with ads. Subscribing to Spacegram Pro you get access to exclusive features and support an independent developer.";
+ /* DO NOT TRANSLATE */
+ "PayWall.About.Signature" = "@Kylmakalle";
+ /* DO NOT TRANSLATE */
+@@ -265,8 +265,8 @@
+ "PayWall.Privacy" = "Privacy Policy";
+ "PayWall.TermsURL" = "https://swiftgram.app/terms";
+ "PayWall.PrivacyURL" = "https://swiftgram.app/privacy";
+-"PayWall.Notice.Markdown" = "By subscribing to Swiftgram Pro you agree to the [Swiftgram Terms of Service](%1$@) and [Privacy Policy](%2$@).";
+-"PayWall.Notice.Raw" = "By subscribing to Swiftgram Pro you agree to the Swiftgram Terms of Service and Privacy Policy.";
++"PayWall.Notice.Markdown" = "By subscribing to Spacegram Pro you agree to the [Spacegram Terms of Service](%1$@) and [Privacy Policy](%2$@).";
++"PayWall.Notice.Raw" = "By subscribing to Spacegram Pro you agree to the Spacegram Terms of Service and Privacy Policy.";
+ 
+ "PayWall.Button.OpenPro" = "Use Pro features";
+ "PayWall.Button.Purchasing" = "Purchasing...";
+@@ -292,3 +292,14 @@
+ "Settings.NY.Style.lightning" = "Lightning";
+ "Settings.NY.Notice" = "Available for a limited time only!";
+ "Settings.HideAccountInNotifications" = "Hide Account in Notifications";
++
++/* Spacegram */
++"Spacegram.Ghost.Header" = "GHOST MODE";
++"Spacegram.GhostNoRead" = "Don't Send Read Receipts";
++"Spacegram.GhostNoTyping" = "Don't Send Typing Status";
++"Spacegram.GhostOffline" = "Stay Offline";
++"Spacegram.GhostNoStoryView" = "Don't Mark Stories as Viewed";
++"Spacegram.Ghost.Notice" = "Sending a message may still show you online.";
++"Spacegram.SaveDeleted" = "Keep Deleted Messages";
++"Spacegram.BypassCopyProtection" = "Allow Saving Protected Content";
++"Spacegram.SaveDeleted.Notice" = "Messages deleted by others stay in the chat marked with 🗑 and deletion time.";
+diff --git a/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings
+index b163c44..1ff8105 100644
+--- a/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Ocultar \"%@\"";
+ "Settings.Folders.RememberLast" = "Abrir última carpeta";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram abrirá la última carpeta usada después de reiniciar o cambiar de cuenta";
++"Settings.Folders.RememberLast.Notice" = "Spacegram abrirá la última carpeta usada después de reiniciar o cambiar de cuenta";
+ 
+ "Settings.Folders.CompactNames" = "Espaciado más pequeño";
+ "Settings.Folders.AllChatsTitle" = "Título \"Todos los Chats\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Es necesario reiniciar";
+ "Common.RestartNow" = "Reiniciar ahora";
+ "Common.OpenTelegram" = "Abrir Telegram";
+-"Common.UseTelegramForPremium" = "Ten en cuenta que para obtener Telegram Premium, debes usar la aplicación oficial de Telegram. Una vez que haya obtenido Telegram Premium, todas sus características estarán disponibles en Swiftgram.";
++"Common.UseTelegramForPremium" = "Ten en cuenta que para obtener Telegram Premium, debes usar la aplicación oficial de Telegram. Una vez que haya obtenido Telegram Premium, todas sus características estarán disponibles en Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Mantenga presionado para mostrar o reportar.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Seleccionar del autor";
+ 
+ "Settings.ContextMenu" = "MENÚ CONTEXTUAL";
+-"Settings.ContextMenu.Notice" = "Las entradas desactivadas estarán disponibles en el submenú \"Swiftgram\".";
++"Settings.ContextMenu.Notice" = "Las entradas desactivadas estarán disponibles en el submenú \"Spacegram\".";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Opciones de deslizamiento de la lista de chats";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Ocultar Panel Inferior del Canal";
+ 
+ "Settings.CallConfirmation" = "Confirmación de llamada";
+-"Settings.CallConfirmation.Notice" = "Swiftgram pedirá tu confirmación antes de realizar una llamada.";
++"Settings.CallConfirmation.Notice" = "Spacegram pedirá tu confirmación antes de realizar una llamada.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "¿Hacer una llamada?";
+diff --git a/Swiftgram/SGStrings/Strings/fi.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/fi.lproj/SGLocalizable.strings
+index 244159d..e43cf57 100644
+--- a/Swiftgram/SGStrings/Strings/fi.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/fi.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Piilota \"%@\"";
+ "Settings.Folders.RememberLast" = "Avaa viimeisin kansio";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram avaa viimeksi käytetyn kansion uudelleenkäynnistyksen tai tilin vaihdon jälkeen.";
++"Settings.Folders.RememberLast.Notice" = "Spacegram avaa viimeksi käytetyn kansion uudelleenkäynnistyksen tai tilin vaihdon jälkeen.";
+ 
+ "Settings.Folders.CompactNames" = "Pienempi väli";
+ "Settings.Folders.AllChatsTitle" = "\"Kaikki chatit\" otsikko";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Uudelleenkäynnistys vaaditaan";
+ "Common.RestartNow" = "Käynnistä uudelleen nyt";
+ "Common.OpenTelegram" = "Avaa Telegram";
+-"Common.UseTelegramForPremium" = "Huomioi, että saat Telegram Premiumin käyttämällä virallista Telegram-sovellusta. Kun olet hankkinut Telegram Premiumin, kaikki sen ominaisuudet ovat saatavilla Swiftgramissa.";
++"Common.UseTelegramForPremium" = "Huomioi, että saat Telegram Premiumin käyttämällä virallista Telegram-sovellusta. Kun olet hankkinut Telegram Premiumin, kaikki sen ominaisuudet ovat saatavilla Spacegramissa.";
+ "Common.UpdateOS" = "iOS päivitys vaaditaan";
+ 
+ "Message.HoldToShowOrReport" = "Pidä esillä näyttääksesi tai ilmoittaaksesi.";
+@@ -98,7 +98,7 @@
+ "ContextMenu.SelectFromUser" = "Valitse Tekijältä";
+ 
+ "Settings.ContextMenu" = "KONTEKSTIVALIKKO";
+-"Settings.ContextMenu.Notice" = "Poistetut kohteet ovat saatavilla 'Swiftgram'-alavalikossa.";
++"Settings.ContextMenu.Notice" = "Poistetut kohteet ovat saatavilla 'Spacegram'-alavalikossa.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Chat List Swipe Options";
+@@ -146,7 +146,7 @@
+ "Settings.showChannelBottomButton" = "Kanavan ala-paneeli";
+ 
+ "Settings.CallConfirmation" = "Puhelun vahvistus";
+-"Settings.CallConfirmation.Notice" = "Swiftgram pyytää vahvistustasi ennen puhelun soittamista.";
++"Settings.CallConfirmation.Notice" = "Spacegram pyytää vahvistustasi ennen puhelun soittamista.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Soita puhelu?";
+@@ -171,11 +171,11 @@
+ "SessionBackup.LoggedIn" = "Sisäänkirjautuneena";
+ "SessionBackup.LoggedOut" = "Uloskirjautuneena";
+ "SessionBackup.DeleteAll.Title" = "Poista kaikki istunnot?";
+-"SessionBackup.DeleteAll.Text" = "Kaikki istunnot poistetaan Keychainista.\n\nTilejä ei kirjaudu ulos Swiftgramista.";
++"SessionBackup.DeleteAll.Text" = "Kaikki istunnot poistetaan Keychainista.\n\nTilejä ei kirjaudu ulos Spacegramista.";
+ "SessionBackup.DeleteSingle.Title" = "Poista 1 (yksi) istunto?";
+-"SessionBackup.DeleteSingle.Text" = "%@ istunto poistetaan Keychainista.\n\nTiliä ei kirjaudu ulos Swiftgramista.";
++"SessionBackup.DeleteSingle.Text" = "%@ istunto poistetaan Keychainista.\n\nTiliä ei kirjaudu ulos Spacegramista.";
+ "SessionBackup.RemoveFromApp.Title" = "Poista tili sovelluksesta?";
+-"SessionBackup.RemoveFromApp.Text" = "%@ istunto POISTETAAN Swiftgramista! Istunto pysyy aktiivisena, joten voit palauttaa sen myöhemmin.";
++"SessionBackup.RemoveFromApp.Text" = "%@ istunto POISTETAAN Spacegramista! Istunto pysyy aktiivisena, joten voit palauttaa sen myöhemmin.";
+ "SessionBackup.Notice" = "Istunnot on salattu ja tallennettu laitteen Keychain. Istunnot eivät koskaan jätä laitettasi.\n\nTÄRKEÄÄ: Voit palauttaa istunnot uudelle laitteelle tai käyttöjärjestelmän palautuksen jälkeen sinun TÄYTYY ottaa salatut varmuuskopiot käyttöön, muuten Keychain ei siirretä.\n\nHUOMAUTUS: Istunnot voidaan silti peruuttaa Telegramin tai toisen laitteen kautta.";
+ 
+ "MessageFilter.Title" = "Viestisuoja";
+@@ -210,18 +210,18 @@
+ "PayWall.InputToolbar.Notice" = "Säästä aikaa valmistellessasi julkaisuja paneelilla juuri näppäimistösi yläpuolella.";
+ 
+ "PayWall.AppIcons.Title" = "Ainutlaatuiset sovelluskuvakkeet";
+-"PayWall.AppIcons.Notice" = "Mukauta Swiftgramin ulkoasu aloitusnäytölläsi.";
++"PayWall.AppIcons.Notice" = "Mukauta Spacegramin ulkoasu aloitusnäytölläsi.";
+ 
+-"PayWall.About.Title" = "Tietoja Swiftgram Prosta";
+-"PayWall.About.Notice" = "Swiftgramin ilmainen versio tarjoaa kymmeniä ominaisuuksia ja parannuksia Telegram-sovellukseen verrattuna. Innovointi ja Swiftgramin synkronointi kuukausittaisiin Telegram-päivityksiin vaatii valtavasti aikaa ja kallista laitteistoa.\n\nSwiftgram on avoimen lähdekoodin sovellus, joka kunnioittaa yksityisyyttäsi eikä vaivaa sinua mainoksilla. Tilatessasi Swiftgram Prota saat pääsyn eksklusiivisiin ominaisuuksiin ja tuet itsenäistä kehittäjää.\n\n- @Kylmakalle";
++"PayWall.About.Title" = "Tietoja Spacegram Prosta";
++"PayWall.About.Notice" = "Spacegramin ilmainen versio tarjoaa kymmeniä ominaisuuksia ja parannuksia Telegram-sovellukseen verrattuna. Innovointi ja Spacegramin synkronointi kuukausittaisiin Telegram-päivityksiin vaatii valtavasti aikaa ja kallista laitteistoa.\n\nSpacegram on avoimen lähdekoodin sovellus, joka kunnioittaa yksityisyyttäsi eikä vaivaa sinua mainoksilla. Tilatessasi Spacegram Prota saat pääsyn eksklusiivisiin ominaisuuksiin ja tuet itsenäistä kehittäjää.\n\n- @Kylmakalle";
+ 
+ "PayWall.RestorePurchases" = "Palauta ostot";
+ "PayWall.Terms" = "Käyttöehdot";
+ "PayWall.Privacy" = "Tietosuojakäytäntö";
+ "PayWall.TermsURL" = "https://swiftgram.app/ehtosuhteet";
+ "PayWall.PrivacyURL" = "https://swiftgram.app/tietosuoja";
+-"PayWall.Notice.Markdown" = "Tilatessasi Swiftgram Prota hyväksyt [Swiftgramin käyttöehdot](%1$@) ja [tietosuojakäytännön](%2$@).";
+-"PayWall.Notice.Raw" = "Tilatessasi Swiftgram Prota hyväksyt Swiftgramin käyttöehdot ja tietosuojakäytännön.";
++"PayWall.Notice.Markdown" = "Tilatessasi Spacegram Prota hyväksyt [Spacegramin käyttöehdot](%1$@) ja [tietosuojakäytännön](%2$@).";
++"PayWall.Notice.Raw" = "Tilatessasi Spacegram Prota hyväksyt Spacegramin käyttöehdot ja tietosuojakäytännön.";
+ 
+ "PayWall.Button.OpenPro" = "Käytä Pro-ominaisuuksia";
+ "PayWall.Button.Purchasing" = "Ostetaan...";
+diff --git a/Swiftgram/SGStrings/Strings/fr.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/fr.lproj/SGLocalizable.strings
+index 47a1a79..fe29dc8 100644
+--- a/Swiftgram/SGStrings/Strings/fr.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/fr.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Masquer \"%@\"";
+ "Settings.Folders.RememberLast" = "Ouvrir le dernier dossier";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram ouvrira le dernier dossier utilisé après le redémarrage ou changement de compte";
++"Settings.Folders.RememberLast.Notice" = "Spacegram ouvrira le dernier dossier utilisé après le redémarrage ou changement de compte";
+ 
+ "Settings.Folders.CompactNames" = "Espacement plus petit";
+ "Settings.Folders.AllChatsTitle" = "Titre \"Tous les Chats\"";
+@@ -82,7 +82,7 @@
+ "Common.RestartRequired" = "Redémarrage nécessaire";
+ "Common.RestartNow" = "Redémarrer maintenant";
+ "Common.OpenTelegram" = "Ouvrir Telegram";
+-"Common.UseTelegramForPremium" = "Veuillez noter que pour obtenir Telegram Premium, vous devez utiliser l'application Telegram officielle. Une fois que vous avez obtenu Telegram Premium, toutes ses fonctionnalités seront disponibles dans Swiftgram.";
++"Common.UseTelegramForPremium" = "Veuillez noter que pour obtenir Telegram Premium, vous devez utiliser l'application Telegram officielle. Une fois que vous avez obtenu Telegram Premium, toutes ses fonctionnalités seront disponibles dans Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Maintenir pour afficher ou rapporter.";
+ 
+@@ -96,7 +96,7 @@
+ "ContextMenu.SelectFromUser" = "Sélectionner de l'Auteur";
+ 
+ "Settings.ContextMenu" = "MENU CONTEXTUEL";
+-"Settings.ContextMenu.Notice" = "Les entrées désactivées seront disponibles dans le sous-menu 'Swiftgram'.";
++"Settings.ContextMenu.Notice" = "Les entrées désactivées seront disponibles dans le sous-menu 'Spacegram'.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Options de balayage de la liste de chat";
+diff --git a/Swiftgram/SGStrings/Strings/he.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/he.lproj/SGLocalizable.strings
+index db05ef6..ab5bc6a 100644
+--- a/Swiftgram/SGStrings/Strings/he.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/he.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "להסתיר \"%@\"";
+ "Settings.Folders.RememberLast" = "פתח את התיקיה האחרונה";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram תפתח את התיקיה שנעשה בה שימוש לאחרונה לאחר הפעלה מחדש או החלפת חשבון";
++"Settings.Folders.RememberLast.Notice" = "Spacegram תפתח את התיקיה שנעשה בה שימוש לאחרונה לאחר הפעלה מחדש או החלפת חשבון";
+ 
+ "Settings.Folders.CompactNames" = "ריווח קטן יותר";
+ "Settings.Folders.AllChatsTitle" = "כותרת \"כל הצ'אטים\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "נדרש הפעלה מחדש";
+ "Common.RestartNow" = "הפעל מחדש עכשיו";
+ "Common.OpenTelegram" = "פתח טלגרם";
+-"Common.UseTelegramForPremium" = "שים לב כי כדי לקבל Telegram Premium, עליך להשתמש באפליקציית Telegram הרשמית. לאחר שקיבלת טלגרם פרימיום, כל התכונות שלו יהיו זמינות ב־Swiftgram.";
++"Common.UseTelegramForPremium" = "שים לב כי כדי לקבל Telegram Premium, עליך להשתמש באפליקציית Telegram הרשמית. לאחר שקיבלת טלגרם פרימיום, כל התכונות שלו יהיו זמינות ב־Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "החזק כדי להציג או לדווח.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "בחר מהמשתמש";
+ 
+ "Settings.ContextMenu" = "תפריט הקשר";
+-"Settings.ContextMenu.Notice" = "פריטים מבוטלים יהיו זמינים בתת-תפריט 'Swiftgram'.";
++"Settings.ContextMenu.Notice" = "פריטים מבוטלים יהיו זמינים בתת-תפריט 'Spacegram'.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "אפשרויות גלילה ברשימת צ'אטים";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "הסתר פאנל תחתון של ערוץ";
+ 
+ "Settings.CallConfirmation" = "אישור שיחה";
+-"Settings.CallConfirmation.Notice" = "Swiftgram יבקש את אישורך לפני ביצוע שיחה.";
++"Settings.CallConfirmation.Notice" = "Spacegram יבקש את אישורך לפני ביצוע שיחה.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "לבצע שיחה?";
+diff --git a/Swiftgram/SGStrings/Strings/hi.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/hi.lproj/SGLocalizable.strings
+index 88ffb61..e1f84ac 100644
+--- a/Swiftgram/SGStrings/Strings/hi.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/hi.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "\"%@\" छिपाएं";
+ "Settings.Folders.RememberLast" = "आखिरी फोल्डर खोलें";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram पुनः आरंभ या खाता स्विच करने के बाद अंतिम प्रयुक्त फोल्डर को खोलेगा";
++"Settings.Folders.RememberLast.Notice" = "Spacegram पुनः आरंभ या खाता स्विच करने के बाद अंतिम प्रयुक्त फोल्डर को खोलेगा";
+ 
+ "Settings.Folders.CompactNames" = "कम अंतराल";
+ "Settings.Folders.AllChatsTitle" = "\"सभी चैट\" शीर्षक";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "चैनल बॉटम पैनल छिपाएँ";
+ 
+ "Settings.CallConfirmation" = "कॉल पुष्टि";
+-"Settings.CallConfirmation.Notice" = "Swiftgram कॉल करने से पहले आपकी पुष्टि मांगेगा।";
++"Settings.CallConfirmation.Notice" = "Spacegram कॉल करने से पहले आपकी पुष्टि मांगेगा।";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "कॉल करें?";
+diff --git a/Swiftgram/SGStrings/Strings/hu.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/hu.lproj/SGLocalizable.strings
+index 75b7619..85f2d1e 100644
+--- a/Swiftgram/SGStrings/Strings/hu.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/hu.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Elrejtése \"%@\"";
+ "Settings.Folders.RememberLast" = "Utolsó mappa megnyitása";
+-"Settings.Folders.RememberLast.Notice" = "A Swiftgram az utoljára használt mappát fogja megnyitni, amikor újraindítja az alkalmazást vagy fiókok között vált.";
++"Settings.Folders.RememberLast.Notice" = "A Spacegram az utoljára használt mappát fogja megnyitni, amikor újraindítja az alkalmazást vagy fiókok között vált.";
+ 
+ "Settings.Folders.CompactNames" = "Kisebb térköz";
+ "Settings.Folders.AllChatsTitle" = "\"Minden Beszélgetés\" cím";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Újraindítás szükséges";
+ "Common.RestartNow" = "Újraindítás most";
+ "Common.OpenTelegram" = "Telegram megnyitása";
+-"Common.UseTelegramForPremium" = "Kérjük vegye figyelembe, hogy a Telegram Prémiumhoz az hivatalos Telegram appot kell használnia. Amint megkapta a Telegram Prémiumot, Swiftgram összes funkciója elérhető lesz.";
++"Common.UseTelegramForPremium" = "Kérjük vegye figyelembe, hogy a Telegram Prémiumhoz az hivatalos Telegram appot kell használnia. Amint megkapta a Telegram Prémiumot, Spacegram összes funkciója elérhető lesz.";
+ 
+ "Message.HoldToShowOrReport" = "Tartsa lenyomva a Megjelenítéshez vagy Jelentéshez.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Kiválasztás a Szerzőtől";
+ 
+ "Settings.ContextMenu" = "KONTEXTUS MENÜ";
+-"Settings.ContextMenu.Notice" = "A kikapcsolt bejegyzések elérhetők lesznek a 'Swiftgram' almenüjében.";
++"Settings.ContextMenu.Notice" = "A kikapcsolt bejegyzések elérhetők lesznek a 'Spacegram' almenüjében.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Csevegőlista húzás opciók";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Kanal Alsó Panel Elrejtése";
+ 
+ "Settings.CallConfirmation" = "Hívás megerősítése";
+-"Settings.CallConfirmation.Notice" = "A Swiftgram megkéri a megerősítését, mielőtt hívást indítana.";
++"Settings.CallConfirmation.Notice" = "A Spacegram megkéri a megerősítését, mielőtt hívást indítana.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Hívást kezdeni?";
+diff --git a/Swiftgram/SGStrings/Strings/id.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/id.lproj/SGLocalizable.strings
+index 4740d95..eb0148d 100644
+--- a/Swiftgram/SGStrings/Strings/id.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/id.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Sembunyikan \"%@\"";
+ "Settings.Folders.RememberLast" = "Buka folder terakhir";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram akan membuka folder yang terakhir digunakan setelah restart atau pergantian akun";
++"Settings.Folders.RememberLast.Notice" = "Spacegram akan membuka folder yang terakhir digunakan setelah restart atau pergantian akun";
+ 
+ "Settings.Folders.CompactNames" = "Pemisahan yang Lebih Kecil";
+ "Settings.Folders.AllChatsTitle" = "Judul \"Semua Obrolan\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Diperlukan restart";
+ "Common.RestartNow" = "Restart Sekarang";
+ "Common.OpenTelegram" = "Buka Telegram";
+-"Common.UseTelegramForPremium" = "Harap dicatat bahwa untuk mendapatkan Telegram Premium, Anda harus menggunakan aplikasi Telegram resmi. Setelah Anda mendapatkan Telegram Premium, semua fiturnya akan tersedia di Swiftgram.";
++"Common.UseTelegramForPremium" = "Harap dicatat bahwa untuk mendapatkan Telegram Premium, Anda harus menggunakan aplikasi Telegram resmi. Setelah Anda mendapatkan Telegram Premium, semua fiturnya akan tersedia di Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Tahan untuk Menampilkan atau Melaporkan.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Pilih dari Penulis";
+ 
+ "Settings.ContextMenu" = "MENU KONTEKS";
+-"Settings.ContextMenu.Notice" = "Entri yang dinonaktifkan akan tersedia di sub-menu \"Swiftgram\".";
++"Settings.ContextMenu.Notice" = "Entri yang dinonaktifkan akan tersedia di sub-menu \"Spacegram\".";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Opsi gesek daftar obrolan";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Sembunyikan Panel Bawah Saluran";
+ 
+ "Settings.CallConfirmation" = "Konfirmasi Panggilan";
+-"Settings.CallConfirmation.Notice" = "Swiftgram akan meminta konfirmasi Anda sebelum melakukan panggilan.";
++"Settings.CallConfirmation.Notice" = "Spacegram akan meminta konfirmasi Anda sebelum melakukan panggilan.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Buat Panggilan?";
+diff --git a/Swiftgram/SGStrings/Strings/it.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/it.lproj/SGLocalizable.strings
+index e7c772e..358d5df 100644
+--- a/Swiftgram/SGStrings/Strings/it.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/it.lproj/SGLocalizable.strings
+@@ -11,11 +11,11 @@
+ /* Do not translate */
+ "Settings.Folders.BottomTabStyle.ios" = "iOS";
+ /* Do not translate */
+-"Settings.Folders.BottomTabStyle.telegram" = "Swiftgram";
++"Settings.Folders.BottomTabStyle.telegram" = "Spacegram";
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Nascondi \"%@\"";
+ "Settings.Folders.RememberLast" = "Apri l'ultima cartella";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram aprirà l'ultima cartella utilizzata dopo il riavvio o il cambio account";
++"Settings.Folders.RememberLast.Notice" = "Spacegram aprirà l'ultima cartella utilizzata dopo il riavvio o il cambio account";
+ 
+ "Settings.Folders.CompactNames" = "Spaziatura minore";
+ "Settings.Folders.AllChatsTitle" = "Titolo \"Tutte le chat\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Riavvio richiesto";
+ "Common.RestartNow" = "Riavvia Adesso";
+ "Common.OpenTelegram" = "Apri Telegram";
+-"Common.UseTelegramForPremium" = "Si prega di notare che per ottenere Telegram Premium, è necessario utilizzare l'app ufficiale Telegram. Una volta ottenuto Telegram Premium, tutte le sue funzionalità saranno disponibili su Swiftgram.";
++"Common.UseTelegramForPremium" = "Si prega di notare che per ottenere Telegram Premium, è necessario utilizzare l'app ufficiale Telegram. Una volta ottenuto Telegram Premium, tutte le sue funzionalità saranno disponibili su Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Tieni premuto per mostrare o segnalare.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Seleziona dall'autore";
+ 
+ "Settings.ContextMenu" = "MENU CONTESTUALE";
+-"Settings.ContextMenu.Notice" = "Le voci disabilitate saranno disponibili nel sottomenu \"Swiftgram\".";
++"Settings.ContextMenu.Notice" = "Le voci disabilitate saranno disponibili nel sottomenu \"Spacegram\".";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Opzioni scorrimento nella lista delle chat";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Nascondi Pannello Inferiore del Canale";
+ 
+ "Settings.CallConfirmation" = "Conferma di chiamata";
+-"Settings.CallConfirmation.Notice" = "Swiftgram chiederà la tua conferma prima di effettuare una chiamata.";
++"Settings.CallConfirmation.Notice" = "Spacegram chiederà la tua conferma prima di effettuare una chiamata.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Effettuare una chiamata?";
+diff --git a/Swiftgram/SGStrings/Strings/ja.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ja.lproj/SGLocalizable.strings
+index 4fe3a68..a9e2559 100644
+--- a/Swiftgram/SGStrings/Strings/ja.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/ja.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "\"%@\"を非表示";
+ "Settings.Folders.RememberLast" = "最後に開いたフォルダを開く";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgramは再起動またはアカウント切替後に最後に使用したフォルダを開きます";
++"Settings.Folders.RememberLast.Notice" = "Spacegramは再起動またはアカウント切替後に最後に使用したフォルダを開きます";
+ 
+ "Settings.Folders.CompactNames" = "より小さい間隔";
+ "Settings.Folders.AllChatsTitle" = "「すべてのチャット」タイトル";
+@@ -84,7 +84,7 @@
+ "Common.RestartNow" = "今すぐ再実行";
+ "Common.OpenTelegram" = "Telegram を開く";
+ "Common.UseTelegramForPremium" = "Telegram Premiumを登録するには、公式のTelegramアプリが必要です。
+-登録すると、Swiftgram等の非公式アプリ含め、Telegram Premiumをサポートする全てのアプリでプレミアムメソッドを利用できます。";
++登録すると、Spacegram等の非公式アプリ含め、Telegram Premiumをサポートする全てのアプリでプレミアムメソッドを利用できます。";
+ "Common.UpdateOS" = "iOSの更新が必要です";
+ 
+ "Message.HoldToShowOrReport" = "表示または報告するために押し続ける。";
+@@ -99,7 +99,7 @@
+ "ContextMenu.SelectFromUser" = "全て選択";
+ 
+ "Settings.ContextMenu" = "コンテキスト メニュー";
+-"Settings.ContextMenu.Notice" = "無効化されたエントリは、「Swiftgram」サブメニューから利用できます。";
++"Settings.ContextMenu.Notice" = "無効化されたエントリは、「Spacegram」サブメニューから利用できます。";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "チャットリストのスワイプ設定";
+@@ -149,7 +149,7 @@
+ "Settings.secondsInMessages" = "メッセージ内の秒数";
+ 
+ "Settings.CallConfirmation" = "コール確認";
+-"Settings.CallConfirmation.Notice" = "Swiftgram は、通話を行う前にあなたの確認を求めます。";
++"Settings.CallConfirmation.Notice" = "Spacegram は、通話を行う前にあなたの確認を求めます。";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "通話をかけますか？";
+@@ -174,11 +174,11 @@
+ "SessionBackup.LoggedIn" = "ログイン中";
+ "SessionBackup.LoggedOut" = "ログアウトしました";
+ "SessionBackup.DeleteAll.Title" = "すべてのセッションを削除しますか？";
+-"SessionBackup.DeleteAll.Text" = "すべてのセッションがキーチェーンから削除されます。\n\nアカウントはSwiftgramからログアウトされません。";
++"SessionBackup.DeleteAll.Text" = "すべてのセッションがキーチェーンから削除されます。\n\nアカウントはSpacegramからログアウトされません。";
+ "SessionBackup.DeleteSingle.Title" = "1つのセッションを削除しますか？";
+-"SessionBackup.DeleteSingle.Text" = "%@のセッションがキーチェーンから削除されます。\n\nアカウントはSwiftgramからログアウトされません。";
++"SessionBackup.DeleteSingle.Text" = "%@のセッションがキーチェーンから削除されます。\n\nアカウントはSpacegramからログアウトされません。";
+ "SessionBackup.RemoveFromApp.Title" = "アプリからアカウントを削除しますか？";
+-"SessionBackup.RemoveFromApp.Text" = "%@のセッションがSwiftgramから削除されます！セッションはアクティブなままなので、後で復元できます。";
++"SessionBackup.RemoveFromApp.Text" = "%@のセッションがSpacegramから削除されます！セッションはアクティブなままなので、後で復元できます。";
+ "SessionBackup.Notice" = "セッションは暗号化され、デバイスのキーチェーンに保存されます。セッションはあなたのデバイスを離れることはありません。\n\n重要: 新しいデバイスまたはOSのリセット後にセッションを復元するには、暗号化されたバックアップを有効にする必要があります。さもなければキーチェーンは移行されません。\n\n注意: セッションはTelegramや他のデバイスからも取り消される可能性があります。";
+ 
+ "MessageFilter.Title" = "メッセージフィルター";
+@@ -202,11 +202,11 @@
+ 
+ "PayWall.SessionBackup.Title" = "アカウントのバックアップ";
+ "PayWall.SessionBackup.Notice" = "コードなしでアカウントにログインできます。再インストール後も可能です。デバイス上のキーチェーンで安全に保存されています";
+-"PayWall.SessionBackup.Description" = "デバイスを変更したりSwiftgramを削除したりしても、もはや問題にはなりません。Telegramサーバー上でまだアクティブなすべてのセッションを復元します";
++"PayWall.SessionBackup.Description" = "デバイスを変更したりSpacegramを削除したりしても、もはや問題にはなりません。Telegramサーバー上でまだアクティブなすべてのセッションを復元します";
+ 
+ "PayWall.MessageFilter.Title" = "メッセージフィルター";
+ "PayWall.MessageFilter.Notice" = "SPAM、プロモーション、および煩わしいメッセージの可視性を減少させます。";
+-"PayWall.MessageFilter.Description" = "見たくないキーワードのリストを作成すると、Swiftgramがそのキーワードを非表示にします";
++"PayWall.MessageFilter.Description" = "見たくないキーワードのリストを作成すると、Spacegramがそのキーワードを非表示にします";
+ 
+ "PayWall.Notifications.Title" = "@メンションと返信を無効にする";
+ "PayWall.Notifications.Notice" = "重要でない通知を隠したりミュートしたりします。";
+@@ -217,10 +217,10 @@
+ "PayWall.InputToolbar.Description" = "書式を適用・解除したり、新しい行を挿入したりと、プロのように操作できます";
+ 
+ "PayWall.AppIcons.Title" = "ユニークなアプリアイコン";
+-"PayWall.AppIcons.Notice" = "ホーム画面でSwiftgramの外観をカスタマイズします。";
++"PayWall.AppIcons.Notice" = "ホーム画面でSpacegramの外観をカスタマイズします。";
+ 
+-"PayWall.About.Title" = "Swiftgram Proについて";
+-"PayWall.About.Notice" = "Swiftgramの無料版は、Telegramアプリ上で数十の機能と改善を提供します。 毎月のTelegramのアップデートとSwiftgramの同期を革新し、維持することは多くの時間と高価なハードウェアを必要とする膨大な努力です。\n\nSwiftgramはプライバシーを尊重し、広告を気にしないオープンソースのアプリです。 Swiftgram Proに登録すると、排他的な機能にアクセスでき、独立した開発者をサポートできます。";
++"PayWall.About.Title" = "Spacegram Proについて";
++"PayWall.About.Notice" = "Spacegramの無料版は、Telegramアプリ上で数十の機能と改善を提供します。 毎月のTelegramのアップデートとSpacegramの同期を革新し、維持することは多くの時間と高価なハードウェアを必要とする膨大な努力です。\n\nSpacegramはプライバシーを尊重し、広告を気にしないオープンソースのアプリです。 Spacegram Proに登録すると、排他的な機能にアクセスでき、独立した開発者をサポートできます。";
+ /* DO NOT TRANSLATE */
+ "PayWall.About.Signature" = "@Kylmakalle";
+ /* DO NOT TRANSLATE */
+@@ -234,8 +234,8 @@
+ "PayWall.Privacy" = "プライバシーポリシー";
+ "PayWall.TermsURL" = "https://swiftgram.app/terms";
+ "PayWall.PrivacyURL" = "https://swiftgram.app/privacy";
+-"PayWall.Notice.Markdown" = "Swiftgram Proに購読することで、[Swiftgram利用規約](%1$@)と[プライバシーポリシー](%2$@)に同意したことになります。";
+-"PayWall.Notice.Raw" = "Swiftgram Proに購読することで、Swiftgramの利用規約とプライバシーポリシーに同意したことになります。";
++"PayWall.Notice.Markdown" = "Spacegram Proに購読することで、[Spacegram利用規約](%1$@)と[プライバシーポリシー](%2$@)に同意したことになります。";
++"PayWall.Notice.Raw" = "Spacegram Proに購読することで、Spacegramの利用規約とプライバシーポリシーに同意したことになります。";
+ 
+ "PayWall.Button.OpenPro" = "プロ機能を使用する";
+ "PayWall.Button.Purchasing" = "購入中…";
+diff --git a/Swiftgram/SGStrings/Strings/ko.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ko.lproj/SGLocalizable.strings
+index 5c88c10..c210cc1 100644
+--- a/Swiftgram/SGStrings/Strings/ko.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/ko.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "\"%@\" 숨기기";
+ "Settings.Folders.RememberLast" = "마지막 폴더 열기";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram은 재시작하거나 계정을 전환한 후 마지막으로 사용한 폴더를 엽니다";
++"Settings.Folders.RememberLast.Notice" = "Spacegram은 재시작하거나 계정을 전환한 후 마지막으로 사용한 폴더를 엽니다";
+ 
+ "Settings.Folders.CompactNames" = "간격 작게";
+ "Settings.Folders.AllChatsTitle" = "\"모든 채팅\" 제목";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "재시작 필요";
+ "Common.RestartNow" = "지금 재시작";
+ "Common.OpenTelegram" = "텔레그램 열기";
+-"Common.UseTelegramForPremium" = "텔레그램 프리미엄을 받으려면 공식 텔레그램 앱을 사용해야 합니다. 텔레그램 프리미엄을 획득하면 모든 기능이 Swiftgram에서 사용 가능해집니다.";
++"Common.UseTelegramForPremium" = "텔레그램 프리미엄을 받으려면 공식 텔레그램 앱을 사용해야 합니다. 텔레그램 프리미엄을 획득하면 모든 기능이 Spacegram에서 사용 가능해집니다.";
+ 
+ "Message.HoldToShowOrReport" = "보여주거나 신고하기 위해 길게 누르세요.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "사용자에서 선택";
+ 
+ "Settings.ContextMenu" = "컨텍스트 메뉴";
+-"Settings.ContextMenu.Notice" = "'Swiftgram' 하위 메뉴에서 비활성화된 항목을 사용할 수 있습니다.";
++"Settings.ContextMenu.Notice" = "'Spacegram' 하위 메뉴에서 비활성화된 항목을 사용할 수 있습니다.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "채팅 목록 스와이프 옵션";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "채널 하단 패널 숨기기";
+ 
+ "Settings.CallConfirmation" = "통화 확인";
+-"Settings.CallConfirmation.Notice" = "Swiftgram은 전화를 걸기 전에 귀하의 확인을 요청할 것입니다.";
++"Settings.CallConfirmation.Notice" = "Spacegram은 전화를 걸기 전에 귀하의 확인을 요청할 것입니다.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "통화를 하시겠습니까?";
+diff --git a/Swiftgram/SGStrings/Strings/nl.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/nl.lproj/SGLocalizable.strings
+index 1139bac..d559129 100644
+--- a/Swiftgram/SGStrings/Strings/nl.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/nl.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Verberg \"%@\"";
+ "Settings.Folders.RememberLast" = "Laatste map openen";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram zal de laatst gebruikte map openen wanneer u de app herstart of van account wisselt.";
++"Settings.Folders.RememberLast.Notice" = "Spacegram zal de laatst gebruikte map openen wanneer u de app herstart of van account wisselt.";
+ 
+ "Settings.Folders.CompactNames" = "Kleinere afstand";
+ "Settings.Folders.AllChatsTitle" = "\"Alle Chats\" titel";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Herstart vereist";
+ "Common.RestartNow" = "Nu herstarten";
+ "Common.OpenTelegram" = "Open Telegram";
+-"Common.UseTelegramForPremium" = "Om Telegram Premium te krijgen moet je de officiële Telegram app gebruiken. Zodra je Telegram Premium hebt ontvangen, zullen alle functies ervan beschikbaar komen in Swiftgram.";
++"Common.UseTelegramForPremium" = "Om Telegram Premium te krijgen moet je de officiële Telegram app gebruiken. Zodra je Telegram Premium hebt ontvangen, zullen alle functies ervan beschikbaar komen in Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Houd vast om te Tonen of te Rapporteren.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Selecteer van Auteur";
+ 
+ "Settings.ContextMenu" = "CONTEXTMENU";
+-"Settings.ContextMenu.Notice" = "Uitgeschakelde items zijn beschikbaar in het 'Swiftgram'-submenu.";
++"Settings.ContextMenu.Notice" = "Uitgeschakelde items zijn beschikbaar in het 'Spacegram'-submenu.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Veegopties voor chatlijst";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Verberg Kanaal Onderste Paneel";
+ 
+ "Settings.CallConfirmation" = "Belbevestiging";
+-"Settings.CallConfirmation.Notice" = "Swiftgram zal om uw bevestiging vragen voordat er een oproep wordt gedaan.";
++"Settings.CallConfirmation.Notice" = "Spacegram zal om uw bevestiging vragen voordat er een oproep wordt gedaan.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Een oproep maken?";
+diff --git a/Swiftgram/SGStrings/Strings/no.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/no.lproj/SGLocalizable.strings
+index 7b194ca..7ac46f4 100644
+--- a/Swiftgram/SGStrings/Strings/no.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/no.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Skjul \"%@\"";
+ "Settings.Folders.RememberLast" = "Åpne siste mappe";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram vil åpne den sist brukte mappen når du starter appen på nytt eller bytter kontoer.";
++"Settings.Folders.RememberLast.Notice" = "Spacegram vil åpne den sist brukte mappen når du starter appen på nytt eller bytter kontoer.";
+ 
+ "Settings.Folders.CompactNames" = "Mindre avstand";
+ "Settings.Folders.AllChatsTitle" = "\"Alle chater\" tittel";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Omstart kreves";
+ "Common.RestartNow" = "Omstart Nå";
+ "Common.OpenTelegram" = "Åpne Telegram";
+-"Common.UseTelegramForPremium" = "Vær oppmerksom på at for å få Telegram Premium, må du bruke den offisielle Telegram-appen. Når du har tatt Telegram Premium, vil alle funksjonene bli tilgjengelige i Swiftgram.";
++"Common.UseTelegramForPremium" = "Vær oppmerksom på at for å få Telegram Premium, må du bruke den offisielle Telegram-appen. Når du har tatt Telegram Premium, vil alle funksjonene bli tilgjengelige i Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Hold for å vise eller rapportere.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Velg fra forfatter";
+ 
+ "Settings.ContextMenu" = "KONTEKSTMENY";
+-"Settings.ContextMenu.Notice" = "Deaktiverte oppføringer vil være tilgjengelige i 'Swiftgram'-undermenyen.";
++"Settings.ContextMenu.Notice" = "Deaktiverte oppføringer vil være tilgjengelige i 'Spacegram'-undermenyen.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Chat liste sveip alternativer";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Skjul Kanal Bunnerpanel";
+ 
+ "Settings.CallConfirmation" = "Ringebekreftelse";
+-"Settings.CallConfirmation.Notice" = "Swiftgram vil spørre om din bekreftelse før det foretas et anrop.";
++"Settings.CallConfirmation.Notice" = "Spacegram vil spørre om din bekreftelse før det foretas et anrop.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Vil du ringe?";
+diff --git a/Swiftgram/SGStrings/Strings/pl.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/pl.lproj/SGLocalizable.strings
+index 5ca6e26..aa4307f 100644
+--- a/Swiftgram/SGStrings/Strings/pl.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/pl.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Ukryj \"%@\"";
+ "Settings.Folders.RememberLast" = "Otwórz ostatni folder";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram otworzy ostatnio używany folder po ponownym uruchomieniu lub zmianie konta";
++"Settings.Folders.RememberLast.Notice" = "Spacegram otworzy ostatnio używany folder po ponownym uruchomieniu lub zmianie konta";
+ 
+ "Settings.Folders.CompactNames" = "Mniejszy odstęp";
+ "Settings.Folders.AllChatsTitle" = "Tytuł \"Wszystkie czaty\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Wymagany restart";
+ "Common.RestartNow" = "Uruchom teraz ponownie";
+ "Common.OpenTelegram" = "Otwórz Telegram";
+-"Common.UseTelegramForPremium" = "Aby otrzymać Telegram Premium, musisz skorzystać z oficjalnej aplikacji Telegram. Po uzyskaniu Telegram Premium wszystkie jego funkcje staną się dostępne w Swiftgram.";
++"Common.UseTelegramForPremium" = "Aby otrzymać Telegram Premium, musisz skorzystać z oficjalnej aplikacji Telegram. Po uzyskaniu Telegram Premium wszystkie jego funkcje staną się dostępne w Spacegram.";
+ "Common.UpdateOS" = "Wymagana aktualizacja iOS";
+ 
+ "Message.HoldToShowOrReport" = "Przytrzymaj, aby Pokazać lub Zgłosić.";
+@@ -98,7 +98,7 @@
+ "ContextMenu.SelectFromUser" = "Zaznacz od autora";
+ 
+ "Settings.ContextMenu" = "MENU KONTEKSTOWE";
+-"Settings.ContextMenu.Notice" = "Wyłączone wpisy będą dostępne w podmenu „Swiftgram”.";
++"Settings.ContextMenu.Notice" = "Wyłączone wpisy będą dostępne w podmenu „Spacegram”.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Opcje przesuwania listy czatów";
+@@ -148,7 +148,7 @@
+ "Settings.secondsInMessages" = "Sekundy w wiadomościach";
+ 
+ "Settings.CallConfirmation" = "Potwierdzenie połączenia";
+-"Settings.CallConfirmation.Notice" = "Swiftgram poprosi o twoje potwierdzenie przed wykonaniem połączenia.";
++"Settings.CallConfirmation.Notice" = "Spacegram poprosi o twoje potwierdzenie przed wykonaniem połączenia.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Wykonać połączenie?";
+@@ -173,11 +173,11 @@
+ "SessionBackup.LoggedIn" = "Zalogowano";
+ "SessionBackup.LoggedOut" = "Wylogowano";
+ "SessionBackup.DeleteAll.Title" = "Usunąć wszystkie sesje?";
+-"SessionBackup.DeleteAll.Text" = "Wszystkie sesje zostaną usunięte z pęku kluczy.\n\nKonta nie zostaną wylogowane ze Swiftgram.";
++"SessionBackup.DeleteAll.Text" = "Wszystkie sesje zostaną usunięte z pęku kluczy.\n\nKonta nie zostaną wylogowane ze Spacegram.";
+ "SessionBackup.DeleteSingle.Title" = "Usunąć 1 (jedną) sesję?";
+-"SessionBackup.DeleteSingle.Text" = "%@ sesja zostanie usunięta z pęku kluczy.\n\nKonto nie zostanie wylogowane ze Swiftgram.";
++"SessionBackup.DeleteSingle.Text" = "%@ sesja zostanie usunięta z pęku kluczy.\n\nKonto nie zostanie wylogowane ze Spacegram.";
+ "SessionBackup.RemoveFromApp.Title" = "Usunąć konto z aplikacji?";
+-"SessionBackup.RemoveFromApp.Text" = "%@ sesja ZOSTANIE USUNIĘTA ze Swiftgram! Sesja pozostanie aktywna, więc możesz ją później przywrócić.";
++"SessionBackup.RemoveFromApp.Text" = "%@ sesja ZOSTANIE USUNIĘTA ze Spacegram! Sesja pozostanie aktywna, więc możesz ją później przywrócić.";
+ "SessionBackup.Notice" = "Sesje są szyfrowane i przechowywane w pęku kluczy urządzenia. Sesje nigdy nie opuszczają urządzenia.\n\nWAŻNE: Aby przywrócić sesje na nowym urządzeniu lub po zresetowaniu systemu operacyjnego, MUSISZ włączyć szyfrowane kopie zapasowe, w przeciwnym razie pęk kluczy nie zostanie przeniesiony.\n\nUWAGA: Sesje mogą zostać unieważnione przez Telegram lub z innego urządzenia.";
+ 
+ "MessageFilter.Title" = "Filtr wiadomości";
+@@ -201,11 +201,11 @@
+ 
+ "PayWall.SessionBackup.Title" = "Kopia zapasowa sesji";
+ "PayWall.SessionBackup.Notice" = "Przywróć sesje z zaszyfrowanej lokalnej kopii zapasowej pęku kluczy Apple.";
+-"PayWall.SessionBackup.Description" = "Zmiana urządzenia lub usunięcie Swiftgrama nie jest już problemem. Przywróć wszystkie sesje, które są nadal aktywne na serwerach Telegrama.";
++"PayWall.SessionBackup.Description" = "Zmiana urządzenia lub usunięcie Spacegrama nie jest już problemem. Przywróć wszystkie sesje, które są nadal aktywne na serwerach Telegrama.";
+ 
+ "PayWall.MessageFilter.Title" = "Filtr wiadomości";
+ "PayWall.MessageFilter.Notice" = "Zmniejsz widoczność SPAM-u, promocji i irytujących wiadomości.";
+-"PayWall.MessageFilter.Description" = "Utwórz listę słów kluczowych, których nie chcesz często widzieć, a Swiftgram zredukuje liczbę elementów rozpraszających uwagę.";
++"PayWall.MessageFilter.Description" = "Utwórz listę słów kluczowych, których nie chcesz często widzieć, a Spacegram zredukuje liczbę elementów rozpraszających uwagę.";
+ 
+ "PayWall.Notifications.Title" = "Wyłącz @wzmianki i odpowiedzi";
+ "PayWall.Notifications.Notice" = "Ukryj lub wycisz nieistotne powiadomienia.";
+@@ -216,10 +216,10 @@
+ "PayWall.InputToolbar.Description" = "Zastosuj i wyczyść formatowanie lub wstaw nowe wiersze jak profesjonalista.";
+ 
+ "PayWall.AppIcons.Title" = "Unikalne ikony aplikacji";
+-"PayWall.AppIcons.Notice" = "Dostosuj wygląd Swiftgram na ekranie głównym.";
++"PayWall.AppIcons.Notice" = "Dostosuj wygląd Spacegram na ekranie głównym.";
+ 
+-"PayWall.About.Title" = "O Swiftgram Pro";
+-"PayWall.About.Notice" = "Bezpłatna wersja Swiftgram oferuje dziesiątki funkcji i ulepszeń w stosunku do aplikacji Telegram. Innowacje i synchronizacja Swiftgram z miesięcznymi aktualizacjami Telegram to ogromny wysiłek, który wymaga dużo czasu i drogiego sprzętu.\n\nSwiftgram to aplikacja typu open source, która szanuje twoją prywatność i nie przeszkadza ci reklamami. Subskrybując Swiftgram Pro uzyskujesz dostęp do ekskluzywnych funkcji i wspierasz niezależnego programistę.";
++"PayWall.About.Title" = "O Spacegram Pro";
++"PayWall.About.Notice" = "Bezpłatna wersja Spacegram oferuje dziesiątki funkcji i ulepszeń w stosunku do aplikacji Telegram. Innowacje i synchronizacja Spacegram z miesięcznymi aktualizacjami Telegram to ogromny wysiłek, który wymaga dużo czasu i drogiego sprzętu.\n\nSpacegram to aplikacja typu open source, która szanuje twoją prywatność i nie przeszkadza ci reklamami. Subskrybując Spacegram Pro uzyskujesz dostęp do ekskluzywnych funkcji i wspierasz niezależnego programistę.";
+ /* DO NOT TRANSLATE */
+ "PayWall.About.Signature" = "@Kylmakalle";
+ /* DO NOT TRANSLATE */
+@@ -233,8 +233,8 @@
+ "PayWall.Privacy" = "Polityka prywatności";
+ "PayWall.TermsURL" = "https://swiftgram.app/terms";
+ "PayWall.PrivacyURL" = "https://swiftgram.app/privacy";
+-"PayWall.Notice.Markdown" = "Subskrybując Swiftgram Pro akceptujesz [Warunki korzystania z usługi](%1$@) i [Politykę prywatności](%2$@) Swiftgram.";
+-"PayWall.Notice.Raw" = "Subskrybując Swiftgram Pro akceptujesz Warunki korzystania z usługi i Politykę prywatności Swiftgram.";
++"PayWall.Notice.Markdown" = "Subskrybując Spacegram Pro akceptujesz [Warunki korzystania z usługi](%1$@) i [Politykę prywatności](%2$@) Spacegram.";
++"PayWall.Notice.Raw" = "Subskrybując Spacegram Pro akceptujesz Warunki korzystania z usługi i Politykę prywatności Spacegram.";
+ 
+ "PayWall.Button.OpenPro" = "Używaj funkcji Pro";
+ "PayWall.Button.Purchasing" = "Kupowanie…";
+diff --git a/Swiftgram/SGStrings/Strings/pt.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/pt.lproj/SGLocalizable.strings
+index 661b51b..240309a 100644
+--- a/Swiftgram/SGStrings/Strings/pt.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/pt.lproj/SGLocalizable.strings
+@@ -18,7 +18,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Ocultar \"%@\"";
+ "Settings.Folders.RememberLast" = "Abrir última pasta";
+-"Settings.Folders.RememberLast.Notice" = "O Swiftgram abrirá a última pasta usada após reiniciar ou trocar de conta";
++"Settings.Folders.RememberLast.Notice" = "O Spacegram abrirá a última pasta usada após reiniciar ou trocar de conta";
+ 
+ "Settings.Folders.CompactNames" = "Espaçamento Menor";
+ "Settings.Folders.AllChatsTitle" = "Título \"Todos os bate-papos\"";
+@@ -44,7 +44,7 @@
+ /* Do not translate */
+ "Settings.Translation.Backend.gtranslate" = "GTranslate";
+ "Settings.Translation.Backend.system" = "Sistema";
+-"Settings.Translation.Backend.Notice" = "O Swiftgram usará %@ caso o serviço de tradução selecionado não esteja disponível.";
++"Settings.Translation.Backend.Notice" = "O Spacegram usará %@ caso o serviço de tradução selecionado não esteja disponível.";
+ 
+ "Settings.Transcription.Header" = "VOZ PARA TEXTO";
+ "Settings.Transcription.Backend" = "Serviço";
+@@ -52,7 +52,7 @@
+ "Settings.Transcription.Backend.default" = "Telegram";
+ /* Do not translate */
+ "Settings.Transcription.Backend.apple" = "Apple";
+-"Settings.Transcription.Backend.Notice" = "O Swiftgram usará %@ caso o serviço de transcrição selecionado não esteja disponível.";
++"Settings.Transcription.Backend.Notice" = "O Spacegram usará %@ caso o serviço de transcrição selecionado não esteja disponível.";
+ 
+ "Stories.Warning.Author" = "Autor";
+ "Stories.Warning.ViewStory" = "Ver Story?";
+@@ -101,7 +101,7 @@
+ "Common.RestartRequired" = "Reinício necessário";
+ "Common.RestartNow" = "Reiniciar agora";
+ "Common.OpenTelegram" = "Abrir Telegram";
+-"Common.UseTelegramForPremium" = "Observe que para obter o Telegram Premium, você precisa usar o aplicativo oficial do Telegram. Depois de obter o Telegram Premium, todos os seus recursos ficarão disponíveis no Swiftgram.";
++"Common.UseTelegramForPremium" = "Observe que para obter o Telegram Premium, você precisa usar o aplicativo oficial do Telegram. Depois de obter o Telegram Premium, todos os seus recursos ficarão disponíveis no Spacegram.";
+ "Common.UpdateOS" = "Atualização do iOS necessária";
+ "Common.KnowWhatYouDo" = "Por favor, mude estas configurações apenas se souber o que elas fazem.";
+ 
+@@ -117,7 +117,7 @@
+ "ContextMenu.SelectFromUser" = "Selecionar do Autor";
+ 
+ "Settings.ContextMenu" = "MENU DE CONTEXTO";
+-"Settings.ContextMenu.Notice" = "Entradas desativadas estarão disponíveis no sub-menu 'Swiftgram'.";
++"Settings.ContextMenu.Notice" = "Entradas desativadas estarão disponíveis no sub-menu 'Spacegram'.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Opções de deslizar Lista de Chat";
+@@ -167,7 +167,7 @@
+ "Settings.secondsInMessages" = "Segundos em Mensagens";
+ 
+ "Settings.CallConfirmation" = "Confirmação de chamada";
+-"Settings.CallConfirmation.Notice" = "O Swiftgram pedirá sua confirmação antes de fazer uma chamada.";
++"Settings.CallConfirmation.Notice" = "O Spacegram pedirá sua confirmação antes de fazer uma chamada.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Fazer uma Chamada?";
+@@ -192,11 +192,11 @@
+ "SessionBackup.LoggedIn" = "Conectado";
+ "SessionBackup.LoggedOut" = "Desconectado";
+ "SessionBackup.DeleteAll.Title" = "Excluir Todas as Sessões?";
+-"SessionBackup.DeleteAll.Text" = "Todas as sessões serão removidas do Keychain.\n\nAs contas não serão desconectadas do Swiftgram.";
++"SessionBackup.DeleteAll.Text" = "Todas as sessões serão removidas do Keychain.\n\nAs contas não serão desconectadas do Spacegram.";
+ "SessionBackup.DeleteSingle.Title" = "Excluir 1 (uma) Sessão?";
+-"SessionBackup.DeleteSingle.Text" = "%@ sessão será removida do Keychain.\n\nA conta não será desconectada do Swiftgram.";
++"SessionBackup.DeleteSingle.Text" = "%@ sessão será removida do Keychain.\n\nA conta não será desconectada do Spacegram.";
+ "SessionBackup.RemoveFromApp.Title" = "Remover conta do App?";
+-"SessionBackup.RemoveFromApp.Text" = "%@ sessão SERÁ REMOVIDA do Swiftgram! A sessão permanecerá ativa, para que você possa restaurá-la mais tarde.";
++"SessionBackup.RemoveFromApp.Text" = "%@ sessão SERÁ REMOVIDA do Spacegram! A sessão permanecerá ativa, para que você possa restaurá-la mais tarde.";
+ "SessionBackup.Notice" = "As sessões são criptografadas e armazenadas no Acesso às Chaves do dispositivo. As sessões nunca saem do seu dispositivo.\n\nIMPORTANTE: Para restaurar sessões em um novo dispositivo ou após a redefinição do sistema operacional, você DEVE habilitar backups criptografados, caso contrário o Keychain não será transferido.\n\nNOTA: as sessões ainda podem ser revogadas pelo Telegram ou de outro dispositivo.";
+ 
+ "MessageFilter.Title" = "Filtro de Mensagens";
+@@ -220,11 +220,11 @@
+ 
+ "PayWall.SessionBackup.Title" = "Backup de Sessão";
+ "PayWall.SessionBackup.Notice" = "Faça login em contas sem código, mesmo depois de reinstalar. Armazenamento seguro com Keychain no dispositivo.";
+-"PayWall.SessionBackup.Description" = "Alterar o dispositivo ou excluir o Swiftgram não é mais um problema. Restaure todas as sessões que ainda estão ativas nos servidores do Telegram.";
++"PayWall.SessionBackup.Description" = "Alterar o dispositivo ou excluir o Spacegram não é mais um problema. Restaure todas as sessões que ainda estão ativas nos servidores do Telegram.";
+ 
+ "PayWall.MessageFilter.Title" = "Filtro de Mensagens";
+ "PayWall.MessageFilter.Notice" = "Reduza a visibilidade de SPAM, promoções e mensagens irritantes.";
+-"PayWall.MessageFilter.Description" = "Crie uma lista de palavras-chave que você não quer ver frequentemente e o Swiftgram reduzirá as distrações.";
++"PayWall.MessageFilter.Description" = "Crie uma lista de palavras-chave que você não quer ver frequentemente e o Spacegram reduzirá as distrações.";
+ 
+ "PayWall.Notifications.Title" = "Desativar @menções e respostas";
+ "PayWall.Notifications.Notice" = "Oculte ou silencie notificações não importantes.";
+@@ -235,10 +235,10 @@
+ "PayWall.InputToolbar.Description" = "Aplique e limpe a formatação ou insira novas linhas como um profissional.";
+ 
+ "PayWall.AppIcons.Title" = "Ícones de Aplicativos Exclusivos";
+-"PayWall.AppIcons.Notice" = "Personalize a aparência do Swiftgram na sua tela inicial.";
++"PayWall.AppIcons.Notice" = "Personalize a aparência do Spacegram na sua tela inicial.";
+ 
+-"PayWall.About.Title" = "Sobre o Swiftgram Pro";
+-"PayWall.About.Notice" = "A versão gratuita do Swiftgram oferece dezenas de recursos e melhorias em relação ao aplicativo Telegram. Inovar e manter o Swiftgram em sincronia com as atualizações mensais do Telegram é um grande esforço que requer muito tempo e hardware caro.\n\nO Swiftgram é um aplicativo de código aberto que respeita sua privacidade e não incomoda você com anúncios. Ao se inscrever no Swiftgram Pro, você obtém acesso a recursos exclusivos e apoia um desenvolvedor independente.";
++"PayWall.About.Title" = "Sobre o Spacegram Pro";
++"PayWall.About.Notice" = "A versão gratuita do Spacegram oferece dezenas de recursos e melhorias em relação ao aplicativo Telegram. Inovar e manter o Spacegram em sincronia com as atualizações mensais do Telegram é um grande esforço que requer muito tempo e hardware caro.\n\nO Spacegram é um aplicativo de código aberto que respeita sua privacidade e não incomoda você com anúncios. Ao se inscrever no Spacegram Pro, você obtém acesso a recursos exclusivos e apoia um desenvolvedor independente.";
+ /* DO NOT TRANSLATE */
+ "PayWall.About.Signature" = "@Kylmakalle";
+ /* DO NOT TRANSLATE */
+@@ -252,8 +252,8 @@
+ "PayWall.Privacy" = "Política de Privacidade";
+ "PayWall.TermsURL" = "https://swiftgram.app/terms";
+ "PayWall.PrivacyURL" = "https://swiftgram.app/privacy";
+-"PayWall.Notice.Markdown" = "Ao se inscrever no Swiftgram Pro, você concorda com os [Termos de Serviço do Swiftgram](%1$@) e com a [Política de Privacidade](%2$@).";
+-"PayWall.Notice.Raw" = "Ao se inscrever no Swiftgram Pro, você concorda com os Termos de Serviço e Política de Privacidade do Swiftgram.";
++"PayWall.Notice.Markdown" = "Ao se inscrever no Spacegram Pro, você concorda com os [Termos de Serviço do Spacegram](%1$@) e com a [Política de Privacidade](%2$@).";
++"PayWall.Notice.Raw" = "Ao se inscrever no Spacegram Pro, você concorda com os Termos de Serviço e Política de Privacidade do Spacegram.";
+ 
+ "PayWall.Button.OpenPro" = "Usar recursos Pro";
+ "PayWall.Button.Purchasing" = "Adquirindo...";
+diff --git a/Swiftgram/SGStrings/Strings/ro.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ro.lproj/SGLocalizable.strings
+index 0b24042..a148e98 100644
+--- a/Swiftgram/SGStrings/Strings/ro.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/ro.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Ascundeți „%@\"";
+ "Settings.Folders.RememberLast" = "Deschideți ultimul dosar";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram va deschide ultimul folder utilizat atunci când reporniți aplicația sau schimbați conturile.";
++"Settings.Folders.RememberLast.Notice" = "Spacegram va deschide ultimul folder utilizat atunci când reporniți aplicația sau schimbați conturile.";
+ 
+ "Settings.Folders.CompactNames" = "Spațiere mai mică";
+ "Settings.Folders.AllChatsTitle" = "Titlul \"Toate conversațiile\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Repornire necesară";
+ "Common.RestartNow" = "Repornește acum";
+ "Common.OpenTelegram" = "Deschide telegrama";
+-"Common.UseTelegramForPremium" = "Vă rugăm să reţineţi că, pentru a obţine Telegram Premium, trebuie să utilizaţi aplicaţia oficială Telegram. Odată ce ai obţinut Telegram Premium, toate caracteristicile sale vor deveni disponibile în Swiftgram.";
++"Common.UseTelegramForPremium" = "Vă rugăm să reţineţi că, pentru a obţine Telegram Premium, trebuie să utilizaţi aplicaţia oficială Telegram. Odată ce ai obţinut Telegram Premium, toate caracteristicile sale vor deveni disponibile în Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Țineți apăsat pentru a afișa sau raporta.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Selectați din autor";
+ 
+ "Settings.ContextMenu" = "MENIU CONTEXTUAL";
+-"Settings.ContextMenu.Notice" = "Intrările dezactivate vor fi disponibile în submeniul 'Swiftgram'.";
++"Settings.ContextMenu.Notice" = "Intrările dezactivate vor fi disponibile în submeniul 'Spacegram'.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Opțiuni de glisare a chatului";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Ascundeți panoul de jos al canalului";
+ 
+ "Settings.CallConfirmation" = "Confirmare apel";
+-"Settings.CallConfirmation.Notice" = "Swiftgram va solicita confirmarea dumneavoastră înainte de a efectua un apel.";
++"Settings.CallConfirmation.Notice" = "Spacegram va solicita confirmarea dumneavoastră înainte de a efectua un apel.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Ești sigur că vrei să faci un apel?";
+diff --git a/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
+index 0df0401..1dd11be 100644
+--- a/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
+@@ -18,7 +18,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Скрыть \"%@\"";
+ "Settings.Folders.RememberLast" = "Открывать последнюю папку";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram откроет последнюю использованную папку после перезапуска или переключения учетной записи";
++"Settings.Folders.RememberLast.Notice" = "Spacegram откроет последнюю использованную папку после перезапуска или переключения учетной записи";
+ 
+ "Settings.Folders.CompactNames" = "Уменьшенные расстояния";
+ "Settings.Folders.AllChatsTitle" = "Название \"Все чаты\"";
+@@ -44,7 +44,7 @@
+ /* Do not translate */
+ "Settings.Translation.Backend.gtranslate" = "GTranslate";
+ "Settings.Translation.Backend.system" = "Система";
+-"Settings.Translation.Backend.Notice" = "Swiftgram будет использовать %@, если выбранный сервис перевода недоступен.";
++"Settings.Translation.Backend.Notice" = "Spacegram будет использовать %@, если выбранный сервис перевода недоступен.";
+ 
+ "Settings.Transcription.Header" = "ГОЛОС В ТЕКСТ";
+ "Settings.Transcription.Backend" = "Сервис";
+@@ -52,7 +52,7 @@
+ "Settings.Transcription.Backend.default" = "Telegram";
+ /* Do not translate */
+ "Settings.Transcription.Backend.apple" = "Apple";
+-"Settings.Transcription.Backend.Notice" = "Swiftgram будет использовать %@, если выбранный сервис транскрипции недоступен.";
++"Settings.Transcription.Backend.Notice" = "Spacegram будет использовать %@, если выбранный сервис транскрипции недоступен.";
+ 
+ "Stories.Warning.Author" = "Автор";
+ "Stories.Warning.ViewStory" = "Просмотреть историю?";
+@@ -101,7 +101,7 @@
+ "Common.RestartRequired" = "Необходим перезапуск";
+ "Common.RestartNow" = "Перезапустить Сейчас";
+ "Common.OpenTelegram" = "Открыть Telegram";
+-"Common.UseTelegramForPremium" = "Обратите внимание, что для получения Telegram Premium, вы должны использовать официальное приложение Telegram. Как только вы получите Telegram Premium, все его функции станут доступны в Swiftgram.";
++"Common.UseTelegramForPremium" = "Обратите внимание, что для получения Telegram Premium, вы должны использовать официальное приложение Telegram. Как только вы получите Telegram Premium, все его функции станут доступны в Spacegram.";
+ "Common.UpdateOS" = "Требуется обновление iOS";
+ "Common.KnowWhatYouDo" = "Пожалуйста, меняйте эти настройки только если вы знаете, что они делают.";
+ 
+@@ -117,7 +117,7 @@
+ "ContextMenu.SelectFromUser" = "Выбрать от Автора";
+ 
+ "Settings.ContextMenu" = "КОНТЕКСТНОЕ МЕНЮ";
+-"Settings.ContextMenu.Notice" = "Выключенные пункты будут доступны в подменю «Swiftgram».";
++"Settings.ContextMenu.Notice" = "Выключенные пункты будут доступны в подменю «Spacegram».";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Опции чатов при свайпе";
+@@ -168,7 +168,7 @@
+ "Settings.secondsInMessages" = "Секунды в Сообщениях";
+ 
+ "Settings.CallConfirmation" = "Подтверждение вызова";
+-"Settings.CallConfirmation.Notice" = "Swiftgram запросит подтверждение перед совершением звонка.";
++"Settings.CallConfirmation.Notice" = "Spacegram запросит подтверждение перед совершением звонка.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Позвонить?";
+@@ -193,11 +193,11 @@
+ "SessionBackup.LoggedIn" = "Залогинен";
+ "SessionBackup.LoggedOut" = "Разлогинен";
+ "SessionBackup.DeleteAll.Title" = "Удалить все сессии?";
+-"SessionBackup.DeleteAll.Text" = "Все сессии будут удалены из Keychain.\n\nАккаунты не будут разлогинены из Swiftgram.";
++"SessionBackup.DeleteAll.Text" = "Все сессии будут удалены из Keychain.\n\nАккаунты не будут разлогинены из Spacegram.";
+ "SessionBackup.DeleteSingle.Title" = "Удалить 1 (одну) сессию?";
+-"SessionBackup.DeleteSingle.Text" = "%@ сессия будет удалена из Keychain.\n\nАккаунт не будет разлогинен из Swiftgram.";
++"SessionBackup.DeleteSingle.Text" = "%@ сессия будет удалена из Keychain.\n\nАккаунт не будет разлогинен из Spacegram.";
+ "SessionBackup.RemoveFromApp.Title" = "Удалить аккаунт из приложения?";
+-"SessionBackup.RemoveFromApp.Text" = "%@ сессия БУДЕТ УДАЛЕНА из Swiftgram! Сессия останется активной, чтобы вы могли восстановить ее позже.";
++"SessionBackup.RemoveFromApp.Text" = "%@ сессия БУДЕТ УДАЛЕНА из Spacegram! Сессия останется активной, чтобы вы могли восстановить ее позже.";
+ "SessionBackup.Notice" = "Сессии шифруются и хранятся в Keychain устройства. Сессии никогда не покидают ваше устройство.\n\nВАЖНО: Чтобы восстановить сессии на новом устройстве или после сброса системы, ОБЯЗАТЕЛЬНО включите шифрование резервных копий ОС, иначе Keychain будет утерян при восстановлении.\n\nПРИМЕЧАНИЕ: Сессии всё ещё могут быть разлогинены самим Telegram или с другого устройства.";
+ 
+ "AuthorizationError.Notice" = "Telegram разлогинил текущую сессию.";
+@@ -224,11 +224,11 @@
+ 
+ "PayWall.SessionBackup.Title" = "Бэкап Аккаунтов";
+ "PayWall.SessionBackup.Notice" = "Вход в аккаунты без кода, даже после переустановки. Безопасное хранение в Keychain на устройстве.";
+-"PayWall.SessionBackup.Description" = "Смена устройства или удаление Swiftgram больше не проблема. Восстановите все ваши Сессии, которые активны на серверах Telegram.";
++"PayWall.SessionBackup.Description" = "Смена устройства или удаление Spacegram больше не проблема. Восстановите все ваши Сессии, которые активны на серверах Telegram.";
+ 
+ "PayWall.MessageFilter.Title" = "Фильтр сообщений";
+ "PayWall.MessageFilter.Notice" = "Уменьшает видимость навязчивых сообщений со СПАМом или рекламой.";
+-"PayWall.MessageFilter.Description" = "Создайте список ключевых слов, которые вы не хотите встречать, и Swiftgram снизит их видимость.";
++"PayWall.MessageFilter.Description" = "Создайте список ключевых слов, которые вы не хотите встречать, и Spacegram снизит их видимость.";
+ 
+ "PayWall.Notifications.Title" = "Отключение @тэгов и ответов";
+ "PayWall.Notifications.Notice" = "Скрывает или приглушает неважные уведомления.";
+@@ -239,10 +239,10 @@
+ "PayWall.InputToolbar.Description" = "Применяйте и очищайте форматирование, переносите абзацы как Pro.";
+ 
+ "PayWall.AppIcons.Title" = "Уникальные иконки приложения";
+-"PayWall.AppIcons.Notice" = "Настройка внешнего вида Swiftgram на главном экране.";
++"PayWall.AppIcons.Notice" = "Настройка внешнего вида Spacegram на главном экране.";
+ 
+-"PayWall.About.Title" = "О Swiftgram Pro";
+-"PayWall.About.Notice" = "Бесплатная версия Swiftgram предлагает десятки функций и улучшений по сравнению с приложением Telegram. Новые функции и синхронизация Swiftgram с ежемесячными обновлениями Telegram — это огромные усилия, требующие много времени и дорогой техники.\n\nSwiftgram — это приложение с открытым исходным кодом, которое уважает вашу конфиденциальность и не беспокоит вас рекламой. Подписываясь на Swiftgram Pro, вы получаете доступ к эксклюзивным функциям и поддерживаете независимого разработчика.";
++"PayWall.About.Title" = "О Spacegram Pro";
++"PayWall.About.Notice" = "Бесплатная версия Spacegram предлагает десятки функций и улучшений по сравнению с приложением Telegram. Новые функции и синхронизация Spacegram с ежемесячными обновлениями Telegram — это огромные усилия, требующие много времени и дорогой техники.\n\nSpacegram — это приложение с открытым исходным кодом, которое уважает вашу конфиденциальность и не беспокоит вас рекламой. Подписываясь на Spacegram Pro, вы получаете доступ к эксклюзивным функциям и поддерживаете независимого разработчика.";
+ /* DO NOT TRANSLATE */
+ "PayWall.About.Signature" = "@Kylmakalle";
+ /* DO NOT TRANSLATE */
+@@ -256,8 +256,8 @@
+ "PayWall.Privacy" = "Политика конфиденциальности";
+ "PayWall.TermsURL" = "https://swiftgram.app/terms";
+ "PayWall.PrivacyURL" = "https://swiftgram.app/privacy";
+-"PayWall.Notice.Markdown" = "Подписываясь на Swiftgram Pro, вы соглашаетесь с [Условиями использования Swiftgram](%1$@) и [Политикой конфиденциальности](%2$@).";
+-"PayWall.Notice.Raw" = "Подписываясь на Swiftgram Pro, вы соглашаетесь с Условиями использования и Политикой конфиденциальности Swiftgram.";
++"PayWall.Notice.Markdown" = "Подписываясь на Spacegram Pro, вы соглашаетесь с [Условиями использования Spacegram](%1$@) и [Политикой конфиденциальности](%2$@).";
++"PayWall.Notice.Raw" = "Подписываясь на Spacegram Pro, вы соглашаетесь с Условиями использования и Политикой конфиденциальности Spacegram.";
+ 
+ "PayWall.Button.OpenPro" = "Pro функции";
+ "PayWall.Button.Purchasing" = "Покупка...";
+@@ -284,3 +284,14 @@
+ "Settings.NY.Notice" = "Доступны только на ограниченное время!";
+ "Settings.videoControlsInFooter" = "Кнопки видео снизу";
+ "Settings.HideAccountInNotifications" = "Скрыть аккаунт в уведомлениях";
++
++/* Spacegram */
++"Spacegram.Ghost.Header" = "РЕЖИМ ПРИЗРАКА";
++"Spacegram.GhostNoRead" = "Не отправлять «прочитано»";
++"Spacegram.GhostNoTyping" = "Не отправлять «печатает»";
++"Spacegram.GhostOffline" = "Всегда «не в сети»";
++"Spacegram.GhostNoStoryView" = "Не отмечать истории просмотренными";
++"Spacegram.Ghost.Notice" = "При отправке сообщения вы всё равно можете появиться в сети.";
++"Spacegram.SaveDeleted" = "Сохранять удалённые сообщения";
++"Spacegram.BypassCopyProtection" = "Разрешить сохранение защищённого";
++"Spacegram.SaveDeleted.Notice" = "Сообщения, удалённые собеседником, остаются в чате с пометкой 🗑 и временем удаления.";
+diff --git a/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings
+index 8fba9ce..b7bead8 100644
+--- a/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Изабери од аутора";
+ 
+ "Settings.ContextMenu" = "КОНТЕКСТ МЕНИ";
+-"Settings.ContextMenu.Notice" = "Онемогућени уноси ће бити доступни у 'Swiftgram' подменују.";
++"Settings.ContextMenu.Notice" = "Онемогућени уноси ће бити доступни у 'Spacegram' подменују.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Опције превлачења списка разговора";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Сакриј донји панел канала";
+ 
+ "Settings.CallConfirmation" = "Потврда позива";
+-"Settings.CallConfirmation.Notice" = "Swiftgram ће затражити вашу потврду пре него што направи позив.";
++"Settings.CallConfirmation.Notice" = "Spacegram ће затражити вашу потврду пре него што направи позив.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Направити позив?";
+diff --git a/Swiftgram/SGStrings/Strings/sv.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/sv.lproj/SGLocalizable.strings
+index 1ac709b..1e15326 100644
+--- a/Swiftgram/SGStrings/Strings/sv.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/sv.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Dölj \"%@\"";
+ "Settings.Folders.RememberLast" = "Öppna senaste mapp";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram öppnar den senast använda mappen när du startar om appen eller byter konton.";
++"Settings.Folders.RememberLast.Notice" = "Spacegram öppnar den senast använda mappen när du startar om appen eller byter konton.";
+ 
+ "Settings.Folders.CompactNames" = "Mindre avstånd";
+ "Settings.Folders.AllChatsTitle" = "\"Alla chattar\" titel";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Omstart krävs";
+ "Common.RestartNow" = "Starta om Nu";
+ "Common.OpenTelegram" = "Öppna Telegram";
+-"Common.UseTelegramForPremium" = "Observera att för att få Telegram Premium måste du använda den officiella Telegram-appen. När du har fått Telegram Premium, kommer alla dess funktioner att bli tillgängliga i Swiftgram.";
++"Common.UseTelegramForPremium" = "Observera att för att få Telegram Premium måste du använda den officiella Telegram-appen. När du har fått Telegram Premium, kommer alla dess funktioner att bli tillgängliga i Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Håll in för att Visa eller Rapportera.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Välj från Författaren";
+ 
+ "Settings.ContextMenu" = "KONTEXTMENY";
+-"Settings.ContextMenu.Notice" = "Inaktiverade poster kommer att vara tillgängliga i 'Swiftgram'-undermenyn.";
++"Settings.ContextMenu.Notice" = "Inaktiverade poster kommer att vara tillgängliga i 'Spacegram'-undermenyn.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Svepalternativ för chattlistan";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Dölj kanalle bottenpanel";
+ 
+ "Settings.CallConfirmation" = "Samtalsbekräftelse";
+-"Settings.CallConfirmation.Notice" = "Swiftgram kommer att be om din bekräftelse innan ett samtal görs.";
++"Settings.CallConfirmation.Notice" = "Spacegram kommer att be om din bekräftelse innan ett samtal görs.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Vill du ringa ett samtal?";
+diff --git a/Swiftgram/SGStrings/Strings/tr.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/tr.lproj/SGLocalizable.strings
+index 4877bd9..27a9b7b 100644
+--- a/Swiftgram/SGStrings/Strings/tr.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/tr.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "\"%@\" Gizle";
+ "Settings.Folders.RememberLast" = "Son klasörü aç";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram, yeniden başlatıldıktan ya da hesap değişiminden sonra son kullanılan klasörü açacaktır";
++"Settings.Folders.RememberLast.Notice" = "Spacegram, yeniden başlatıldıktan ya da hesap değişiminden sonra son kullanılan klasörü açacaktır";
+ 
+ "Settings.Folders.CompactNames" = "Daha küçük aralık";
+ "Settings.Folders.AllChatsTitle" = "\"Tüm Sohbetler\" başlığı";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Yeniden başlatma gerekli";
+ "Common.RestartNow" = "Şimdi Yeniden Başlat";
+ "Common.OpenTelegram" = "Telegram'ı Aç";
+-"Common.UseTelegramForPremium" = "Unutmayın ki Telegram Premium'u edinmek için resmî Telegram uygulamasını kullanmanız gerekmektedir. Telegram Premium sahibi olduktan sonra onun tüm özellikleri Swiftgram'da mevcut olacaktır.";
++"Common.UseTelegramForPremium" = "Unutmayın ki Telegram Premium'u edinmek için resmî Telegram uygulamasını kullanmanız gerekmektedir. Telegram Premium sahibi olduktan sonra onun tüm özellikleri Spacegram'da mevcut olacaktır.";
+ 
+ "Message.HoldToShowOrReport" = "Göstermek veya Bildirmek için Basılı Tutun.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Yazardan Seç";
+ 
+ "Settings.ContextMenu" = "BAĞLAM MENÜSÜ";
+-"Settings.ContextMenu.Notice" = "Devre dışı bırakılmış girişler \"Swiftgram\" alt menüsünde mevcut olacaktır.";
++"Settings.ContextMenu.Notice" = "Devre dışı bırakılmış girişler \"Spacegram\" alt menüsünde mevcut olacaktır.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Sohbet listesi kaydırma seçenekleri";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Kanal Alt Panelini Gizle";
+ 
+ "Settings.CallConfirmation" = "Arama Onayı";
+-"Settings.CallConfirmation.Notice" = "Swiftgram, arama yapmadan önce onayınızı isteyecek.";
++"Settings.CallConfirmation.Notice" = "Spacegram, arama yapmadan önce onayınızı isteyecek.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Arama Yapmak mı?";
+diff --git a/Swiftgram/SGStrings/Strings/uk.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/uk.lproj/SGLocalizable.strings
+index f120614..91681d8 100644
+--- a/Swiftgram/SGStrings/Strings/uk.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/uk.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Приховати \"%@\"";
+ "Settings.Folders.RememberLast" = "Відкривати останню папку";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram відкриє останню папку після перезапуску застосунку або зміни акаунту.";
++"Settings.Folders.RememberLast.Notice" = "Spacegram відкриє останню папку після перезапуску застосунку або зміни акаунту.";
+ 
+ "Settings.Folders.CompactNames" = "Зменшити відступи";
+ "Settings.Folders.AllChatsTitle" = "Заголовок \"Усі чати\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Потрібен перезапуск";
+ "Common.RestartNow" = "Перезавантажити";
+ "Common.OpenTelegram" = "Відкрити Telegram";
+-"Common.UseTelegramForPremium" = "Зверніть увагу, що для отримання Telegram Premium вам потрібен офіційний застосунок Telegram. Після отримання Telegram Premium, усі переваги стануть доступними у Swiftgram.";
++"Common.UseTelegramForPremium" = "Зверніть увагу, що для отримання Telegram Premium вам потрібен офіційний застосунок Telegram. Після отримання Telegram Premium, усі переваги стануть доступними у Spacegram.";
+ "Common.UpdateOS" = "Необхідне оновлення iOS";
+ 
+ "Message.HoldToShowOrReport" = "Затисніть, щоб переглянути або поскаржитись.";
+@@ -98,7 +98,7 @@
+ "ContextMenu.SelectFromUser" = "Вибрати від автора";
+ 
+ "Settings.ContextMenu" = "КОНТЕКСТНЕ МЕНЮ";
+-"Settings.ContextMenu.Notice" = "Вимкнені елементи будуть доступні в підменю \"Swiftgram\".";
++"Settings.ContextMenu.Notice" = "Вимкнені елементи будуть доступні в підменю \"Spacegram\".";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Опції свайпу у списку чатів";
+@@ -148,7 +148,7 @@
+ "Settings.secondsInMessages" = "Секунди в повідомленнях";
+ 
+ "Settings.CallConfirmation" = "Підтвердження викликів";
+-"Settings.CallConfirmation.Notice" = "Swiftgram запитуватиме дозвіл перед здійсненням виклику.";
++"Settings.CallConfirmation.Notice" = "Spacegram запитуватиме дозвіл перед здійсненням виклику.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Здійснити виклик?";
+@@ -173,11 +173,11 @@
+ "SessionBackup.LoggedIn" = "Увійшли";
+ "SessionBackup.LoggedOut" = "Вийшли";
+ "SessionBackup.DeleteAll.Title" = "Видалити всі сесії?";
+-"SessionBackup.DeleteAll.Text" = "Всі сесії будуть видалені з Keychain.\n\nОблікові записи не будуть вийшли зі Swiftgram.";
++"SessionBackup.DeleteAll.Text" = "Всі сесії будуть видалені з Keychain.\n\nОблікові записи не будуть вийшли зі Spacegram.";
+ "SessionBackup.DeleteSingle.Title" = "Видалити 1 (одну) сесію?";
+-"SessionBackup.DeleteSingle.Text" = "%@ сесія буде видалена з Keychain.\n\nОбліковий запис не буде вийшов зі Swiftgram.";
++"SessionBackup.DeleteSingle.Text" = "%@ сесія буде видалена з Keychain.\n\nОбліковий запис не буде вийшов зі Spacegram.";
+ "SessionBackup.RemoveFromApp.Title" = "Видалити обліковий запис з додатку?";
+-"SessionBackup.RemoveFromApp.Text" = "%@ сесія БУДЕ ВИДАЛЕНА з Swiftgram! Сесія залишиться активною, щоб ви могли відновити її пізніше.";
++"SessionBackup.RemoveFromApp.Text" = "%@ сесія БУДЕ ВИДАЛЕНА з Spacegram! Сесія залишиться активною, щоб ви могли відновити її пізніше.";
+ "SessionBackup.Notice" = "Сесії зашифровані та зберігаються на пристрої. Сесії ніколи не залишають ваш пристрій.\n\nВАЖЛИВО: Для відновлення сесій на іншому пристрої або після скидання налаштувань, ви повинні ввімкнути шифрування резервних копій, в іншому випадку ключі не будуть перенесені.\n\nТАКОЖ: Сесії можуть бути відкликані Telegram або з іншого пристрою.";
+ 
+ "MessageFilter.Title" = "Фільтр повідомлень";
+@@ -201,11 +201,11 @@
+ 
+ "PayWall.SessionBackup.Title" = "Резервне копіювання сесії";
+ "PayWall.SessionBackup.Notice" = "Вхід до облікових записів без коду, навіть після перевстановлення. Безпечне сховище з Ключарем пристрою.";
+-"PayWall.SessionBackup.Description" = "Зміна пристрою або видалення Swiftgram більше не проблема. Відновити всі сеанси, які досі активні на серверах Telegram.";
++"PayWall.SessionBackup.Description" = "Зміна пристрою або видалення Spacegram більше не проблема. Відновити всі сеанси, які досі активні на серверах Telegram.";
+ 
+ "PayWall.MessageFilter.Title" = "Фільтр повідомлень";
+ "PayWall.MessageFilter.Notice" = "Зменшити видимість СПАМу, реклам та набридливих повідомлень.";
+-"PayWall.MessageFilter.Description" = "Створити список ключових слів, які ви не хочете бачити часто, а Swiftgram зменшить відволікання.";
++"PayWall.MessageFilter.Description" = "Створити список ключових слів, які ви не хочете бачити часто, а Spacegram зменшить відволікання.";
+ 
+ "PayWall.Notifications.Title" = "Вимкнути @згадки та відповіді";
+ "PayWall.Notifications.Notice" = "Сховати або приглушити непотрібні сповіщення.";
+@@ -216,10 +216,10 @@
+ "PayWall.InputToolbar.Description" = "Застосувати і очистити форматування або вставити нові лінії, як Pro.";
+ 
+ "PayWall.AppIcons.Title" = "Унікальні значки додатків";
+-"PayWall.AppIcons.Notice" = "Налаштуйте вигляд Swiftgram на вашому домашньому екрані.";
++"PayWall.AppIcons.Notice" = "Налаштуйте вигляд Spacegram на вашому домашньому екрані.";
+ 
+-"PayWall.About.Title" = "Про Swiftgram Pro";
+-"PayWall.About.Notice" = "Безкоштовна версія Swiftgram надає десятки функцій та покращень у порівнянні з додатком Telegram. Інновації та підтримка Swiftgram в актуальному стані з місячними оновленнями Telegram потребує величезних зусиль, що вимагають багато часу та дорогого обладнання.\n\nSwiftgram — це додаток з відкритим кодом, який поважає вашу конфіденційність і не турбує вас рекламою. Підписуючись на Swiftgram Pro, ви отримуєте доступ до ексклюзивних функцій і підтримуєте незалежного розробника.\n\n- @Kylmakalle";
++"PayWall.About.Title" = "Про Spacegram Pro";
++"PayWall.About.Notice" = "Безкоштовна версія Spacegram надає десятки функцій та покращень у порівнянні з додатком Telegram. Інновації та підтримка Spacegram в актуальному стані з місячними оновленнями Telegram потребує величезних зусиль, що вимагають багато часу та дорогого обладнання.\n\nSpacegram — це додаток з відкритим кодом, який поважає вашу конфіденційність і не турбує вас рекламою. Підписуючись на Spacegram Pro, ви отримуєте доступ до ексклюзивних функцій і підтримуєте незалежного розробника.\n\n- @Kylmakalle";
+ /* DO NOT TRANSLATE */
+ "PayWall.About.Signature" = "@Kylmakalle";
+ /* DO NOT TRANSLATE */
+@@ -233,8 +233,8 @@
+ "PayWall.Privacy" = "Політика конфіденційності";
+ "PayWall.TermsURL" = "https://swiftgram.app/terms";
+ "PayWall.PrivacyURL" = "https://swiftgram.app/privacy";
+-"PayWall.Notice.Markdown" = "Підписуючись на Swiftgram Pro, ви погоджуєтеся з [Умовами обслуговування Swiftgram](%1$@) та [Політикою конфіденційності](%2$@).";
+-"PayWall.Notice.Raw" = "Підписуючись на Swiftgram Pro, ви погоджуєтеся з Умовами обслуговування Swiftgram та Політикою конфіденційності.";
++"PayWall.Notice.Markdown" = "Підписуючись на Spacegram Pro, ви погоджуєтеся з [Умовами обслуговування Spacegram](%1$@) та [Політикою конфіденційності](%2$@).";
++"PayWall.Notice.Raw" = "Підписуючись на Spacegram Pro, ви погоджуєтеся з Умовами обслуговування Spacegram та Політикою конфіденційності.";
+ 
+ "PayWall.Button.OpenPro" = "Використовувати функції Pro";
+ "PayWall.Button.Purchasing" = "Придбання...";
+diff --git a/Swiftgram/SGStrings/Strings/uz.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/uz.lproj/SGLocalizable.strings
+index 45f7cd7..0b22f63 100644
+--- a/Swiftgram/SGStrings/Strings/uz.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/uz.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "\"%@\"ni yashirish";
+ "Settings.Folders.RememberLast" = "Oxirgi Jildni ochish";
+-"Settings.Folders.RememberLast.Notice" = "Ilovani qayta ishga tushirganingizda yoki hisoblarni almashtirganingizda Swiftgram oxirgi foydalanilgan jildni ochadi.";
++"Settings.Folders.RememberLast.Notice" = "Ilovani qayta ishga tushirganingizda yoki hisoblarni almashtirganingizda Spacegram oxirgi foydalanilgan jildni ochadi.";
+ 
+ "Settings.Folders.CompactNames" = "Kichik bo'sh joy";
+ "Settings.Folders.AllChatsTitle" = "\"Barcha Chatlar\" nomi";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Qayta ishga tushirish lozim";
+ "Common.RestartNow" = "Hozir qayta ishlash";
+ "Common.OpenTelegram" = "Telegramni ochish";
+-"Common.UseTelegramForPremium" = "Iltimos, Telegram Premiumni olish uchun rasmiy Telegram ilovasidan foydalaning. Telegram Premiumni olinganidan so'ng, barcha xususiyatlar Swiftgram da mavjud bo'ladi.";
++"Common.UseTelegramForPremium" = "Iltimos, Telegram Premiumni olish uchun rasmiy Telegram ilovasidan foydalaning. Telegram Premiumni olinganidan so'ng, barcha xususiyatlar Spacegram da mavjud bo'ladi.";
+ 
+ "Message.HoldToShowOrReport" = "Ko'rsatish yoki hisobga olish uchun tuting.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Avtordan tanlash";
+ 
+ "Settings.ContextMenu" = "KONTEKS MENYU";
+-"Settings.ContextMenu.Notice" = "O'chirilgan kirishlar \"Swiftgram\" pastki menudasiga o'tkaziladi.";
++"Settings.ContextMenu.Notice" = "O'chirilgan kirishlar \"Spacegram\" pastki menudasiga o'tkaziladi.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Chat Ro'yxati Sürüş variantlari";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Kanal Pastki Panellini yashirish";
+ 
+ "Settings.CallConfirmation" = "Qo'ng'iroq tasdiqlanishi";
+-"Settings.CallConfirmation.Notice" = "Swiftgram sizdan qo'ng'iroq qilishdan oldin tasdiqlashni so'raydi.";
++"Settings.CallConfirmation.Notice" = "Spacegram sizdan qo'ng'iroq qilishdan oldin tasdiqlashni so'raydi.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Qo'ng'iroq qilish?";
+diff --git a/Swiftgram/SGStrings/Strings/vi.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/vi.lproj/SGLocalizable.strings
+index daecd22..16a1a3e 100644
+--- a/Swiftgram/SGStrings/Strings/vi.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/vi.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "Ẩn \"%@\"";
+ "Settings.Folders.RememberLast" = "Mở thư mục gần đây";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram sẽ mở thư mục gần nhất sau khi khởi động lại hoặc chuyển tài khoản";
++"Settings.Folders.RememberLast.Notice" = "Spacegram sẽ mở thư mục gần nhất sau khi khởi động lại hoặc chuyển tài khoản";
+ 
+ "Settings.Folders.CompactNames" = "Khoảng cách nhỏ hơn";
+ "Settings.Folders.AllChatsTitle" = "Tiêu đề \"Tất cả Chat\"";
+@@ -83,7 +83,7 @@
+ "Common.RestartRequired" = "Yêu cầu khởi động lại";
+ "Common.RestartNow" = "Khởi động lại";
+ "Common.OpenTelegram" = "Mở Telegram";
+-"Common.UseTelegramForPremium" = "Vui lòng lưu ý rằng để có được Telegram Premium, bạn phải sử dụng ứng dụng Telegram chính thức. Sau khi bạn đã có Telegram Premium, tất cả các tính năng của nó sẽ trở nên có sẵn trong Swiftgram.";
++"Common.UseTelegramForPremium" = "Vui lòng lưu ý rằng để có được Telegram Premium, bạn phải sử dụng ứng dụng Telegram chính thức. Sau khi bạn đã có Telegram Premium, tất cả các tính năng của nó sẽ trở nên có sẵn trong Spacegram.";
+ 
+ "Message.HoldToShowOrReport" = "Nhấn giữ để Hiển thị hoặc Báo cáo.";
+ 
+@@ -97,7 +97,7 @@
+ "ContextMenu.SelectFromUser" = "Chọn từ Tác giả";
+ 
+ "Settings.ContextMenu" = "MENU NGỮ CẢNH";
+-"Settings.ContextMenu.Notice" = "Mục nhập đã vô hiệu hóa sẽ có sẵn trong menu phụ 'Swiftgram'.";
++"Settings.ContextMenu.Notice" = "Mục nhập đã vô hiệu hóa sẽ có sẵn trong menu phụ 'Spacegram'.";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "Tuỳ chọn Lướt Danh sách Chat";
+@@ -144,7 +144,7 @@
+ "Settings.hideChannelBottomButton" = "Ẩn thanh dưới cùng của kênh";
+ 
+ "Settings.CallConfirmation" = "Xác nhận cuộc gọi";
+-"Settings.CallConfirmation.Notice" = "Swiftgram sẽ yêu cầu bạn xác nhận trước khi thực hiện cuộc gọi.";
++"Settings.CallConfirmation.Notice" = "Spacegram sẽ yêu cầu bạn xác nhận trước khi thực hiện cuộc gọi.";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "Thực hiện cuộc gọi?";
+diff --git a/Swiftgram/SGStrings/Strings/zh-hans.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/zh-hans.lproj/SGLocalizable.strings
+index 53116d7..6607832 100644
+--- a/Swiftgram/SGStrings/Strings/zh-hans.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/zh-hans.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "隐藏 \"%@\"";
+ "Settings.Folders.RememberLast" = "打开上次分组";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram 将在重启或切换账户后打开最后使用的分组";
++"Settings.Folders.RememberLast.Notice" = "Spacegram 将在重启或切换账户后打开最后使用的分组";
+ 
+ "Settings.Folders.CompactNames" = "缩小分组间距";
+ "Settings.Folders.AllChatsTitle" = "\"所有对话\"标题";
+@@ -87,7 +87,7 @@
+ "Common.RestartRequired" = "需要重启";
+ "Common.RestartNow" = "立即重启";
+ "Common.OpenTelegram" = "打开 Telegram";
+-"Common.UseTelegramForPremium" = "请注意，您必须使用官方的 Telegram 客户端才可购买 Telegram Premium，一旦您获得 Telegram Premium，其所有功能也将在 Swiftgram 中生效。";
++"Common.UseTelegramForPremium" = "请注意，您必须使用官方的 Telegram 客户端才可购买 Telegram Premium，一旦您获得 Telegram Premium，其所有功能也将在 Spacegram 中生效。";
+ "Common.UpdateOS" = "需要 iOS 更新";
+ 
+ "Message.HoldToShowOrReport" = "长按显示或举报";
+@@ -102,7 +102,7 @@
+ "ContextMenu.SelectFromUser" = "选择此人所有消息";
+ 
+ "Settings.ContextMenu" = "消息菜单";
+-"Settings.ContextMenu.Notice" = "已禁用的项目可在 Swiftgram 子菜单中找到";
++"Settings.ContextMenu.Notice" = "已禁用的项目可在 Spacegram 子菜单中找到";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "对话列表滑动选项";
+@@ -152,7 +152,7 @@
+ "Settings.secondsInMessages" = "消息中的秒数";
+ 
+ "Settings.CallConfirmation" = "通话确认";
+-"Settings.CallConfirmation.Notice" = "Swiftgram 将在拨打电话前征求您的确认";
++"Settings.CallConfirmation.Notice" = "Spacegram 将在拨打电话前征求您的确认";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "拨打语音通话？";
+@@ -177,11 +177,11 @@
+ "SessionBackup.LoggedIn" = "已登录";
+ "SessionBackup.LoggedOut" = "已登出";
+ "SessionBackup.DeleteAll.Title" = "删除所有会话？";
+-"SessionBackup.DeleteAll.Text" = "所有会话将从钥匙串中删除。\n\n帐号将不会从 Swiftgram 登出。";
++"SessionBackup.DeleteAll.Text" = "所有会话将从钥匙串中删除。\n\n帐号将不会从 Spacegram 登出。";
+ "SessionBackup.DeleteSingle.Title" = "删除 1 个会话？";
+-"SessionBackup.DeleteSingle.Text" = "%@ 会话将从钥匙串中删除。\n\n帐号将不会从 Swiftgram 登出。";
++"SessionBackup.DeleteSingle.Text" = "%@ 会话将从钥匙串中删除。\n\n帐号将不会从 Spacegram 登出。";
+ "SessionBackup.RemoveFromApp.Title" = "从应用程序中移除帐户？";
+-"SessionBackup.RemoveFromApp.Text" = "%@ 会话将从 Swiftgram 中移除！会话将保持活动状态，以便稍后恢复。";
++"SessionBackup.RemoveFromApp.Text" = "%@ 会话将从 Spacegram 中移除！会话将保持活动状态，以便稍后恢复。";
+ "SessionBackup.Notice" = "会话已加密并存储在设备的钥匙串中。会话永远不会离开您的设备。\n\n重要提示：要在新设备或操作系统重置后恢复会话，您必须启用加密备份，否则钥匙串将无法转移。\n\n注意：会话仍可能被Telegram或另一台设备撤销。";
+ 
+ "MessageFilter.Title" = "消息过滤器";
+@@ -205,11 +205,11 @@
+ 
+ "PayWall.SessionBackup.Title" = "账号备份";
+ "PayWall.SessionBackup.Notice" = "即使在重新安装后也可以登录到没有代码的帐户。使用设备上的密钥链来安全存储。";
+-"PayWall.SessionBackup.Description" = "更改设备或删除 Swiftgram 已不再是一个问题。还原在Telegram 服务器上仍然活跃的所有会话。";
++"PayWall.SessionBackup.Description" = "更改设备或删除 Spacegram 已不再是一个问题。还原在Telegram 服务器上仍然活跃的所有会话。";
+ 
+ "PayWall.MessageFilter.Title" = "消息过滤器";
+ "PayWall.MessageFilter.Notice" = "减少 SPAM、促销和令人烦恼的消息的可见性。";
+-"PayWall.MessageFilter.Description" = "创建一个您不想经常看到的关键字列表，而Swiftgram 会减少干扰。";
++"PayWall.MessageFilter.Description" = "创建一个您不想经常看到的关键字列表，而Spacegram 会减少干扰。";
+ 
+ "PayWall.Notifications.Title" = "禁用 @提及和回复";
+ "PayWall.Notifications.Notice" = "隐藏或静音不重要的通知。";
+@@ -220,10 +220,10 @@
+ "PayWall.InputToolbar.Description" = "应用并清除格式化或插入像专业版这样的新行。";
+ 
+ "PayWall.AppIcons.Title" = "独特的应用图标";
+-"PayWall.AppIcons.Notice" = "自定义 Swiftgram 在主屏幕上的外观。";
++"PayWall.AppIcons.Notice" = "自定义 Spacegram 在主屏幕上的外观。";
+ 
+-"PayWall.About.Title" = "关于 Swiftgram Pro";
+-"PayWall.About.Notice" = "Swiftgram 的免费版本提供超过 Telegram 应用的多个功能和改进。创新并保持 Swiftgram 与每月的 Telegram 更新同步是一项庞大的工作，需要耗费大量的时间和昂贵的硬件。\n\nSwiftgram 是一个开源应用，尊重您的隐私，并且不打扰您广告。订阅 Swiftgram Pro，您将获得独享特性并支持独立开发者。\n\n- @Kylmakalle";
++"PayWall.About.Title" = "关于 Spacegram Pro";
++"PayWall.About.Notice" = "Spacegram 的免费版本提供超过 Telegram 应用的多个功能和改进。创新并保持 Spacegram 与每月的 Telegram 更新同步是一项庞大的工作，需要耗费大量的时间和昂贵的硬件。\n\nSpacegram 是一个开源应用，尊重您的隐私，并且不打扰您广告。订阅 Spacegram Pro，您将获得独享特性并支持独立开发者。\n\n- @Kylmakalle";
+ /* DO NOT TRANSLATE */
+ "PayWall.About.Signature" = "@Kylmakalle";
+ /* DO NOT TRANSLATE */
+@@ -237,8 +237,8 @@
+ "PayWall.Privacy" = "隐私政策";
+ "PayWall.TermsURL" = "https://swiftgram.app/terms";
+ "PayWall.PrivacyURL" = "https://swiftgram.app/privacy";
+-"PayWall.Notice.Markdown" = "通过订阅 Swiftgram Pro，您同意 [Swiftgram 服务条款](%1$@) 和 [隐私政策](%2$@)。";
+-"PayWall.Notice.Raw" = "通过订阅 Swiftgram Pro，您同意 Swiftgram 服务条款和隐私政策。";
++"PayWall.Notice.Markdown" = "通过订阅 Spacegram Pro，您同意 [Spacegram 服务条款](%1$@) 和 [隐私政策](%2$@)。";
++"PayWall.Notice.Raw" = "通过订阅 Spacegram Pro，您同意 Spacegram 服务条款和隐私政策。";
+ 
+ "PayWall.Button.OpenPro" = "使用专业功能";
+ "PayWall.Button.Purchasing" = "正在购买……";
+diff --git a/Swiftgram/SGStrings/Strings/zh-hant.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/zh-hant.lproj/SGLocalizable.strings
+index 0a6b055..1d44862 100644
+--- a/Swiftgram/SGStrings/Strings/zh-hant.lproj/SGLocalizable.strings
++++ b/Swiftgram/SGStrings/Strings/zh-hant.lproj/SGLocalizable.strings
+@@ -15,7 +15,7 @@
+ /* Example: Hide "All Chats" */
+ "Settings.Folders.AllChatsHidden" = "隱藏 \"%@\"";
+ "Settings.Folders.RememberLast" = "開啟最後瀏覽的對話盒";
+-"Settings.Folders.RememberLast.Notice" = "Swiftgram 會在重啟或帳號切換後開啟最後瀏覽的對話盒";
++"Settings.Folders.RememberLast.Notice" = "Spacegram 會在重啟或帳號切換後開啟最後瀏覽的對話盒";
+ 
+ "Settings.Folders.CompactNames" = "縮小間距";
+ "Settings.Folders.AllChatsTitle" = "\"所有對話\"標題";
+@@ -87,7 +87,7 @@
+ "Common.RestartRequired" = "需要重新啟動";
+ "Common.RestartNow" = "立即重啟";
+ "Common.OpenTelegram" = "開啟 Telegram";
+-"Common.UseTelegramForPremium" = "要獲得 Telegram Premium，您必須使用官方 Telegram App。一旦您擁有 Telegram Premium，其所有功能都將在 Swiftgram 中可用。";
++"Common.UseTelegramForPremium" = "要獲得 Telegram Premium，您必須使用官方 Telegram App。一旦您擁有 Telegram Premium，其所有功能都將在 Spacegram 中可用。";
+ "Common.UpdateOS" = "需要 iOS 更新";
+ 
+ "Message.HoldToShowOrReport" = "按住以顯示訊息或報告";
+@@ -102,7 +102,7 @@
+ "ContextMenu.SelectFromUser" = "選取此人的所有訊息";
+ 
+ "Settings.ContextMenu" = "內容選單";
+-"Settings.ContextMenu.Notice" = "停用的選項可在 Swiftgram 選單中使用";
++"Settings.ContextMenu.Notice" = "停用的選項可在 Spacegram 選單中使用";
+ 
+ 
+ "Settings.ChatSwipeOptions" = "對話列表滑動選項";
+@@ -152,7 +152,7 @@
+ "Settings.secondsInMessages" = "消息中的秒數";
+ 
+ "Settings.CallConfirmation" = "撥號確認";
+-"Settings.CallConfirmation.Notice" = "Swiftgram 在撥打電話之前會要求您確認。";
++"Settings.CallConfirmation.Notice" = "Spacegram 在撥打電話之前會要求您確認。";
+ 
+ /* Confirmation before making a Call */
+ "CallConfirmation.Audio.Title" = "打電話？";
+@@ -177,11 +177,11 @@
+ "SessionBackup.LoggedIn" = "已登錄";
+ "SessionBackup.LoggedOut" = "已登出";
+ "SessionBackup.DeleteAll.Title" = "刪除所有會話？";
+-"SessionBackup.DeleteAll.Text" = "所有會話將從鑰匙串中移除。\n\n帳戶將不會從 Swiftgram 登出。";
++"SessionBackup.DeleteAll.Text" = "所有會話將從鑰匙串中移除。\n\n帳戶將不會從 Spacegram 登出。";
+ "SessionBackup.DeleteSingle.Title" = "刪除 1 (一) 會話？";
+-"SessionBackup.DeleteSingle.Text" = "%@ 會話將從鑰匙串中移除。\n\n帳戶將不會從 Swiftgram 登出。";
++"SessionBackup.DeleteSingle.Text" = "%@ 會話將從鑰匙串中移除。\n\n帳戶將不會從 Spacegram 登出。";
+ "SessionBackup.RemoveFromApp.Title" = "從應用中移除帳戶？";
+-"SessionBackup.RemoveFromApp.Text" = "%@ 會話將從 Swiftgram 中移除！會話將保持活躍，以便您稍後恢復。";
++"SessionBackup.RemoveFromApp.Text" = "%@ 會話將從 Spacegram 中移除！會話將保持活躍，以便您稍後恢復。";
+ "SessionBackup.Notice" = "會話會被加密並儲存在設備的鑰匙圈中。會話從不離開您的設備。\n\n重要提示：要在新設備上或在操作系統重置後恢復會話，您必須啟用加密備份，否則鑰匙圈將無法轉移。\n\n注意：會話仍然可能被 Telegram 或其他設備撤銷。";
+ 
+ "MessageFilter.Title" = "訊息過濾器";
+@@ -205,11 +205,11 @@
+ 
+ "PayWall.SessionBackup.Title" = "帳號備份";
+ "PayWall.SessionBackup.Notice" = "即使在重新安裝後也可以登錄到沒有代碼的帳戶。使用設備上的密鑰鏈來安全存儲。";
+-"PayWall.SessionBackup.Description" = "更改設備或刪除 Swiftgram 不再是問題。恢復 Telegram 伺服器上仍然活躍的所有會話。";
++"PayWall.SessionBackup.Description" = "更改設備或刪除 Spacegram 不再是問題。恢復 Telegram 伺服器上仍然活躍的所有會話。";
+ 
+ "PayWall.MessageFilter.Title" = "訊息過濾器";
+ "PayWall.MessageFilter.Notice" = "減少 SPAM、促銷和煩人的訊息的可見性。";
+-"PayWall.MessageFilter.Description" = "建立一個不想經常看到的關鍵字列表，Swiftgram 將減少干擾。";
++"PayWall.MessageFilter.Description" = "建立一個不想經常看到的關鍵字列表，Spacegram 將減少干擾。";
+ 
+ "PayWall.Notifications.Title" = "禁用 @提及和回覆";
+ "PayWall.Notifications.Notice" = "隱藏或靜音不重要的通知。";
+@@ -220,10 +220,10 @@
+ "PayWall.InputToolbar.Description" = "像專業人士一樣應用或清除格式化，或插入新行。";
+ 
+ "PayWall.AppIcons.Title" = "獨特的應用圖標";
+-"PayWall.AppIcons.Notice" = "自訂 Swiftgram 在您的主屏幕上的外觀。";
++"PayWall.AppIcons.Notice" = "自訂 Spacegram 在您的主屏幕上的外觀。";
+ 
+-"PayWall.About.Title" = "關於 Swiftgram Pro";
+-"PayWall.About.Notice" = "Swiftgram 免費版本提供比 Telegram 應用更多的功能和改進。創新和保持 Swiftgram 與 Telegram 更新同步是一項巨大的努力，需要大量的時間和昂貴的硬體。\n\nSwiftgram 是一個尊重您隱私且不會打擾您廣告的開源應用。訂閱 Swiftgram Pro，您可以訪問獨家功能並支持獨立開發者。";
++"PayWall.About.Title" = "關於 Spacegram Pro";
++"PayWall.About.Notice" = "Spacegram 免費版本提供比 Telegram 應用更多的功能和改進。創新和保持 Spacegram 與 Telegram 更新同步是一項巨大的努力，需要大量的時間和昂貴的硬體。\n\nSpacegram 是一個尊重您隱私且不會打擾您廣告的開源應用。訂閱 Spacegram Pro，您可以訪問獨家功能並支持獨立開發者。";
+ /* DO NOT TRANSLATE */
+ "PayWall.About.Signature" = "@Kylmakalle";
+ /* DO NOT TRANSLATE */
+@@ -237,8 +237,8 @@
+ "PayWall.Privacy" = "隱私政策";
+ "PayWall.TermsURL" = "https://swiftgram.app/terms";
+ "PayWall.PrivacyURL" = "https://swiftgram.app/privacy";
+-"PayWall.Notice.Markdown" = "通過訂閱 Swiftgram Pro，您同意[Swiftgram 服務條款](%1$@)和[隱私政策](%2$@)。";
+-"PayWall.Notice.Raw" = "通過訂閱 Swiftgram Pro，您同意 Swiftgram 服務條款和隱私政策。";
++"PayWall.Notice.Markdown" = "通過訂閱 Spacegram Pro，您同意[Spacegram 服務條款](%1$@)和[隱私政策](%2$@)。";
++"PayWall.Notice.Raw" = "通過訂閱 Spacegram Pro，您同意 Spacegram 服務條款和隱私政策。";
+ 
+ "PayWall.Button.OpenPro" = "使用 Pro 功能";
+ "PayWall.Button.Purchasing" = "購買中……";
+diff --git a/Telegram/BUILD b/Telegram/BUILD
+index dda4186..7fdb38d 100644
+--- a/Telegram/BUILD
++++ b/Telegram/BUILD
+@@ -662,7 +662,7 @@ plist_fragment(
+     template =
+     """
+     <key>CFBundleDisplayName</key>
+-    <string>Swiftgram</string>
++    <string>Spacegram</string>
+     """
+ )
+ #
+@@ -1063,7 +1063,7 @@ plist_fragment(
+     <key>CFBundleIdentifier</key>
+     <string>{telegram_bundle_id}.Share</string>
+     <key>CFBundleName</key>
+-    <string>Swiftgram</string>
++    <string>Spacegram</string>
+     <key>CFBundlePackageType</key>
+     <string>XPC!</string>
+     <key>NSExtension</key>
+@@ -1170,7 +1170,7 @@ plist_fragment(
+     <key>CFBundleIdentifier</key>
+     <string>{telegram_bundle_id}.NotificationContent</string>
+     <key>CFBundleName</key>
+-    <string>Swiftgram</string>
++    <string>Spacegram</string>
+     <key>CFBundlePackageType</key>
+     <string>XPC!</string>
+     <key>NSExtension</key>
+@@ -1280,7 +1280,7 @@ plist_fragment(
+     <key>CFBundleIdentifier</key>
+     <string>{telegram_bundle_id}.Widget</string>
+     <key>CFBundleName</key>
+-    <string>Swiftgram</string>
++    <string>Spacegram</string>
+     <key>CFBundlePackageType</key>
+     <string>XPC!</string>
+     <key>NSExtension</key>
+@@ -1399,7 +1399,7 @@ plist_fragment(
+     <key>CFBundleIdentifier</key>
+     <string>{telegram_bundle_id}.SiriIntents</string>
+     <key>CFBundleName</key>
+-    <string>Swiftgram</string>
++    <string>Spacegram</string>
+     <key>CFBundlePackageType</key>
+     <string>XPC!</string>
+     <key>NSExtension</key>
+@@ -1565,7 +1565,7 @@ plist_fragment(
+     <key>CFBundleIdentifier</key>
+     <string>{telegram_bundle_id}.SGActionRequestHandler</string>
+     <key>CFBundleName</key>
+-    <string>Swiftgram</string>
++    <string>Spacegram</string>
+     <key>CFBundleDisplayName</key>
+     <string>Open in Swiftgram</string>
+     <key>CFBundlePackageType</key>
+@@ -1705,7 +1705,7 @@ plist_fragment(
+     <key>CFBundleIdentifier</key>
+     <string>{telegram_bundle_id}.BroadcastUpload</string>
+     <key>CFBundleName</key>
+-    <string>Swiftgram</string>
++    <string>Spacegram</string>
+     <key>CFBundlePackageType</key>
+     <string>XPC!</string>
+     <key>NSExtension</key>
+@@ -1801,7 +1801,7 @@ plist_fragment(
+     <key>CFBundleIdentifier</key>
+     <string>{telegram_bundle_id}.NotificationService</string>
+     <key>CFBundleName</key>
+-    <string>Swiftgram</string>
++    <string>Spacegram</string>
+     <key>CFBundlePackageType</key>
+     <string>XPC!</string>
+     <key>NSExtension</key>
+@@ -1872,11 +1872,11 @@ plist_fragment(
+     <key>CFBundleDevelopmentRegion</key>
+     <string>en</string>
+     <key>CFBundleDisplayName</key>
+-    <string>Swiftgram</string>
++    <string>Spacegram</string>
+     <key>CFBundleIdentifier</key>
+     <string>{telegram_bundle_id}</string>
+     <key>CFBundleName</key>
+-    <string>Swiftgram</string>
++    <string>Spacegram</string>
+     <key>CFBundlePackageType</key>
+     <string>APPL</string>
+     <key>CFBundleSignature</key>
+diff --git a/Telegram/Telegram-iOS/en.lproj/InfoPlist.strings b/Telegram/Telegram-iOS/en.lproj/InfoPlist.strings
+index 5d8809e..776f724 100644
+--- a/Telegram/Telegram-iOS/en.lproj/InfoPlist.strings
++++ b/Telegram/Telegram-iOS/en.lproj/InfoPlist.strings
+@@ -1,9 +1,9 @@
+ /* Localized versions of Info.plist keys */
+ 
+-"NSContactsUsageDescription" = "Swiftgram will continuously upload your contacts to Telegram's heavily encrypted cloud servers to let you connect with your friends across all your devices.";
+-"NSLocationWhenInUseUsageDescription" = "When you send your location to your friends, Swiftgram needs access to show them a map.";
+-"NSLocationAlwaysAndWhenInUseUsageDescription" = "When you choose to share your Live Location with friends in a chat, Swiftgram needs background access to your location to keep them updated for the duration of the live sharing.";
+-"NSLocationAlwaysUsageDescription" = "When you choose to share your live location with friends in a chat, Swiftgram needs background access to your location to keep them updated for the duration of the live sharing. You also need this to send locations from an Apple Watch.";
++"NSContactsUsageDescription" = "Spacegram will continuously upload your contacts to Telegram's heavily encrypted cloud servers to let you connect with your friends across all your devices.";
++"NSLocationWhenInUseUsageDescription" = "When you send your location to your friends, Spacegram needs access to show them a map.";
++"NSLocationAlwaysAndWhenInUseUsageDescription" = "When you choose to share your Live Location with friends in a chat, Spacegram needs background access to your location to keep them updated for the duration of the live sharing.";
++"NSLocationAlwaysUsageDescription" = "When you choose to share your live location with friends in a chat, Spacegram needs background access to your location to keep them updated for the duration of the live sharing. You also need this to send locations from an Apple Watch.";
+ "NSCameraUsageDescription" = "We need this so that you can take and share photos and videos, as well as make video calls.";
+ "NSPhotoLibraryUsageDescription" = "We need this so that you can share photos and videos from your photo library and save the ones you capture.";
+ "NSPhotoLibraryAddUsageDescription" = "We need this so that you can save photos and videos to your photo library and save the ones you capture.";

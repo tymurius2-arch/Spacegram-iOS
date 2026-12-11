@@ -1,0 +1,111 @@
+name: Build Spacegram IPA
+
+on:
+  workflow_dispatch:
+
+env:
+  # Swiftgram commit the patches were made against
+  UPSTREAM_REPO: https://github.com/Swiftgram/Telegram-iOS.git
+  UPSTREAM_SHA: b460f1d8948e725331b34981cc2a563aeeae97fd
+  SOURCE_DIR: /Users/Shared/telegram-ios
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 360
+
+    steps:
+      - name: Check secrets
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+        run: |
+          if [ -z "$TG_API_ID" ] || [ -z "$TG_API_HASH" ]; then
+            echo "::error::Add repository secrets TG_API_ID and TG_API_HASH (from https://my.telegram.org/apps)"
+            exit 1
+          fi
+
+      - name: Checkout Spacegram patches
+        uses: actions/checkout@v4
+
+      - name: Fetch Swiftgram sources
+        run: |
+          set -ex
+          sudo mkdir -p /Users/Shared
+          sudo chown "$(whoami)" /Users/Shared
+          git clone --filter=blob:none "$UPSTREAM_REPO" "$SOURCE_DIR"
+          cd "$SOURCE_DIR"
+          git checkout "$UPSTREAM_SHA"
+          git submodule update --init --recursive --jobs 8
+
+      - name: Apply Spacegram patches
+        run: |
+          set -ex
+          cd "$SOURCE_DIR"
+          for p in "$GITHUB_WORKSPACE"/patches/*.patch; do
+            echo "Applying $p"
+            git apply --whitespace=nowarn "$p"
+          done
+
+      - name: Select Xcode
+        run: |
+          WANT=$(python3 -c 'import json;print(json.load(open("'"$SOURCE_DIR"'/versions.json"))["xcode"])')
+          echo "Swiftgram wants Xcode $WANT"
+          ls -d /Applications/Xcode*.app
+          if [ -d "/Applications/Xcode_$WANT.app" ]; then
+            XCODE="/Applications/Xcode_$WANT.app"
+          else
+            XCODE=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
+          fi
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Write build configuration
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+        run: |
+          cat > "$RUNNER_TEMP/spacegram-configuration.json" <<EOF
+          {
+            "bundle_id": "ph.telegra.Telegraph",
+            "api_id": "$TG_API_ID",
+            "api_hash": "$TG_API_HASH",
+            "team_id": "C67CF9S4VU",
+            "is_internal_build": "false",
+            "is_appstore_build": "false",
+            "appstore_id": "0",
+            "app_specific_url_scheme": "tg",
+            "premium_iap_product_id": "",
+            "enable_siri": false,
+            "enable_icloud": false,
+            "sg_config": ""
+          }
+          EOF
+
+      - name: Build
+        run: |
+          set -ex
+          cd "$SOURCE_DIR"
+          python3 build-system/Make/ImportCertificates.py --path build-system/fake-codesigning/certs
+          python3 -u build-system/Make/Make.py \
+            --overrideXcodeVersion \
+            --bazelUserRoot="/private/var/tmp/_bazel_spacegram" \
+            build \
+            --configurationPath="$RUNNER_TEMP/spacegram-configuration.json" \
+            --codesigningInformationPath=build-system/fake-codesigning \
+            --configuration=release_arm64 \
+            --buildNumber="${{ github.run_number }}"
+
+      - name: Collect IPA
+        run: |
+          set -ex
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp "$SOURCE_DIR"/bazel-out/applebin_ios-ios_arm*-opt-ST-*/bin/Telegram/Telegram.ipa "$GITHUB_WORKSPACE/out/Spacegram.ipa"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Spacegram-ipa-${{ github.run_number }}
+          path: out/Spacegram.ipa
+          retention-days: 14
