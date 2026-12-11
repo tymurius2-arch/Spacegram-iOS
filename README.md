@@ -25,3 +25,22 @@ IPA подписана тестовым сертификатом. Перепод
   пока чат не был загружен, оно может пропасть при следующей подгрузке истории.
 - При отправке сообщения сервер может показать тебя «в сети», даже с режимом призрака.
 - Обход запрета копирования пока работает только там, где приложение проверяет `isCopyProtected()`.
+
+## Плагины (JS)
+
+Файл `.js` ставится в «Настройки → Плагины → Установить из файла». Шапка: `// @name`, `// @version`, `// @author`, `// @description`.
+
+API (`spacegram`):
+
+| Вызов | Что делает |
+|---|---|
+| `spacegram.log(text)` | запись в журнал плагина |
+| `spacegram.on("app_start", fn)` | запуск приложения |
+| `spacegram.on("message_in", fn(json))` | новое входящее сообщение: `{peerId, messageId, isPrivate, outgoing, text}` |
+| `spacegram.on("before_send", fn(text))` | меняет исходящий текст (верните новую строку) |
+| `spacegram.sendMessage(peerId, text)` | отправка сообщения от текущего аккаунта |
+| `spacegram.http(url, fn(status, body))` | GET-запрос |
+| `spacegram.storage.get(key)` / `.set(key, value)` | хранилище плагина |
+| `spacegram.settings.get(name)` / `.set(name, bool)` | настройки Spacegram: ghostNoRead, ghostNoTyping, ghostOffline, ghostNoStoryView, saveDeleted, noListened, forwardNoAuthor, silentSend, delayedSend, keepEdits, hideAds, noLinkPreview |
+
+Примеры: `plugins/autoresponder.js`, `plugins/text-tools.js`.

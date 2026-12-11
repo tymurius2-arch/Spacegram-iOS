@@ -109,7 +109,7 @@ index 00000000..920cab27
 +    return controller
 +}
 diff --git a/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift b/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
-index 2a7ab110..ed59dbe6 100644
+index 2a7ab110..cd601461 100644
 --- a/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
 +++ b/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
 @@ -26,6 +26,7 @@ import UndoUI
@@ -120,7 +120,7 @@ index 2a7ab110..ed59dbe6 100644
      case trending
      case content
      case tabs
-@@ -45,6 +46,20 @@ private enum SGControllerSection: Int32, SGItemListSection {
+@@ -45,6 +46,21 @@ private enum SGControllerSection: Int32, SGItemListSection {
  }
  
  private enum SGBoolSetting: String {
@@ -130,6 +130,7 @@ index 2a7ab110..ed59dbe6 100644
 +    case spacegramGhostNoStoryView
 +    case spacegramSaveDeleted
 +    case spacegramBypassCopyProtection
++    case spacegramNoLinkPreview
 +    case spacegramDelayedSend
 +    case spacegramSilentSend
 +    case spacegramKeepEdits
@@ -141,7 +142,7 @@ index 2a7ab110..ed59dbe6 100644
      case hidePhoneInSettings
      case showTabNames
      case showContactsTab
-@@ -154,6 +169,25 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
+@@ -154,6 +170,26 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
      entries.append(.searchInput(id: id.count, section: .search, title: NSAttributedString(string: "🔍"), text: state.searchQuery ?? "", placeholder: strings.Common_Search))
      
      
@@ -162,12 +163,13 @@ index 2a7ab110..ed59dbe6 100644
 +    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramShowMessageId, value: SGSimpleSettings.shared.spacegramShowMessageId, text: i18n("Spacegram.ShowMessageId", lang), enabled: true))
 +    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramSilentSend, value: SGSimpleSettings.shared.spacegramSilentSend, text: i18n("Spacegram.SilentSend", lang), enabled: true))
 +    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramDelayedSend, value: SGSimpleSettings.shared.spacegramDelayedSend, text: i18n("Spacegram.DelayedSend", lang), enabled: true))
++    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramNoLinkPreview, value: SGSimpleSettings.shared.spacegramNoLinkPreview, text: i18n("Spacegram.NoLinkPreview", lang), enabled: true))
 +    entries.append(.notice(id: id.count, section: .spacegram, text: i18n("Spacegram.SaveDeleted.Notice", lang)))
 +    
      if SGSimpleSettings.shared.canUseNY {
          entries.append(.header(id: id.count, section: .trending, text: i18n("Settings.NY.Header", lang), badge: newStr))
          entries.append(.toggle(id: id.count, section: .trending, settingName: .nyStyleSnow, value: SGSimpleSettings.shared.nyStyle == SGSimpleSettings.NYStyle.snow.rawValue, text: i18n("Settings.NY.Style.snow", lang), enabled: true))
-@@ -427,6 +461,34 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
+@@ -427,6 +463,36 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
              SGSimpleSettings.shared.uploadSpeedBoost = value
          case .hideReactions:
              SGSimpleSettings.shared.hideReactions = value
@@ -183,6 +185,8 @@ index 2a7ab110..ed59dbe6 100644
 +            SGSimpleSettings.shared.spacegramSaveDeleted = value
 +        case .spacegramBypassCopyProtection:
 +            SGSimpleSettings.shared.spacegramBypassCopyProtection = value
++        case .spacegramNoLinkPreview:
++            SGSimpleSettings.shared.spacegramNoLinkPreview = value
 +        case .spacegramDelayedSend:
 +            SGSimpleSettings.shared.spacegramDelayedSend = value
 +        case .spacegramSilentSend:
@@ -202,7 +206,7 @@ index 2a7ab110..ed59dbe6 100644
          case .showRepostToStory:
              SGSimpleSettings.shared.showRepostToStoryV2 = value
          case .contextShowSelectFromUser:
-@@ -724,7 +786,7 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
+@@ -724,7 +790,7 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
          
          let entries = SGControllerEntries(presentationData: presentationData, callListSettings: callListSettings, experimentalUISettings: experimentalUISettings, appConfiguration: appConfiguration, nameColors: PeerNameColors.with(availableReplyColors: availableReplyColors, availableProfileColors: availableProfileColors), state: state)
          
@@ -212,10 +216,10 @@ index 2a7ab110..ed59dbe6 100644
          // TODO(swiftgram): focusOnItemTag support
          /* var index = 0
 diff --git a/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift b/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
-index b56740d4..82c494ee 100644
+index b56740d4..d5b7e72f 100644
 --- a/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
 +++ b/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
-@@ -97,6 +97,20 @@ public class SGSimpleSettings {
+@@ -97,6 +97,21 @@ public class SGSimpleSettings {
      }
      
      public enum Keys: String, CaseIterable {
@@ -225,6 +229,7 @@ index b56740d4..82c494ee 100644
 +        case spacegramGhostNoStoryView
 +        case spacegramSaveDeleted
 +        case spacegramBypassCopyProtection
++        case spacegramNoLinkPreview
 +        case spacegramDelayedSend
 +        case spacegramSilentSend
 +        case spacegramKeepEdits
@@ -236,7 +241,7 @@ index b56740d4..82c494ee 100644
          case hidePhoneInSettings
          case showTabNames
          case startTelescopeWithRearCam
-@@ -260,6 +274,20 @@ public class SGSimpleSettings {
+@@ -260,6 +275,21 @@ public class SGSimpleSettings {
      }
      
      public static let defaultValues: [String: Any] = [
@@ -246,6 +251,7 @@ index b56740d4..82c494ee 100644
 +        Keys.spacegramGhostNoStoryView.rawValue: false,
 +        Keys.spacegramSaveDeleted.rawValue: true,
 +        Keys.spacegramBypassCopyProtection.rawValue: false,
++        Keys.spacegramNoLinkPreview.rawValue: false,
 +        Keys.spacegramDelayedSend.rawValue: false,
 +        Keys.spacegramSilentSend.rawValue: false,
 +        Keys.spacegramKeepEdits.rawValue: true,
@@ -257,7 +263,7 @@ index b56740d4..82c494ee 100644
          Keys.hidePhoneInSettings.rawValue: true,
          Keys.showTabNames.rawValue: true,
          Keys.startTelescopeWithRearCam.rawValue: false,
-@@ -427,6 +455,50 @@ public class SGSimpleSettings {
+@@ -427,6 +457,53 @@ public class SGSimpleSettings {
      @UserDefault(key: Keys.hideReactions.rawValue)
      public var hideReactions: Bool
  
@@ -279,6 +285,9 @@ index b56740d4..82c494ee 100644
 +
 +    @UserDefault(key: Keys.spacegramBypassCopyProtection.rawValue)
 +    public var spacegramBypassCopyProtection: Bool
++
++    @UserDefault(key: Keys.spacegramNoLinkPreview.rawValue)
++    public var spacegramNoLinkPreview: Bool
 +
 +    @UserDefault(key: Keys.spacegramDelayedSend.rawValue)
 +    public var spacegramDelayedSend: Bool
@@ -308,7 +317,7 @@ index b56740d4..82c494ee 100644
      // @available(*, deprecated, message: "Use showRepostToStoryV2 instead")
      @UserDefault(key: Keys.showRepostToStory.rawValue)
      public var showRepostToStory: Bool
-@@ -570,7 +642,7 @@ public class SGSimpleSettings {
+@@ -570,7 +647,7 @@ public class SGSimpleSettings {
      @UserDefault(key: Keys.status.rawValue, userDefaults: UserDefaults(suiteName: APP_GROUP_IDENTIFIER) ?? .standard)
      public var status: Int64
  
@@ -319,10 +328,10 @@ index b56740d4..82c494ee 100644
      public var messageFilterKeywords: [String]
 diff --git a/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
 new file mode 100644
-index 00000000..2170ca38
+index 00000000..921aee8b
 --- /dev/null
 +++ b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
-@@ -0,0 +1,230 @@
+@@ -0,0 +1,293 @@
 +import Foundation
 +import JavaScriptCore
 +
@@ -486,6 +495,26 @@ index 00000000..2170ca38
 +            }
 +            handler(Int64(peerId), text)
 +        }
++        let getSettingFn: @convention(block) (String) -> Bool = { name in
++            return SpacegramPlugins.readSetting(name)
++        }
++        let setSettingFn: @convention(block) (String, Bool) -> Void = { name, value in
++            SpacegramPlugins.writeSetting(name, value)
++        }
++        let httpFn: @convention(block) (String, JSValue) -> Void = { [weak self] urlString, callback in
++            guard let self = self, let url = URL(string: urlString), let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else {
++                return
++            }
++            var request = URLRequest(url: url)
++            request.timeoutInterval = 20.0
++            URLSession.shared.dataTask(with: request, completionHandler: { data, response, _ in
++                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
++                let body = data.flatMap { String(data: $0.prefix(1_000_000), encoding: .utf8) } ?? ""
++                self.lock.lock()
++                callback.call(withArguments: [status, body])
++                self.lock.unlock()
++            }).resume()
++        }
 +        let onFn: @convention(block) (String, JSValue) -> Void = { [weak self] event, callback in
 +            guard let self = self else {
 +                return
@@ -500,6 +529,11 @@ index 00000000..2170ca38
 +        api?.setObject(logFn, forKeyedSubscript: "log" as NSString)
 +        api?.setObject(onFn, forKeyedSubscript: "on" as NSString)
 +        api?.setObject(sendFn, forKeyedSubscript: "sendMessage" as NSString)
++        api?.setObject(httpFn, forKeyedSubscript: "http" as NSString)
++        let settingsApi = JSValue(newObjectIn: context)
++        settingsApi?.setObject(getSettingFn, forKeyedSubscript: "get" as NSString)
++        settingsApi?.setObject(setSettingFn, forKeyedSubscript: "set" as NSString)
++        api?.setObject(settingsApi, forKeyedSubscript: "settings" as NSString)
 +        api?.setObject("1.0", forKeyedSubscript: "version" as NSString)
 +        let storage = JSValue(newObjectIn: context)
 +        storage?.setObject(getFn, forKeyedSubscript: "get" as NSString)
@@ -551,6 +585,44 @@ index 00000000..2170ca38
 +            }
 +        }
 +        return current
++    }
++
++    private static func readSetting(_ name: String) -> Bool {
++        let s = SGSimpleSettings.shared
++        switch name {
++        case "ghostNoRead": return s.spacegramGhostNoRead
++        case "ghostNoTyping": return s.spacegramGhostNoTyping
++        case "ghostOffline": return s.spacegramGhostOffline
++        case "ghostNoStoryView": return s.spacegramGhostNoStoryView
++        case "saveDeleted": return s.spacegramSaveDeleted
++        case "noListened": return s.spacegramNoListened
++        case "forwardNoAuthor": return s.spacegramForwardNoAuthor
++        case "silentSend": return s.spacegramSilentSend
++        case "delayedSend": return s.spacegramDelayedSend
++        case "keepEdits": return s.spacegramKeepEdits
++        case "hideAds": return s.spacegramHideAds
++        case "noLinkPreview": return s.spacegramNoLinkPreview
++        default: return false
++        }
++    }
++
++    private static func writeSetting(_ name: String, _ value: Bool) {
++        let s = SGSimpleSettings.shared
++        switch name {
++        case "ghostNoRead": s.spacegramGhostNoRead = value
++        case "ghostNoTyping": s.spacegramGhostNoTyping = value
++        case "ghostOffline": s.spacegramGhostOffline = value
++        case "ghostNoStoryView": s.spacegramGhostNoStoryView = value
++        case "saveDeleted": s.spacegramSaveDeleted = value
++        case "noListened": s.spacegramNoListened = value
++        case "forwardNoAuthor": s.spacegramForwardNoAuthor = value
++        case "silentSend": s.spacegramSilentSend = value
++        case "delayedSend": s.spacegramDelayedSend = value
++        case "keepEdits": s.spacegramKeepEdits = value
++        case "hideAds": s.spacegramHideAds = value
++        case "noLinkPreview": s.spacegramNoLinkPreview = value
++        default: break
++        }
 +    }
 +}
 diff --git a/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift b/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift
@@ -607,10 +679,10 @@ index 1474df55..5b7b7137 100644
              switch state.embeddedState {
 diff --git a/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift b/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift
 new file mode 100644
-index 00000000..daedb789
+index 00000000..18a3a3f6
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,115 @@
 +import Foundation
 +import Postbox
 +import SGSimpleSettings
@@ -722,6 +794,10 @@ index 00000000..daedb789
 +        SpacegramPlugins.shared.emit("message_in", payload: payload)
 +    }
 +}
++
++func spacegramNoLinkPreview() -> Bool {
++    return SGSimpleSettings.shared.spacegramNoLinkPreview
++}
 diff --git a/submodules/TelegramCore/Sources/State/AccountStateEventHub.swift b/submodules/TelegramCore/Sources/State/AccountStateEventHub.swift
 index f8bdba48..41002093 100644
 --- a/submodules/TelegramCore/Sources/State/AccountStateEventHub.swift
@@ -782,7 +858,7 @@ index e38c0f96..5a15a9b8 100644
          return .complete()
      }
 diff --git a/submodules/TelegramCore/Sources/State/PendingMessageManager.swift b/submodules/TelegramCore/Sources/State/PendingMessageManager.swift
-index 79fcb6e0..b1ede7f5 100644
+index 79fcb6e0..0250ce6f 100644
 --- a/submodules/TelegramCore/Sources/State/PendingMessageManager.swift
 +++ b/submodules/TelegramCore/Sources/State/PendingMessageManager.swift
 @@ -476,7 +476,21 @@ public final class PendingMessageManager {
@@ -835,6 +911,15 @@ index 79fcb6e0..b1ede7f5 100644
                  
                  var topMsgId: Int32?
                  var monoforumPeerId: Api.InputPeer?
+@@ -1901,7 +1915,7 @@ public final class PendingMessageManager {
+                             flags |= 1 << 22
+                         }
+                     
+-                        sendMessageRequest = network.requestWithAdditionalInfo(Api.functions.messages.sendMessage(flags: flags, peer: inputPeer, replyTo: replyTo, message: message.text, randomId: uniqueId, replyMarkup: nil, entities: messageEntities, scheduleDate: scheduleTime, scheduleRepeatPeriod: scheduleRepeatPeriod, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: messageEffectId, allowPaidStars: allowPaidStars, suggestedPost: suggestedPost, richMessage: apiRichMessage), info: .acknowledgement, tag: dependencyTag)
++                        sendMessageRequest = network.requestWithAdditionalInfo(Api.functions.messages.sendMessage(flags: spacegramNoLinkPreview() ? (flags | Int32(1 << 1)) : flags, peer: inputPeer, replyTo: replyTo, message: message.text, randomId: uniqueId, replyMarkup: nil, entities: messageEntities, scheduleDate: scheduleTime, scheduleRepeatPeriod: scheduleRepeatPeriod, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: messageEffectId, allowPaidStars: allowPaidStars, suggestedPost: suggestedPost, richMessage: apiRichMessage), info: .acknowledgement, tag: dependencyTag)
+                     case let .media(inputMedia, text):
+                         if bubbleUpEmojiOrStickersets {
+                             flags |= Int32(1 << 15)
 diff --git a/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift b/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift
 index cf1ab15d..dffb87c1 100644
 --- a/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift

@@ -343,7 +343,7 @@ index a509c147..dbc4ce12 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Να κάνω μια Κλήση;";
 diff --git a/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
-index 164281b9..49f4b7b2 100644
+index 164281b9..79dcdcc4 100644
 --- a/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
 @@ -20,7 +20,7 @@
@@ -454,7 +454,7 @@ index 164281b9..49f4b7b2 100644
  
  "PayWall.Button.OpenPro" = "Use Pro features";
  "PayWall.Button.Purchasing" = "Purchasing...";
-@@ -292,3 +292,22 @@
+@@ -292,3 +292,23 @@
  "Settings.NY.Style.lightning" = "Lightning";
  "Settings.NY.Notice" = "Available for a limited time only!";
  "Settings.HideAccountInNotifications" = "Hide Account in Notifications";
@@ -477,6 +477,7 @@ index 164281b9..49f4b7b2 100644
 +"Spacegram.ShowMessageId" = "Show Message ID in Bubbles";
 +"Spacegram.SilentSend" = "Send Messages Silently by Default";
 +"Spacegram.DelayedSend" = "Delay Sending by 5 s (delete message to cancel)";
++"Spacegram.NoLinkPreview" = "Disable Link Previews in Sent Messages";
 diff --git a/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings
 index b163c440..1ff8105c 100644
 --- a/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings
@@ -1275,7 +1276,7 @@ index 0b240426..a148e98f 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Ești sigur că vrei să faci un apel?";
 diff --git a/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
-index 0df04019..09fa5f64 100644
+index 0df04019..bdd1a690 100644
 --- a/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
 @@ -18,7 +18,7 @@
@@ -1386,7 +1387,7 @@ index 0df04019..09fa5f64 100644
  
  "PayWall.Button.OpenPro" = "Pro функции";
  "PayWall.Button.Purchasing" = "Покупка...";
-@@ -284,3 +284,22 @@
+@@ -284,3 +284,23 @@
  "Settings.NY.Notice" = "Доступны только на ограниченное время!";
  "Settings.videoControlsInFooter" = "Кнопки видео снизу";
  "Settings.HideAccountInNotifications" = "Скрыть аккаунт в уведомлениях";
@@ -1409,6 +1410,7 @@ index 0df04019..09fa5f64 100644
 +"Spacegram.ShowMessageId" = "Показывать ID сообщения в пузыре";
 +"Spacegram.SilentSend" = "Отправлять сообщения без звука по умолчанию";
 +"Spacegram.DelayedSend" = "Отложить отправку на 5 с (удалите сообщение для отмены)";
++"Spacegram.NoLinkPreview" = "Не показывать превью ссылок в отправленных";
 diff --git a/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings
 index 8fba9ce3..b7bead80 100644
 --- a/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings
