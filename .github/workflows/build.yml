@@ -47,6 +47,11 @@ jobs:
             git apply --whitespace=nowarn "$p"
           done
 
+      - name: Generate Spacegram brand assets
+        run: |
+          python3 -m pip install --quiet --break-system-packages Pillow || python3 -m pip install --quiet Pillow
+          python3 "$GITHUB_WORKSPACE/scripts/make_brand_assets.py" "$SOURCE_DIR"
+
       - name: Refresh fake provisioning profiles
         run: python3 "$GITHUB_WORKSPACE/scripts/refresh_fake_profiles.py" "$SOURCE_DIR"
 

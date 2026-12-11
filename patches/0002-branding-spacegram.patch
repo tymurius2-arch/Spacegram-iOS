@@ -1,3 +1,1027 @@
+diff --git a/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift b/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift
+index 5240c48..63bbb45 100644
+--- a/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift
++++ b/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift
+@@ -1,189 +1,189 @@
+-import SGSimpleSettings
+-import SGStrings
+-import CountrySelectionUI
+-import Foundation
+-import UIKit
+-import AccountContext
+-import TelegramPresentationData
+-import TelegramCore
+-import TelegramStringFormatting
+-
+-func sgPeerInfoProfileItems(nearestChatParticipant: (String?, Int32?), data: PeerInfoScreenData, context: AccountContext, presentationData: PresentationData, interaction: PeerInfoInteraction, isMyProfile: Bool) -> [PeerInfoScreenItem] {
+-    var items: [PeerInfoScreenItem] = []
+-    var itemId = 0
+-    var idText = ""
+-    var isMutualContact = false
+-
+-    if case let .user(user) = data.peer {
+-        idText = String(user.id.id._internalGetInt64Value())
+-        isMutualContact = user.flags.contains(.mutualContact)
+-    } else if case let .channel(channel) = data.peer {
+-        idText = "-100" + String(channel.id.id._internalGetInt64Value())
+-    } else if case let .legacyGroup(group) = data.peer {
+-        idText = String(group.id.id._internalGetInt64Value())
+-    }
+-
+-    if SGSimpleSettings.shared.showProfileId {
+-        items.append(PeerInfoScreenLabeledValueItem(id: itemId, context: context, label: "\(i18n("Chat.ID", presentationData.strings.baseLanguageCode)): \(idText)", text: "", textColor: .primary, action: { node, _ in
+-            interaction.openSgContextMenu(node, nil, .copy(text: idText, copyTitle: i18n("Chat.ID.Copy", presentationData.strings.baseLanguageCode), copiedTitle: i18n("Chat.ID.Copied", presentationData.strings.baseLanguageCode)))
+-        }, longTapAction: nil, contextAction: { node, gesture, _ in
+-            interaction.openSgContextMenu(node, gesture, .copy(text: idText, copyTitle: i18n("Chat.ID.Copy", presentationData.strings.baseLanguageCode), copiedTitle: i18n("Chat.ID.Copied", presentationData.strings.baseLanguageCode)))
+-        }, requestLayout: { _ in
+-            interaction.requestLayout(false)
+-        }))
+-        itemId += 1
+-    }
+-
+-    if SGSimpleSettings.shared.showDC {
+-        var dcId: Int? = nil
+-        var phoneCountryText = ""
+-        var dcLabel = ""
+-        var dcText = ""
+-
+-        if let cachedData = data.cachedData as? CachedUserData, let phoneCountry = cachedData.peerStatusSettings?.phoneCountry {
+-            var countryName = ""
+-            let countriesConfiguration = context.currentCountriesConfiguration.with { $0 }
+-            if let country = countriesConfiguration.countries.first(where: { $0.id == phoneCountry }) {
+-                countryName = country.localizedName ?? country.name
+-            } else if phoneCountry == "FT" {
+-                countryName = presentationData.strings.Chat_NonContactUser_AnonymousNumber
+-            } else if phoneCountry == "TS" {
+-                countryName = "Test"
+-            }
+-            phoneCountryText = emojiFlagForISOCountryCode(phoneCountry) + " " + countryName
+-        }
+-        if let peer = data.peer, let smallProfileImage = peer.smallProfileImage, let cloudResource = smallProfileImage.resource as? CloudPeerPhotoSizeMediaResource {
+-            dcId = cloudResource.datacenterId
+-        }
+-
+-        if let dcId = dcId {
+-            dcLabel = "dc: \(dcId)"
+-            if !phoneCountryText.isEmpty {
+-                dcText = phoneCountryText
+-            }
+-        } else if !phoneCountryText.isEmpty {
+-            dcLabel = "dc: ?"
+-            dcText = phoneCountryText
+-        }
+-
+-        if !dcText.isEmpty || !dcLabel.isEmpty {
+-            items.append(PeerInfoScreenLabeledValueItem(id: itemId, context: context, label: dcLabel, text: dcText, textColor: .primary, action: { node, _ in
+-                interaction.openSgContextMenu(node, nil, .openURL(url: "https://core.telegram.org/api/datacenter", title: i18n("Chat.DataCenter.LearnMore", presentationData.strings.baseLanguageCode)))
+-            }, longTapAction: nil, contextAction: { node, gesture, _ in
+-                interaction.openSgContextMenu(node, gesture, .openURL(url: "https://core.telegram.org/api/datacenter", title: i18n("Chat.DataCenter.LearnMore", presentationData.strings.baseLanguageCode)))
+-            }, requestLayout: { _ in
+-                interaction.requestLayout(false)
+-            }))
+-            itemId += 1
+-        }
+-    }
+-
+-    if SGSimpleSettings.shared.showCreationDate, let channelCreationTimestamp = data.channelCreationTimestamp {
+-        let creationDateString = stringForDate(timestamp: channelCreationTimestamp, strings: presentationData.strings)
+-        items.append(PeerInfoScreenLabeledValueItem(id: itemId, context: context, label: i18n("Chat.Created.Label", presentationData.strings.baseLanguageCode), text: creationDateString, textColor: .primary, action: { node, _ in
+-            interaction.openSgContextMenu(node, nil, .copy(text: creationDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.Created.Copied", presentationData.strings.baseLanguageCode)))
+-        }, longTapAction: nil, contextAction: { node, gesture, _ in
+-            interaction.openSgContextMenu(node, gesture, .copy(text: creationDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.Created.Copied", presentationData.strings.baseLanguageCode)))
+-        }, requestLayout: { _ in
+-            interaction.requestLayout(false)
+-        }))
+-        itemId += 1
+-    }
+-
+-    if let invitedAt = nearestChatParticipant.1 {
+-        let joinedDateString = stringForDate(timestamp: invitedAt, strings: presentationData.strings)
+-        items.append(PeerInfoScreenLabeledValueItem(id: itemId, context: context, label: i18n("Chat.JoinedDateTitle", presentationData.strings.baseLanguageCode, nearestChatParticipant.0 ?? "chat"), text: joinedDateString, textColor: .primary, action: { node, _ in
+-            interaction.openSgContextMenu(node, nil, .copy(text: joinedDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.JoinedDate.Copied", presentationData.strings.baseLanguageCode)))
+-        }, longTapAction: nil, contextAction: { node, gesture, _ in
+-            interaction.openSgContextMenu(node, gesture, .copy(text: joinedDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.JoinedDate.Copied", presentationData.strings.baseLanguageCode)))
+-        }, requestLayout: { _ in
+-            interaction.requestLayout(false)
+-        }))
+-        itemId += 1
+-    }
+-
+-    if SGSimpleSettings.shared.showRegDate {
+-        var regDateString = ""
+-        if let cachedData = data.cachedData as? CachedUserData, let registrationDate = cachedData.peerStatusSettings?.registrationDate {
+-            let components = registrationDate.components(separatedBy: ".")
+-            if components.count == 2, let first = Int32(components[0]), let second = Int32(components[1]) {
+-                let month = first - 1
+-                let year = second - 1900
+-                regDateString = stringForMonth(strings: presentationData.strings, month: month, ofYear: year)
+-            }
+-        }
+-        if let regDate = data.regDate, regDateString.isEmpty {
+-            let regTimestamp = Int32((regDate.from + regDate.to) / 2)
+-            switch context.currentAppConfiguration.with({ $0 }).sgWebSettings.global.regdateFormat {
+-                case "year":
+-                    regDateString = stringForDateWithoutDayAndMonth(date: Date(timeIntervalSince1970: Double(regTimestamp)), strings: presentationData.strings)
+-                case "month":
+-                    regDateString = stringForDateWithoutDay(date: Date(timeIntervalSince1970: Double(regTimestamp)), strings: presentationData.strings)
+-                default:
+-                    regDateString = stringForDate(timestamp: regTimestamp, strings: presentationData.strings)
+-            }
+-        }
+-        if !regDateString.isEmpty {
+-            items.append(PeerInfoScreenLabeledValueItem(id: itemId, context: context, label: i18n("Chat.RegDate", presentationData.strings.baseLanguageCode), text: regDateString, textColor: .primary, action: { node, _ in
+-                interaction.openSgContextMenu(node, nil, .copy(text: regDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.RegDate.Copied", presentationData.strings.baseLanguageCode)))
+-            }, longTapAction: nil, contextAction: { node, gesture, _ in
+-                interaction.openSgContextMenu(node, gesture, .copy(text: regDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.RegDate.Copied", presentationData.strings.baseLanguageCode)))
+-            }, requestLayout: { _ in
+-                interaction.requestLayout(false)
+-            }))
+-            itemId += 1
+-        }
+-    }
+-    if isMutualContact && !isMyProfile {
+-        items.append(PeerInfoScreenLabeledValueItem(id: itemId, label: i18n("MutualContact.Label", presentationData.strings.baseLanguageCode), text: "", action: nil, longTapAction: { _ in }, requestLayout: { _ in
+-            interaction.requestLayout(false)
+-        }))
+-    }
+-
+-    return items
+-}
+-
+-func sgPeerInfoSettingsProfileIdItems(data: PeerInfoScreenData, interaction: PeerInfoInteraction) -> [PeerInfoScreenItem] {
+-    guard SGSimpleSettings.shared.showProfileId else {
+-        return []
+-    }
+-
+-    let idText = data.peer.map { String($0.id.id._internalGetInt64Value()) } ?? ""
+-    return [PeerInfoScreenActionItem(id: 100, text: "ID: \(idText)", color: .accent, action: {
+-        UIPasteboard.general.string = idText
+-        interaction.notifyTextCopied()
+-    })]
+-}
+-
+-func sgPeerInfoSettingsItems(context: AccountContext, paymentsEnabled: Bool, presentationData: PresentationData, interaction: PeerInfoInteraction) -> [PeerInfoScreenItem] {
+-    let hasNewFeatures = {
+-        return false
+-    }
+-    let swiftgramLabel: PeerInfoScreenDisclosureItem.Label
+-    if hasNewFeatures() {
+-        swiftgramLabel = .titleBadge(presentationData.strings.Settings_New, presentationData.theme.list.itemAccentColor)
+-    } else {
+-        swiftgramLabel = .none
+-    }
+-
+-    let hasNewProFeatures = {
+-        return false
+-    }
+-    let swiftgramProLabel: PeerInfoScreenDisclosureItem.Label
+-    if hasNewProFeatures() {
+-        swiftgramProLabel = .titleBadge(presentationData.strings.Settings_New, presentationData.theme.list.itemAccentColor)
+-    } else {
+-        swiftgramProLabel = .none
+-    }
+-
+-    var items: [PeerInfoScreenItem] = []
+-    if paymentsEnabled || context.sharedContext.immediateSGStatus.status > 1 {
+-        items.append(PeerInfoScreenDisclosureItem(id: 0, label: swiftgramProLabel, text: "Swiftgram Pro", icon: PresentationResourcesSettings.swiftgramPro, action: {
+-            interaction.openSettings(.swiftgramPro)
+-        }))
+-    }
+-    items.append(PeerInfoScreenDisclosureItem(id: 1, label: swiftgramLabel, text: "Swiftgram", icon: PresentationResourcesSettings.swiftgram, action: {
+-        interaction.openSettings(.swiftgram)
+-    }))
+-    return items
+-}
++import SGSimpleSettings
++import SGStrings
++import CountrySelectionUI
++import Foundation
++import UIKit
++import AccountContext
++import TelegramPresentationData
++import TelegramCore
++import TelegramStringFormatting
++
++func sgPeerInfoProfileItems(nearestChatParticipant: (String?, Int32?), data: PeerInfoScreenData, context: AccountContext, presentationData: PresentationData, interaction: PeerInfoInteraction, isMyProfile: Bool) -> [PeerInfoScreenItem] {
++    var items: [PeerInfoScreenItem] = []
++    var itemId = 0
++    var idText = ""
++    var isMutualContact = false
++
++    if case let .user(user) = data.peer {
++        idText = String(user.id.id._internalGetInt64Value())
++        isMutualContact = user.flags.contains(.mutualContact)
++    } else if case let .channel(channel) = data.peer {
++        idText = "-100" + String(channel.id.id._internalGetInt64Value())
++    } else if case let .legacyGroup(group) = data.peer {
++        idText = String(group.id.id._internalGetInt64Value())
++    }
++
++    if SGSimpleSettings.shared.showProfileId {
++        items.append(PeerInfoScreenLabeledValueItem(id: itemId, context: context, label: "\(i18n("Chat.ID", presentationData.strings.baseLanguageCode)): \(idText)", text: "", textColor: .primary, action: { node, _ in
++            interaction.openSgContextMenu(node, nil, .copy(text: idText, copyTitle: i18n("Chat.ID.Copy", presentationData.strings.baseLanguageCode), copiedTitle: i18n("Chat.ID.Copied", presentationData.strings.baseLanguageCode)))
++        }, longTapAction: nil, contextAction: { node, gesture, _ in
++            interaction.openSgContextMenu(node, gesture, .copy(text: idText, copyTitle: i18n("Chat.ID.Copy", presentationData.strings.baseLanguageCode), copiedTitle: i18n("Chat.ID.Copied", presentationData.strings.baseLanguageCode)))
++        }, requestLayout: { _ in
++            interaction.requestLayout(false)
++        }))
++        itemId += 1
++    }
++
++    if SGSimpleSettings.shared.showDC {
++        var dcId: Int? = nil
++        var phoneCountryText = ""
++        var dcLabel = ""
++        var dcText = ""
++
++        if let cachedData = data.cachedData as? CachedUserData, let phoneCountry = cachedData.peerStatusSettings?.phoneCountry {
++            var countryName = ""
++            let countriesConfiguration = context.currentCountriesConfiguration.with { $0 }
++            if let country = countriesConfiguration.countries.first(where: { $0.id == phoneCountry }) {
++                countryName = country.localizedName ?? country.name
++            } else if phoneCountry == "FT" {
++                countryName = presentationData.strings.Chat_NonContactUser_AnonymousNumber
++            } else if phoneCountry == "TS" {
++                countryName = "Test"
++            }
++            phoneCountryText = emojiFlagForISOCountryCode(phoneCountry) + " " + countryName
++        }
++        if let peer = data.peer, let smallProfileImage = peer.smallProfileImage, let cloudResource = smallProfileImage.resource as? CloudPeerPhotoSizeMediaResource {
++            dcId = cloudResource.datacenterId
++        }
++
++        if let dcId = dcId {
++            dcLabel = "dc: \(dcId)"
++            if !phoneCountryText.isEmpty {
++                dcText = phoneCountryText
++            }
++        } else if !phoneCountryText.isEmpty {
++            dcLabel = "dc: ?"
++            dcText = phoneCountryText
++        }
++
++        if !dcText.isEmpty || !dcLabel.isEmpty {
++            items.append(PeerInfoScreenLabeledValueItem(id: itemId, context: context, label: dcLabel, text: dcText, textColor: .primary, action: { node, _ in
++                interaction.openSgContextMenu(node, nil, .openURL(url: "https://core.telegram.org/api/datacenter", title: i18n("Chat.DataCenter.LearnMore", presentationData.strings.baseLanguageCode)))
++            }, longTapAction: nil, contextAction: { node, gesture, _ in
++                interaction.openSgContextMenu(node, gesture, .openURL(url: "https://core.telegram.org/api/datacenter", title: i18n("Chat.DataCenter.LearnMore", presentationData.strings.baseLanguageCode)))
++            }, requestLayout: { _ in
++                interaction.requestLayout(false)
++            }))
++            itemId += 1
++        }
++    }
++
++    if SGSimpleSettings.shared.showCreationDate, let channelCreationTimestamp = data.channelCreationTimestamp {
++        let creationDateString = stringForDate(timestamp: channelCreationTimestamp, strings: presentationData.strings)
++        items.append(PeerInfoScreenLabeledValueItem(id: itemId, context: context, label: i18n("Chat.Created.Label", presentationData.strings.baseLanguageCode), text: creationDateString, textColor: .primary, action: { node, _ in
++            interaction.openSgContextMenu(node, nil, .copy(text: creationDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.Created.Copied", presentationData.strings.baseLanguageCode)))
++        }, longTapAction: nil, contextAction: { node, gesture, _ in
++            interaction.openSgContextMenu(node, gesture, .copy(text: creationDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.Created.Copied", presentationData.strings.baseLanguageCode)))
++        }, requestLayout: { _ in
++            interaction.requestLayout(false)
++        }))
++        itemId += 1
++    }
++
++    if let invitedAt = nearestChatParticipant.1 {
++        let joinedDateString = stringForDate(timestamp: invitedAt, strings: presentationData.strings)
++        items.append(PeerInfoScreenLabeledValueItem(id: itemId, context: context, label: i18n("Chat.JoinedDateTitle", presentationData.strings.baseLanguageCode, nearestChatParticipant.0 ?? "chat"), text: joinedDateString, textColor: .primary, action: { node, _ in
++            interaction.openSgContextMenu(node, nil, .copy(text: joinedDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.JoinedDate.Copied", presentationData.strings.baseLanguageCode)))
++        }, longTapAction: nil, contextAction: { node, gesture, _ in
++            interaction.openSgContextMenu(node, gesture, .copy(text: joinedDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.JoinedDate.Copied", presentationData.strings.baseLanguageCode)))
++        }, requestLayout: { _ in
++            interaction.requestLayout(false)
++        }))
++        itemId += 1
++    }
++
++    if SGSimpleSettings.shared.showRegDate {
++        var regDateString = ""
++        if let cachedData = data.cachedData as? CachedUserData, let registrationDate = cachedData.peerStatusSettings?.registrationDate {
++            let components = registrationDate.components(separatedBy: ".")
++            if components.count == 2, let first = Int32(components[0]), let second = Int32(components[1]) {
++                let month = first - 1
++                let year = second - 1900
++                regDateString = stringForMonth(strings: presentationData.strings, month: month, ofYear: year)
++            }
++        }
++        if let regDate = data.regDate, regDateString.isEmpty {
++            let regTimestamp = Int32((regDate.from + regDate.to) / 2)
++            switch context.currentAppConfiguration.with({ $0 }).sgWebSettings.global.regdateFormat {
++                case "year":
++                    regDateString = stringForDateWithoutDayAndMonth(date: Date(timeIntervalSince1970: Double(regTimestamp)), strings: presentationData.strings)
++                case "month":
++                    regDateString = stringForDateWithoutDay(date: Date(timeIntervalSince1970: Double(regTimestamp)), strings: presentationData.strings)
++                default:
++                    regDateString = stringForDate(timestamp: regTimestamp, strings: presentationData.strings)
++            }
++        }
++        if !regDateString.isEmpty {
++            items.append(PeerInfoScreenLabeledValueItem(id: itemId, context: context, label: i18n("Chat.RegDate", presentationData.strings.baseLanguageCode), text: regDateString, textColor: .primary, action: { node, _ in
++                interaction.openSgContextMenu(node, nil, .copy(text: regDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.RegDate.Copied", presentationData.strings.baseLanguageCode)))
++            }, longTapAction: nil, contextAction: { node, gesture, _ in
++                interaction.openSgContextMenu(node, gesture, .copy(text: regDateString, copyTitle: presentationData.strings.Chat_Context_Date_Copy, copiedTitle: i18n("Chat.RegDate.Copied", presentationData.strings.baseLanguageCode)))
++            }, requestLayout: { _ in
++                interaction.requestLayout(false)
++            }))
++            itemId += 1
++        }
++    }
++    if isMutualContact && !isMyProfile {
++        items.append(PeerInfoScreenLabeledValueItem(id: itemId, label: i18n("MutualContact.Label", presentationData.strings.baseLanguageCode), text: "", action: nil, longTapAction: { _ in }, requestLayout: { _ in
++            interaction.requestLayout(false)
++        }))
++    }
++
++    return items
++}
++
++func sgPeerInfoSettingsProfileIdItems(data: PeerInfoScreenData, interaction: PeerInfoInteraction) -> [PeerInfoScreenItem] {
++    guard SGSimpleSettings.shared.showProfileId else {
++        return []
++    }
++
++    let idText = data.peer.map { String($0.id.id._internalGetInt64Value()) } ?? ""
++    return [PeerInfoScreenActionItem(id: 100, text: "ID: \(idText)", color: .accent, action: {
++        UIPasteboard.general.string = idText
++        interaction.notifyTextCopied()
++    })]
++}
++
++func sgPeerInfoSettingsItems(context: AccountContext, paymentsEnabled: Bool, presentationData: PresentationData, interaction: PeerInfoInteraction) -> [PeerInfoScreenItem] {
++    let hasNewFeatures = {
++        return false
++    }
++    let swiftgramLabel: PeerInfoScreenDisclosureItem.Label
++    if hasNewFeatures() {
++        swiftgramLabel = .titleBadge(presentationData.strings.Settings_New, presentationData.theme.list.itemAccentColor)
++    } else {
++        swiftgramLabel = .none
++    }
++
++    let hasNewProFeatures = {
++        return false
++    }
++    let swiftgramProLabel: PeerInfoScreenDisclosureItem.Label
++    if hasNewProFeatures() {
++        swiftgramProLabel = .titleBadge(presentationData.strings.Settings_New, presentationData.theme.list.itemAccentColor)
++    } else {
++        swiftgramProLabel = .none
++    }
++
++    var items: [PeerInfoScreenItem] = []
++    if paymentsEnabled || context.sharedContext.immediateSGStatus.status > 1 {
++        items.append(PeerInfoScreenDisclosureItem(id: 0, label: swiftgramProLabel, text: "Spacegram Pro", icon: PresentationResourcesSettings.swiftgramPro, action: {
++            interaction.openSettings(.swiftgramPro)
++        }))
++    }
++    items.append(PeerInfoScreenDisclosureItem(id: 1, label: swiftgramLabel, text: "Spacegram", icon: PresentationResourcesSettings.swiftgram, action: {
++        interaction.openSettings(.swiftgram)
++    }))
++    return items
++}
+diff --git a/Swiftgram/SGProUI/Sources/AppBadgeSelectorController.swift b/Swiftgram/SGProUI/Sources/AppBadgeSelectorController.swift
+index 4b55d4a..1d7a75e 100644
+--- a/Swiftgram/SGProUI/Sources/AppBadgeSelectorController.swift
++++ b/Swiftgram/SGProUI/Sources/AppBadgeSelectorController.swift
+@@ -1,129 +1,126 @@
+-import Foundation
+-import SwiftUI
+-import SGSwiftUI
+-import SGStrings
+-import SGSimpleSettings
+-import Display
+-import TelegramPresentationData
+-import AccountContext
+-
+-
+-struct AppBadge: Identifiable, Hashable {
+-    let id: UUID = .init()
+-    let displayName: String
+-    let assetName: String
+-}
+-
+-func getAvailableAppBadges() -> [AppBadge] {
+-    var appBadges: [AppBadge] = [
+-        .init(displayName: "Default", assetName: "Components/AppBadge"),
+-        .init(displayName: "Sky", assetName: "SkyAppBadge"),
+-        .init(displayName: "Night", assetName: "NightAppBadge"),
+-        .init(displayName: "Titanium", assetName: "TitaniumAppBadge"),
+-        .init(displayName: "Pro", assetName: "ProAppBadge"),
+-        .init(displayName: "Day", assetName: "DayAppBadge"),
+-    ]
+-
+-    if SGSimpleSettings.shared.duckyAppIconAvailable {
+-        appBadges.append(.init(displayName: "Ducky", assetName: "DuckyAppBadge"))
+-    }
+-    appBadges += [
+-        .init(displayName: "Sparkling", assetName: "SparklingAppBadge"),
+-    ]
+-
+-    return appBadges
+-}
+-    
+-struct AppBadgeSettingsView: View {
+-    let context: AccountContext
+-    
+-    @Environment(\.sgTheme) private var theme
+-    @Environment(\.lang) var lang: String
+-    
+-    @State var selectedBadge: AppBadge
+-    let availableAppBadges: [AppBadge] = getAvailableAppBadges()
+-
+-    private enum Layout {
+-        static let cardCorner: CGFloat = 12
+-        static let imageHeight: CGFloat = 56
+-        static let columnSpacing: CGFloat = 16
+-        static let horizontalPadding: CGFloat = 20
+-    }
+-
+-    private var columns: [SwiftUI.GridItem] {
+-        Array(repeating: GridItem(.flexible(), spacing: Layout.columnSpacing), count: 2)
+-    }
+-    
+-    init(context: AccountContext) {
+-        self.context = context
+-        
+-        for badge in self.availableAppBadges {
+-            if badge.assetName == SGSimpleSettings.shared.customAppBadge {
+-                self._selectedBadge = State(initialValue: badge)
+-                return
+-            }
+-        }
+-        
+-        self._selectedBadge = State(initialValue: self.availableAppBadges.first!)
+-    }
+-    
+-    private func onSelectBadge(_ badge: AppBadge) {
+-        self.selectedBadge = badge
+-        let image = UIImage(bundleImageName: selectedBadge.assetName) ?? UIImage(bundleImageName: "Components/AppBadge")
+-        if self.context.sharedContext.immediateSGStatus.status > 1 {
+-            DispatchQueue.main.async {
+-                SGSimpleSettings.shared.customAppBadge = selectedBadge.assetName
+-                self.context.sharedContext.mainWindow?.badgeView.image = image
+-            }
+-        }
+-    }
+-    
+-    var body: some View {
+-        ScrollView {
+-            LazyVGrid(columns: columns, alignment: .center, spacing: Layout.columnSpacing) {
+-                ForEach(availableAppBadges) { badge in
+-                    Button {
+-                        onSelectBadge(badge)
+-                    } label: {
+-                        VStack(spacing: 8) {
+-                            Image(badge.assetName)
+-                                .resizable()
+-                                .scaledToFit()
+-                                .frame(height: Layout.imageHeight)
+-                                .accessibilityHidden(true)
+-
+-                            Text(badge.displayName)
+-                                .font(.footnote)
+-                        }
+-                        .frame(maxWidth: .infinity)
+-                        .padding()
+-                        .background(theme.secondaryBackgroundColor)
+-                        .cornerRadius(Layout.cardCorner)
+-                        .overlay(
+-                            RoundedRectangle(cornerRadius: Layout.cardCorner)
+-                                .stroke(selectedBadge == badge ? Color.accentColor : Color.clear, lineWidth: 2)
+-                        )
+-                    }
+-                    .buttonStyle(.plain)
+-                }
+-            }
+-            .padding(.horizontal, Layout.horizontalPadding)
+-            .padding(.vertical, 24)
+-
+-        }
+-        .background(theme.backgroundColor.ignoresSafeArea())
+-        .sgNavigationTitle("AppBadge.Title".i18n(lang))
+-    }
+-    
+-}
+-
+-public func sgAppBadgeSettingsController(context: AccountContext, presentationData: PresentationData? = nil) -> ViewController {
+-    let presentationData = presentationData ?? context.sharedContext.currentPresentationData.with { $0 }
+-    return SGSwiftUIController(
+-        title: "AppBadge.Title".i18n(presentationData.strings.baseLanguageCode),
+-        presentationData: presentationData,
+-        presentationDataSignal: context.sharedContext.presentationData
+-    ) {
+-        AppBadgeSettingsView(context: context)
+-    }
+-}
++import Foundation
++import SwiftUI
++import SGSwiftUI
++import SGStrings
++import SGSimpleSettings
++import Display
++import TelegramPresentationData
++import AccountContext
++
++
++struct AppBadge: Identifiable, Hashable {
++    let id: UUID = .init()
++    let displayName: String
++    let assetName: String
++}
++
++func getAvailableAppBadges() -> [AppBadge] {
++    var appBadges: [AppBadge] = [
++        .init(displayName: "Default", assetName: "Components/AppBadge"),
++        .init(displayName: "Sky", assetName: "SkyAppBadge"),
++        .init(displayName: "Night", assetName: "NightAppBadge"),
++        .init(displayName: "Titanium", assetName: "TitaniumAppBadge"),
++        .init(displayName: "Pro", assetName: "ProAppBadge"),
++        .init(displayName: "Day", assetName: "DayAppBadge"),
++    ]
++
++    appBadges += [
++        .init(displayName: "Sparkling", assetName: "SparklingAppBadge"),
++    ]
++
++    return appBadges
++}
++    
++struct AppBadgeSettingsView: View {
++    let context: AccountContext
++    
++    @Environment(\.sgTheme) private var theme
++    @Environment(\.lang) var lang: String
++    
++    @State var selectedBadge: AppBadge
++    let availableAppBadges: [AppBadge] = getAvailableAppBadges()
++
++    private enum Layout {
++        static let cardCorner: CGFloat = 12
++        static let imageHeight: CGFloat = 56
++        static let columnSpacing: CGFloat = 16
++        static let horizontalPadding: CGFloat = 20
++    }
++
++    private var columns: [SwiftUI.GridItem] {
++        Array(repeating: GridItem(.flexible(), spacing: Layout.columnSpacing), count: 2)
++    }
++    
++    init(context: AccountContext) {
++        self.context = context
++        
++        for badge in self.availableAppBadges {
++            if badge.assetName == SGSimpleSettings.shared.customAppBadge {
++                self._selectedBadge = State(initialValue: badge)
++                return
++            }
++        }
++        
++        self._selectedBadge = State(initialValue: self.availableAppBadges.first!)
++    }
++    
++    private func onSelectBadge(_ badge: AppBadge) {
++        self.selectedBadge = badge
++        let image = UIImage(bundleImageName: selectedBadge.assetName) ?? UIImage(bundleImageName: "Components/AppBadge")
++        if self.context.sharedContext.immediateSGStatus.status > 1 {
++            DispatchQueue.main.async {
++                SGSimpleSettings.shared.customAppBadge = selectedBadge.assetName
++                self.context.sharedContext.mainWindow?.badgeView.image = image
++            }
++        }
++    }
++    
++    var body: some View {
++        ScrollView {
++            LazyVGrid(columns: columns, alignment: .center, spacing: Layout.columnSpacing) {
++                ForEach(availableAppBadges) { badge in
++                    Button {
++                        onSelectBadge(badge)
++                    } label: {
++                        VStack(spacing: 8) {
++                            Image(badge.assetName)
++                                .resizable()
++                                .scaledToFit()
++                                .frame(height: Layout.imageHeight)
++                                .accessibilityHidden(true)
++
++                            Text(badge.displayName)
++                                .font(.footnote)
++                        }
++                        .frame(maxWidth: .infinity)
++                        .padding()
++                        .background(theme.secondaryBackgroundColor)
++                        .cornerRadius(Layout.cardCorner)
++                        .overlay(
++                            RoundedRectangle(cornerRadius: Layout.cardCorner)
++                                .stroke(selectedBadge == badge ? Color.accentColor : Color.clear, lineWidth: 2)
++                        )
++                    }
++                    .buttonStyle(.plain)
++                }
++            }
++            .padding(.horizontal, Layout.horizontalPadding)
++            .padding(.vertical, 24)
++
++        }
++        .background(theme.backgroundColor.ignoresSafeArea())
++        .sgNavigationTitle("AppBadge.Title".i18n(lang))
++    }
++    
++}
++
++public func sgAppBadgeSettingsController(context: AccountContext, presentationData: PresentationData? = nil) -> ViewController {
++    let presentationData = presentationData ?? context.sharedContext.currentPresentationData.with { $0 }
++    return SGSwiftUIController(
++        title: "AppBadge.Title".i18n(presentationData.strings.baseLanguageCode),
++        presentationData: presentationData,
++        presentationDataSignal: context.sharedContext.presentationData
++    ) {
++        AppBadgeSettingsView(context: context)
++    }
++}
+diff --git a/Swiftgram/SGProUI/Sources/SGProUI.swift b/Swiftgram/SGProUI/Sources/SGProUI.swift
+index 4a8813c..6945dc8 100644
+--- a/Swiftgram/SGProUI/Sources/SGProUI.swift
++++ b/Swiftgram/SGProUI/Sources/SGProUI.swift
+@@ -1,188 +1,188 @@
+-import Foundation
+-import UniformTypeIdentifiers
+-import SGItemListUI
+-import UndoUI
+-import AccountContext
+-import Display
+-import TelegramCore
+-import ItemListUI
+-import SwiftSignalKit
+-import TelegramPresentationData
+-import PresentationDataUtils
+-import TelegramUIPreferences
+-import SettingsUI
+-
+-// Optional
+-import SGSimpleSettings
+-import SGLogging
+-
+-
+-private enum SGProControllerSection: Int32, SGItemListSection {
+-    case base
+-    case appearance
+-    case notifications
+-    case footer
+-}
+-
+-private enum SGProDisclosureLink: String {
+-    case sessionBackupManager
+-    case messageFilter
+-    case appIcons
+-    case appBages
+-}
+-
+-private enum SGProToggles: String {
+-    case inputToolbar
+-}
+-
+-private enum SGProOneFromManySetting: String {
+-    case pinnedMessageNotifications
+-    case mentionsAndRepliesNotifications
+-}
+-
+-private enum SGProAction {
+-    case resetIAP
+-}
+-
+-private typealias SGProControllerEntry = SGItemListUIEntry<SGProControllerSection, SGProToggles, AnyHashable, SGProOneFromManySetting, SGProDisclosureLink, SGProAction>
+-
+-private func SGProControllerEntries(presentationData: PresentationData) -> [SGProControllerEntry] {
+-    var entries: [SGProControllerEntry] = []
+-    let lang = presentationData.strings.baseLanguageCode
+-    
+-    let id = SGItemListCounter()
+-    
+-    entries.append(.disclosure(id: id.count, section: .base, link: .sessionBackupManager, text: "SessionBackup.Title".i18n(lang)))
+-    entries.append(.disclosure(id: id.count, section: .base, link: .messageFilter, text: "MessageFilter.Title".i18n(lang)))
+-    entries.append(.toggle(id: id.count, section: .base, settingName: .inputToolbar, value: SGSimpleSettings.shared.inputToolbar, text: "InputToolbar.Title".i18n(lang), enabled: true))
+-    
+-    entries.append(.header(id: id.count, section: .notifications, text: presentationData.strings.Notifications_Title.uppercased(), badge: nil))
+-    entries.append(.oneFromManySelector(id: id.count, section: .notifications, settingName: .pinnedMessageNotifications, text: "Notifications.PinnedMessages.Title".i18n(lang), value: "Notifications.PinnedMessages.value.\(SGSimpleSettings.shared.pinnedMessageNotifications)".i18n(lang), enabled: true))
+-    entries.append(.oneFromManySelector(id: id.count, section: .notifications, settingName: .mentionsAndRepliesNotifications, text: "Notifications.MentionsAndReplies.Title".i18n(lang), value: "Notifications.MentionsAndReplies.value.\(SGSimpleSettings.shared.mentionsAndRepliesNotifications)".i18n(lang), enabled: true))
+-    entries.append(.header(id: id.count, section: .appearance, text: presentationData.strings.Appearance_Title.uppercased(), badge: nil))
+-    entries.append(.disclosure(id: id.count, section: .appearance, link: .appIcons, text: presentationData.strings.Appearance_AppIcon))
+-    entries.append(.disclosure(id: id.count, section: .appearance, link: .appBages, text: "AppBadge.Title".i18n(lang)))
+-    entries.append(.notice(id: id.count, section: .appearance, text: "AppBadge.Notice".i18n(lang)))
+-
+-    #if DEBUG
+-    entries.append(.action(id: id.count, section: .footer, actionType: .resetIAP, text: "Reset Pro", kind: .destructive))
+-    #endif
+-    
+-    return entries
+-}
+-
+-public func okUndoController(_ text: String, _ presentationData: PresentationData) -> UndoOverlayController {
+-    return UndoOverlayController(presentationData: presentationData, content: .succeed(text: text, timeout: nil, customUndoText: nil), elevatedLayout: false, action: { _ in return false })
+-}
+-
+-public func sgProController(context: AccountContext) -> ViewController {
+-    var presentControllerImpl: ((ViewController, ViewControllerPresentationArguments?) -> Void)?
+-    var pushControllerImpl: ((ViewController) -> Void)?
+-    var presentOneFromManyImpl: ((SGProOneFromManySetting, [SGOneFromManyOption]) -> Void)?
+-
+-    let simplePromise = ValuePromise(true, ignoreRepeated: false)
+-    
+-    let arguments = SGItemListArguments<SGProToggles, AnyHashable, SGProOneFromManySetting, SGProDisclosureLink, SGProAction>(context: context, setBoolValue: { toggleName, value in
+-        switch toggleName {
+-            case .inputToolbar:
+-                SGSimpleSettings.shared.inputToolbar = value
+-        }
+-    }, setOneFromManyValue: { setting in
+-        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+-        let lang = presentationData.strings.baseLanguageCode
+-        var options: [SGOneFromManyOption] = []
+-        
+-        switch (setting) {
+-            case .pinnedMessageNotifications:
+-                let setAction: (String) -> Void = { value in
+-                    SGSimpleSettings.shared.pinnedMessageNotifications = value
+-                    SGSimpleSettings.shared.synchronizeShared()
+-                    simplePromise.set(true)
+-                }
+-
+-                for value in SGSimpleSettings.PinnedMessageNotificationsSettings.allCases {
+-                    options.append(SGOneFromManyOption(title: "Notifications.PinnedMessages.value.\(value.rawValue)".i18n(lang), isSelected: SGSimpleSettings.shared.pinnedMessageNotifications == value.rawValue, action: {
+-                        setAction(value.rawValue)
+-                    }))
+-                }
+-            case .mentionsAndRepliesNotifications:
+-                let setAction: (String) -> Void = { value in
+-                    SGSimpleSettings.shared.mentionsAndRepliesNotifications = value
+-                    SGSimpleSettings.shared.synchronizeShared()
+-                    simplePromise.set(true)
+-                }
+-
+-                for value in SGSimpleSettings.MentionsAndRepliesNotificationsSettings.allCases {
+-                    options.append(SGOneFromManyOption(title: "Notifications.MentionsAndReplies.value.\(value.rawValue)".i18n(lang), isSelected: SGSimpleSettings.shared.mentionsAndRepliesNotifications == value.rawValue, action: {
+-                        setAction(value.rawValue)
+-                    }))
+-                }
+-        }
+-        
+-        presentOneFromManyImpl?(setting, options)
+-    }, openDisclosureLink: { link in
+-        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+-        switch (link) {
+-            case .sessionBackupManager:
+-                pushControllerImpl?(sgSessionBackupManagerController(context: context, presentationData: presentationData))
+-            case .messageFilter:
+-                pushControllerImpl?(sgMessageFilterController(context: context, presentationData: presentationData))
+-            case .appIcons:
+-                pushControllerImpl?(themeSettingsController(context: context, focusOnItemTag: .icon))
+-            case .appBages:
+-                pushControllerImpl?(sgAppBadgeSettingsController(context: context, presentationData: presentationData))
+-        }
+-    }, action: { action in
+-        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+-        switch action {
+-            case .resetIAP:
+-                let updateSettingsSignal = updateSGStatusInteractively(accountManager: context.sharedContext.accountManager, { status in
+-                    var status = status
+-                    status.status = SGStatus.default.status
+-                    SGSimpleSettings.shared.primaryUserId = ""
+-                    return status
+-                })
+-                let _ = (updateSettingsSignal |> deliverOnMainQueue).start(next: {
+-                    presentControllerImpl?(UndoOverlayController(
+-                        presentationData: presentationData,
+-                        content: .info(title: nil, text: "Status reset completed. You can now restore purchases.", timeout: nil, customUndoText: nil),
+-                        elevatedLayout: false,
+-                        action: { _ in return false }
+-                    ),
+-                    nil)
+-                })
+-        }
+-    })
+-    
+-    let signal = combineLatest(context.sharedContext.presentationData, simplePromise.get())
+-    |> map { presentationData, _ ->  (ItemListControllerState, (ItemListNodeState, Any)) in
+-        
+-        let entries = SGProControllerEntries(presentationData: presentationData)
+-        
+-        let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text("Swiftgram Pro"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
+-        
+-        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: entries, style: .blocks, ensureVisibleItemTag: /*focusOnItemTag*/ nil, initialScrollToItem: nil /* scrollToItem*/ )
+-        
+-        return (controllerState, (listState, arguments))
+-    }
+-    
+-    let controller = ItemListController(context: context, state: signal)
+-    presentOneFromManyImpl = { [weak controller] setting, options in
+-        guard let controller else {
+-            return
+-        }
+-        sgPresentOneFromManySelector(controller: controller, setting: setting, presentationData: context.sharedContext.currentPresentationData.with { $0 }, options: options)
+-    }
+-    presentControllerImpl = { [weak controller] c, a in
+-        controller?.present(c, in: .window(.root), with: a)
+-    }
+-    pushControllerImpl = { [weak controller] c in
+-        (controller?.navigationController as? NavigationController)?.pushViewController(c)
+-    }
+-    // Workaround
+-    let _ = pushControllerImpl
+-    
+-    return controller
+-}
+-
+-
++import Foundation
++import UniformTypeIdentifiers
++import SGItemListUI
++import UndoUI
++import AccountContext
++import Display
++import TelegramCore
++import ItemListUI
++import SwiftSignalKit
++import TelegramPresentationData
++import PresentationDataUtils
++import TelegramUIPreferences
++import SettingsUI
++
++// Optional
++import SGSimpleSettings
++import SGLogging
++
++
++private enum SGProControllerSection: Int32, SGItemListSection {
++    case base
++    case appearance
++    case notifications
++    case footer
++}
++
++private enum SGProDisclosureLink: String {
++    case sessionBackupManager
++    case messageFilter
++    case appIcons
++    case appBages
++}
++
++private enum SGProToggles: String {
++    case inputToolbar
++}
++
++private enum SGProOneFromManySetting: String {
++    case pinnedMessageNotifications
++    case mentionsAndRepliesNotifications
++}
++
++private enum SGProAction {
++    case resetIAP
++}
++
++private typealias SGProControllerEntry = SGItemListUIEntry<SGProControllerSection, SGProToggles, AnyHashable, SGProOneFromManySetting, SGProDisclosureLink, SGProAction>
++
++private func SGProControllerEntries(presentationData: PresentationData) -> [SGProControllerEntry] {
++    var entries: [SGProControllerEntry] = []
++    let lang = presentationData.strings.baseLanguageCode
++    
++    let id = SGItemListCounter()
++    
++    entries.append(.disclosure(id: id.count, section: .base, link: .sessionBackupManager, text: "SessionBackup.Title".i18n(lang)))
++    entries.append(.disclosure(id: id.count, section: .base, link: .messageFilter, text: "MessageFilter.Title".i18n(lang)))
++    entries.append(.toggle(id: id.count, section: .base, settingName: .inputToolbar, value: SGSimpleSettings.shared.inputToolbar, text: "InputToolbar.Title".i18n(lang), enabled: true))
++    
++    entries.append(.header(id: id.count, section: .notifications, text: presentationData.strings.Notifications_Title.uppercased(), badge: nil))
++    entries.append(.oneFromManySelector(id: id.count, section: .notifications, settingName: .pinnedMessageNotifications, text: "Notifications.PinnedMessages.Title".i18n(lang), value: "Notifications.PinnedMessages.value.\(SGSimpleSettings.shared.pinnedMessageNotifications)".i18n(lang), enabled: true))
++    entries.append(.oneFromManySelector(id: id.count, section: .notifications, settingName: .mentionsAndRepliesNotifications, text: "Notifications.MentionsAndReplies.Title".i18n(lang), value: "Notifications.MentionsAndReplies.value.\(SGSimpleSettings.shared.mentionsAndRepliesNotifications)".i18n(lang), enabled: true))
++    entries.append(.header(id: id.count, section: .appearance, text: presentationData.strings.Appearance_Title.uppercased(), badge: nil))
++    entries.append(.disclosure(id: id.count, section: .appearance, link: .appIcons, text: presentationData.strings.Appearance_AppIcon))
++    entries.append(.disclosure(id: id.count, section: .appearance, link: .appBages, text: "AppBadge.Title".i18n(lang)))
++    entries.append(.notice(id: id.count, section: .appearance, text: "AppBadge.Notice".i18n(lang)))
++
++    #if DEBUG
++    entries.append(.action(id: id.count, section: .footer, actionType: .resetIAP, text: "Reset Pro", kind: .destructive))
++    #endif
++    
++    return entries
++}
++
++public func okUndoController(_ text: String, _ presentationData: PresentationData) -> UndoOverlayController {
++    return UndoOverlayController(presentationData: presentationData, content: .succeed(text: text, timeout: nil, customUndoText: nil), elevatedLayout: false, action: { _ in return false })
++}
++
++public func sgProController(context: AccountContext) -> ViewController {
++    var presentControllerImpl: ((ViewController, ViewControllerPresentationArguments?) -> Void)?
++    var pushControllerImpl: ((ViewController) -> Void)?
++    var presentOneFromManyImpl: ((SGProOneFromManySetting, [SGOneFromManyOption]) -> Void)?
++
++    let simplePromise = ValuePromise(true, ignoreRepeated: false)
++    
++    let arguments = SGItemListArguments<SGProToggles, AnyHashable, SGProOneFromManySetting, SGProDisclosureLink, SGProAction>(context: context, setBoolValue: { toggleName, value in
++        switch toggleName {
++            case .inputToolbar:
++                SGSimpleSettings.shared.inputToolbar = value
++        }
++    }, setOneFromManyValue: { setting in
++        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++        let lang = presentationData.strings.baseLanguageCode
++        var options: [SGOneFromManyOption] = []
++        
++        switch (setting) {
++            case .pinnedMessageNotifications:
++                let setAction: (String) -> Void = { value in
++                    SGSimpleSettings.shared.pinnedMessageNotifications = value
++                    SGSimpleSettings.shared.synchronizeShared()
++                    simplePromise.set(true)
++                }
++
++                for value in SGSimpleSettings.PinnedMessageNotificationsSettings.allCases {
++                    options.append(SGOneFromManyOption(title: "Notifications.PinnedMessages.value.\(value.rawValue)".i18n(lang), isSelected: SGSimpleSettings.shared.pinnedMessageNotifications == value.rawValue, action: {
++                        setAction(value.rawValue)
++                    }))
++                }
++            case .mentionsAndRepliesNotifications:
++                let setAction: (String) -> Void = { value in
++                    SGSimpleSettings.shared.mentionsAndRepliesNotifications = value
++                    SGSimpleSettings.shared.synchronizeShared()
++                    simplePromise.set(true)
++                }
++
++                for value in SGSimpleSettings.MentionsAndRepliesNotificationsSettings.allCases {
++                    options.append(SGOneFromManyOption(title: "Notifications.MentionsAndReplies.value.\(value.rawValue)".i18n(lang), isSelected: SGSimpleSettings.shared.mentionsAndRepliesNotifications == value.rawValue, action: {
++                        setAction(value.rawValue)
++                    }))
++                }
++        }
++        
++        presentOneFromManyImpl?(setting, options)
++    }, openDisclosureLink: { link in
++        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++        switch (link) {
++            case .sessionBackupManager:
++                pushControllerImpl?(sgSessionBackupManagerController(context: context, presentationData: presentationData))
++            case .messageFilter:
++                pushControllerImpl?(sgMessageFilterController(context: context, presentationData: presentationData))
++            case .appIcons:
++                pushControllerImpl?(themeSettingsController(context: context, focusOnItemTag: .icon))
++            case .appBages:
++                pushControllerImpl?(sgAppBadgeSettingsController(context: context, presentationData: presentationData))
++        }
++    }, action: { action in
++        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++        switch action {
++            case .resetIAP:
++                let updateSettingsSignal = updateSGStatusInteractively(accountManager: context.sharedContext.accountManager, { status in
++                    var status = status
++                    status.status = SGStatus.default.status
++                    SGSimpleSettings.shared.primaryUserId = ""
++                    return status
++                })
++                let _ = (updateSettingsSignal |> deliverOnMainQueue).start(next: {
++                    presentControllerImpl?(UndoOverlayController(
++                        presentationData: presentationData,
++                        content: .info(title: nil, text: "Status reset completed. You can now restore purchases.", timeout: nil, customUndoText: nil),
++                        elevatedLayout: false,
++                        action: { _ in return false }
++                    ),
++                    nil)
++                })
++        }
++    })
++    
++    let signal = combineLatest(context.sharedContext.presentationData, simplePromise.get())
++    |> map { presentationData, _ ->  (ItemListControllerState, (ItemListNodeState, Any)) in
++        
++        let entries = SGProControllerEntries(presentationData: presentationData)
++        
++        let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text("Spacegram Pro"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
++        
++        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: entries, style: .blocks, ensureVisibleItemTag: /*focusOnItemTag*/ nil, initialScrollToItem: nil /* scrollToItem*/ )
++        
++        return (controllerState, (listState, arguments))
++    }
++    
++    let controller = ItemListController(context: context, state: signal)
++    presentOneFromManyImpl = { [weak controller] setting, options in
++        guard let controller else {
++            return
++        }
++        sgPresentOneFromManySelector(controller: controller, setting: setting, presentationData: context.sharedContext.currentPresentationData.with { $0 }, options: options)
++    }
++    presentControllerImpl = { [weak controller] c, a in
++        controller?.present(c, in: .window(.root), with: a)
++    }
++    pushControllerImpl = { [weak controller] c in
++        (controller?.navigationController as? NavigationController)?.pushViewController(c)
++    }
++    // Workaround
++    let _ = pushControllerImpl
++    
++    return controller
++}
++
++
 diff --git a/Swiftgram/SGStrings/Sources/LocalizationManager.swift b/Swiftgram/SGStrings/Sources/LocalizationManager.swift
 index 331586a..49043ca 100644
 --- a/Swiftgram/SGStrings/Sources/LocalizationManager.swift
@@ -1808,11 +2832,478 @@ index 0a6b055..1d44862 100644
  
  "PayWall.Button.OpenPro" = "使用 Pro 功能";
  "PayWall.Button.Purchasing" = "購買中……";
+diff --git a/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift b/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift
+index ae932d1..616a722 100644
+--- a/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift
++++ b/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift
+@@ -1,227 +1,227 @@
+-import SGDebugUI
+-import SGSettingsUI
+-import SGStrings
+-import UndoUI
+-//
+-import AccountContext
+-import ContactListUI
+-import ContextUI
+-import Display
+-import Foundation
+-import OverlayStatusController
+-import Postbox
+-import PresentationDataUtils
+-import SwiftSignalKit
+-import TelegramCore
+-import TelegramPresentationData
+-import UIKit
+-import ChatControllerInteraction
+-import ChatPresentationInterfaceState
+-
+-func sgHandleInternalUrlRoute(context: AccountContext, parsedUrl: URL, navigationController: NavigationController?) -> Bool {
+-    guard let path = parsedUrl.pathComponents.last else {
+-        return false
+-    }
+-    switch path {
+-    case "debug":
+-        if let debugController = context.sharedContext.makeDebugSettingsController(context: context) {
+-            navigationController?.pushViewController(debugController)
+-            return true
+-        }
+-    case "sgdebug", "sg_debug":
+-        navigationController?.pushViewController(sgDebugController(context: context))
+-        return true
+-    case "settings":
+-        navigationController?.pushViewController(sgSettingsController(context: context))
+-        return true
+-    case "ios_settings":
+-        context.sharedContext.applicationBindings.openSettings()
+-        return true
+-    case "contacts":
+-        if let lastViewController = navigationController?.viewControllers.last as? ViewController {
+-            lastViewController.present(ContactsController(context: context), in: .window(.root), with: ViewControllerPresentationArguments(presentationAnimation: .modalSheet))
+-        }
+-        return true
+-    case "pro", "premium", "buy":
+-        if context.sharedContext.immediateSGStatus.status > 1 {
+-            navigationController?.pushViewController(context.sharedContext.makeSGProController(context: context))
+-        } else if let lastViewController = navigationController?.viewControllers.last as? ViewController {
+-            if let payWallController = context.sharedContext.makeSGPayWallController(context: context) {
+-                lastViewController.present(payWallController, in: .window(.root), with: ViewControllerPresentationArguments(presentationAnimation: .modalSheet))
+-            } else {
+-                lastViewController.present(context.sharedContext.makeSGUpdateIOSController(), animated: true)
+-            }
+-        }
+-    case "restart":
+-        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+-        let lang = presentationData.strings.baseLanguageCode
+-        context.sharedContext.presentGlobalController(
+-            UndoOverlayController(
+-                presentationData: presentationData,
+-                content: .info(title: nil, text: "Common.RestartRequired".i18n(lang), timeout: nil, customUndoText: "Common.RestartNow".i18n(lang)),
+-                elevatedLayout: false,
+-                action: { action in if action == .undo { exit(0) }; return true }
+-            ),
+-            nil
+-        )
+-    case "restore_purchases", "pro_restore", "validate", "restore":
+-        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+-        let lang = presentationData.strings.baseLanguageCode
+-        context.sharedContext.presentGlobalController(
+-            UndoOverlayController(
+-                presentationData: presentationData,
+-                content: .info(title: nil, text: "PayWall.Button.Restoring".i18n(lang), timeout: nil, customUndoText: nil),
+-                elevatedLayout: false,
+-                action: { _ in return false }
+-            ),
+-            nil
+-        )
+-        context.sharedContext.SGIAP?.restorePurchases {}
+-    default:
+-        break
+-    }
+-    return false
+-}
+-
+-func sgCanRevealContent(messages: [EngineRawMessage], context: AccountContext, copyProtectionEnabled: Bool) -> Bool {
+-    guard !copyProtectionEnabled else {
+-        return false
+-    }
+-    for message in messages {
+-        if message.canRevealContent(contentSettings: context.currentContentSettings.with { $0 }) {
+-            return true
+-        }
+-    }
+-    return false
+-}
+-
+-enum SGContextMenuActionFactory {
+-    case json(controllerInteraction: ChatControllerInteraction, context: AccountContext)
+-    case saveToCloud(interfaceInteraction: ChatPanelInterfaceInteraction, selectAll: Bool, isImage: Bool, messages: [EngineRawMessage])
+-    case hideForwardName(interfaceInteraction: ChatPanelInterfaceInteraction, selectAll: Bool, isImage: Bool, messages: [EngineRawMessage])
+-}
+-
+-func sgMakeContextMenuAction(_ action: SGContextMenuActionFactory, chatPresentationInterfaceState: ChatPresentationInterfaceState, message: EngineRawMessage) -> ContextMenuItem {
+-    switch action {
+-    case let .json(controllerInteraction, context):
+-        return .action(ContextMenuActionItem(text: "JSON", icon: { theme in
+-            return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Settings"), color: theme.actionSheet.primaryTextColor)
+-        }, action: { _, f in
+-            showMessageJson(controllerInteraction: controllerInteraction, chatPresentationInterfaceState: chatPresentationInterfaceState, message: message, context: context)
+-            f(.default)
+-        }))
+-    case let .saveToCloud(interfaceInteraction, selectAll, isImage, messages):
+-        return .action(ContextMenuActionItem(text: i18n("ContextMenu.SaveToCloud", chatPresentationInterfaceState.strings.baseLanguageCode), icon: { theme in
+-            return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Fave"), color: theme.actionSheet.primaryTextColor)
+-        }, action: { _, f in
+-            interfaceInteraction.forwardMessages(selectAll || isImage ? messages : [message], "forwardMessagesToCloud")
+-            f(.dismissWithoutContent)
+-        }))
+-    case let .hideForwardName(interfaceInteraction, selectAll, isImage, messages):
+-        return .action(ContextMenuActionItem(text: chatPresentationInterfaceState.strings.NotificationSettings_Stories_CompactHideName, icon: { theme in
+-            return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Forward"), color: theme.actionSheet.primaryTextColor)
+-        }, action: { _, f in
+-            interfaceInteraction.forwardMessages(selectAll || isImage ? messages : [message], "forwardMessagesWithNoNames")
+-            f(.dismissWithoutContent)
+-        }))
+-    }
+-}
+-
+-func sgMakeSelectFromUserContextMenuAction(context: AccountContext, chatPresentationInterfaceState: ChatPresentationInterfaceState, controllerInteraction: ChatControllerInteraction, interfaceInteraction: ChatPanelInterfaceInteraction, message: EngineRawMessage) -> ContextMenuItem? {
+-    guard let authorId = message.author?.id else {
+-        return nil
+-    }
+-    return .action(ContextMenuActionItem(text: i18n("ContextMenu.SelectFromUser", chatPresentationInterfaceState.strings.baseLanguageCode), icon: { theme in
+-        return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/SelectAll"), color: theme.actionSheet.primaryTextColor)
+-    }, action: { _, f in
+-        let progressSignal = Signal<Never, NoError> { _ in
+-            let overlayController = OverlayStatusController(theme: chatPresentationInterfaceState.theme, type: .loading(cancelled: nil))
+-            controllerInteraction.presentGlobalOverlayController(overlayController, nil)
+-            return ActionDisposable { [weak overlayController] in
+-                Queue.mainQueue().async {
+-                    overlayController?.dismiss()
+-                }
+-            }
+-        }
+-        |> runOn(Queue.mainQueue())
+-        |> delay(0.2, queue: Queue.mainQueue())
+-        let progressDisposable = progressSignal.start()
+-        let _ = (context.account.postbox.transaction { transaction -> [MessageId] in
+-            let limit = 500
+-            var result: [MessageId] = []
+-            let needThreadIdFilter: Bool
+-            let searchThreadId: Int64?
+-            switch chatPresentationInterfaceState.chatLocation {
+-            case let .replyThread(replyThreadMessage):
+-                needThreadIdFilter = true
+-                searchThreadId = replyThreadMessage.threadId
+-            default:
+-                needThreadIdFilter = false
+-                searchThreadId = nil
+-            }
+-            transaction.withAllMessages(peerId: message.id.peerId, reversed: true, { searchMessage in
+-                if result.count >= limit {
+-                    return false
+-                }
+-                if searchMessage.author?.id == authorId {
+-                    if needThreadIdFilter && searchMessage.threadId != searchThreadId {
+-                        return true
+-                    }
+-                    if searchMessage.media.contains(where: { $0 is TelegramMediaAction }) {
+-                        return true
+-                    }
+-                    result.append(searchMessage.id)
+-                }
+-                return true
+-            })
+-            return result
+-        }
+-        |> deliverOnMainQueue)
+-        .start(next: { ids in
+-            interfaceInteraction.beginMessageSelection(ids, { transition in
+-                f(.custom(transition))
+-            })
+-            Queue.mainQueue().async {
+-                progressDisposable.dispose()
+-            }
+-        }, completed: {
+-            Queue.mainQueue().async {
+-                progressDisposable.dispose()
+-            }
+-        })
+-    }))
+-}
+-
+-func sgInsertContextMenu(actions: inout [ContextMenuItem], sgActions: inout [ContextMenuItem], index: Int?, chatPresentationInterfaceState: ChatPresentationInterfaceState) {
+-    guard !sgActions.isEmpty else {
+-        return
+-    }
+-    if !actions.isEmpty {
+-        if let index {
+-            actions.insert(.separator, at: index)
+-        } else {
+-            actions.append(.separator)
+-        }
+-    }
+-    var popSGItems: (() -> Void)? = nil
+-    sgActions.insert(.action(ContextMenuActionItem(text: chatPresentationInterfaceState.strings.Common_Back, icon: { theme in
+-        return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Back"), color: theme.actionSheet.primaryTextColor)
+-    }, iconPosition: .left, action: { _, _ in
+-        popSGItems?()
+-    })), at: 0)
+-    sgActions.insert(.separator, at: 1)
+-    let sgItems = sgActions
+-    let swiftgramSubMenu: ContextMenuItem = .action(ContextMenuActionItem(text: "Swiftgram", icon: { theme in
+-        return generateTintedImage(image: UIImage(bundleImageName: "SwiftgramContextMenu"), color: theme.actionSheet.primaryTextColor)
+-    }, action: { c, _ in
+-        popSGItems = { [weak c] in
+-            c?.popItems()
+-        }
+-        c?.pushItems(items: .single(ContextController.Items(content: .list(sgItems))))
+-    }))
+-    if let index {
+-        actions.insert(swiftgramSubMenu, at: index + 1)
+-    } else {
+-        actions.append(swiftgramSubMenu)
+-    }
+-}
++import SGDebugUI
++import SGSettingsUI
++import SGStrings
++import UndoUI
++//
++import AccountContext
++import ContactListUI
++import ContextUI
++import Display
++import Foundation
++import OverlayStatusController
++import Postbox
++import PresentationDataUtils
++import SwiftSignalKit
++import TelegramCore
++import TelegramPresentationData
++import UIKit
++import ChatControllerInteraction
++import ChatPresentationInterfaceState
++
++func sgHandleInternalUrlRoute(context: AccountContext, parsedUrl: URL, navigationController: NavigationController?) -> Bool {
++    guard let path = parsedUrl.pathComponents.last else {
++        return false
++    }
++    switch path {
++    case "debug":
++        if let debugController = context.sharedContext.makeDebugSettingsController(context: context) {
++            navigationController?.pushViewController(debugController)
++            return true
++        }
++    case "sgdebug", "sg_debug":
++        navigationController?.pushViewController(sgDebugController(context: context))
++        return true
++    case "settings":
++        navigationController?.pushViewController(sgSettingsController(context: context))
++        return true
++    case "ios_settings":
++        context.sharedContext.applicationBindings.openSettings()
++        return true
++    case "contacts":
++        if let lastViewController = navigationController?.viewControllers.last as? ViewController {
++            lastViewController.present(ContactsController(context: context), in: .window(.root), with: ViewControllerPresentationArguments(presentationAnimation: .modalSheet))
++        }
++        return true
++    case "pro", "premium", "buy":
++        if context.sharedContext.immediateSGStatus.status > 1 {
++            navigationController?.pushViewController(context.sharedContext.makeSGProController(context: context))
++        } else if let lastViewController = navigationController?.viewControllers.last as? ViewController {
++            if let payWallController = context.sharedContext.makeSGPayWallController(context: context) {
++                lastViewController.present(payWallController, in: .window(.root), with: ViewControllerPresentationArguments(presentationAnimation: .modalSheet))
++            } else {
++                lastViewController.present(context.sharedContext.makeSGUpdateIOSController(), animated: true)
++            }
++        }
++    case "restart":
++        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++        let lang = presentationData.strings.baseLanguageCode
++        context.sharedContext.presentGlobalController(
++            UndoOverlayController(
++                presentationData: presentationData,
++                content: .info(title: nil, text: "Common.RestartRequired".i18n(lang), timeout: nil, customUndoText: "Common.RestartNow".i18n(lang)),
++                elevatedLayout: false,
++                action: { action in if action == .undo { exit(0) }; return true }
++            ),
++            nil
++        )
++    case "restore_purchases", "pro_restore", "validate", "restore":
++        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++        let lang = presentationData.strings.baseLanguageCode
++        context.sharedContext.presentGlobalController(
++            UndoOverlayController(
++                presentationData: presentationData,
++                content: .info(title: nil, text: "PayWall.Button.Restoring".i18n(lang), timeout: nil, customUndoText: nil),
++                elevatedLayout: false,
++                action: { _ in return false }
++            ),
++            nil
++        )
++        context.sharedContext.SGIAP?.restorePurchases {}
++    default:
++        break
++    }
++    return false
++}
++
++func sgCanRevealContent(messages: [EngineRawMessage], context: AccountContext, copyProtectionEnabled: Bool) -> Bool {
++    guard !copyProtectionEnabled else {
++        return false
++    }
++    for message in messages {
++        if message.canRevealContent(contentSettings: context.currentContentSettings.with { $0 }) {
++            return true
++        }
++    }
++    return false
++}
++
++enum SGContextMenuActionFactory {
++    case json(controllerInteraction: ChatControllerInteraction, context: AccountContext)
++    case saveToCloud(interfaceInteraction: ChatPanelInterfaceInteraction, selectAll: Bool, isImage: Bool, messages: [EngineRawMessage])
++    case hideForwardName(interfaceInteraction: ChatPanelInterfaceInteraction, selectAll: Bool, isImage: Bool, messages: [EngineRawMessage])
++}
++
++func sgMakeContextMenuAction(_ action: SGContextMenuActionFactory, chatPresentationInterfaceState: ChatPresentationInterfaceState, message: EngineRawMessage) -> ContextMenuItem {
++    switch action {
++    case let .json(controllerInteraction, context):
++        return .action(ContextMenuActionItem(text: "JSON", icon: { theme in
++            return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Settings"), color: theme.actionSheet.primaryTextColor)
++        }, action: { _, f in
++            showMessageJson(controllerInteraction: controllerInteraction, chatPresentationInterfaceState: chatPresentationInterfaceState, message: message, context: context)
++            f(.default)
++        }))
++    case let .saveToCloud(interfaceInteraction, selectAll, isImage, messages):
++        return .action(ContextMenuActionItem(text: i18n("ContextMenu.SaveToCloud", chatPresentationInterfaceState.strings.baseLanguageCode), icon: { theme in
++            return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Fave"), color: theme.actionSheet.primaryTextColor)
++        }, action: { _, f in
++            interfaceInteraction.forwardMessages(selectAll || isImage ? messages : [message], "forwardMessagesToCloud")
++            f(.dismissWithoutContent)
++        }))
++    case let .hideForwardName(interfaceInteraction, selectAll, isImage, messages):
++        return .action(ContextMenuActionItem(text: chatPresentationInterfaceState.strings.NotificationSettings_Stories_CompactHideName, icon: { theme in
++            return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Forward"), color: theme.actionSheet.primaryTextColor)
++        }, action: { _, f in
++            interfaceInteraction.forwardMessages(selectAll || isImage ? messages : [message], "forwardMessagesWithNoNames")
++            f(.dismissWithoutContent)
++        }))
++    }
++}
++
++func sgMakeSelectFromUserContextMenuAction(context: AccountContext, chatPresentationInterfaceState: ChatPresentationInterfaceState, controllerInteraction: ChatControllerInteraction, interfaceInteraction: ChatPanelInterfaceInteraction, message: EngineRawMessage) -> ContextMenuItem? {
++    guard let authorId = message.author?.id else {
++        return nil
++    }
++    return .action(ContextMenuActionItem(text: i18n("ContextMenu.SelectFromUser", chatPresentationInterfaceState.strings.baseLanguageCode), icon: { theme in
++        return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/SelectAll"), color: theme.actionSheet.primaryTextColor)
++    }, action: { _, f in
++        let progressSignal = Signal<Never, NoError> { _ in
++            let overlayController = OverlayStatusController(theme: chatPresentationInterfaceState.theme, type: .loading(cancelled: nil))
++            controllerInteraction.presentGlobalOverlayController(overlayController, nil)
++            return ActionDisposable { [weak overlayController] in
++                Queue.mainQueue().async {
++                    overlayController?.dismiss()
++                }
++            }
++        }
++        |> runOn(Queue.mainQueue())
++        |> delay(0.2, queue: Queue.mainQueue())
++        let progressDisposable = progressSignal.start()
++        let _ = (context.account.postbox.transaction { transaction -> [MessageId] in
++            let limit = 500
++            var result: [MessageId] = []
++            let needThreadIdFilter: Bool
++            let searchThreadId: Int64?
++            switch chatPresentationInterfaceState.chatLocation {
++            case let .replyThread(replyThreadMessage):
++                needThreadIdFilter = true
++                searchThreadId = replyThreadMessage.threadId
++            default:
++                needThreadIdFilter = false
++                searchThreadId = nil
++            }
++            transaction.withAllMessages(peerId: message.id.peerId, reversed: true, { searchMessage in
++                if result.count >= limit {
++                    return false
++                }
++                if searchMessage.author?.id == authorId {
++                    if needThreadIdFilter && searchMessage.threadId != searchThreadId {
++                        return true
++                    }
++                    if searchMessage.media.contains(where: { $0 is TelegramMediaAction }) {
++                        return true
++                    }
++                    result.append(searchMessage.id)
++                }
++                return true
++            })
++            return result
++        }
++        |> deliverOnMainQueue)
++        .start(next: { ids in
++            interfaceInteraction.beginMessageSelection(ids, { transition in
++                f(.custom(transition))
++            })
++            Queue.mainQueue().async {
++                progressDisposable.dispose()
++            }
++        }, completed: {
++            Queue.mainQueue().async {
++                progressDisposable.dispose()
++            }
++        })
++    }))
++}
++
++func sgInsertContextMenu(actions: inout [ContextMenuItem], sgActions: inout [ContextMenuItem], index: Int?, chatPresentationInterfaceState: ChatPresentationInterfaceState) {
++    guard !sgActions.isEmpty else {
++        return
++    }
++    if !actions.isEmpty {
++        if let index {
++            actions.insert(.separator, at: index)
++        } else {
++            actions.append(.separator)
++        }
++    }
++    var popSGItems: (() -> Void)? = nil
++    sgActions.insert(.action(ContextMenuActionItem(text: chatPresentationInterfaceState.strings.Common_Back, icon: { theme in
++        return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Back"), color: theme.actionSheet.primaryTextColor)
++    }, iconPosition: .left, action: { _, _ in
++        popSGItems?()
++    })), at: 0)
++    sgActions.insert(.separator, at: 1)
++    let sgItems = sgActions
++    let swiftgramSubMenu: ContextMenuItem = .action(ContextMenuActionItem(text: "Spacegram", icon: { theme in
++        return generateTintedImage(image: UIImage(bundleImageName: "SwiftgramContextMenu"), color: theme.actionSheet.primaryTextColor)
++    }, action: { c, _ in
++        popSGItems = { [weak c] in
++            c?.popItems()
++        }
++        c?.pushItems(items: .single(ContextController.Items(content: .list(sgItems))))
++    }))
++    if let index {
++        actions.insert(swiftgramSubMenu, at: index + 1)
++    } else {
++        actions.append(swiftgramSubMenu)
++    }
++}
 diff --git a/Telegram/BUILD b/Telegram/BUILD
-index dda4186..7fdb38d 100644
+index dda4186..9ceaca4 100644
 --- a/Telegram/BUILD
 +++ b/Telegram/BUILD
-@@ -662,7 +662,7 @@ plist_fragment(
+@@ -338,7 +338,6 @@ alternate_icon_folders = [
+     "SGBeta",
+     "SGPro",
+     "SGGold",
+-    "SGDucky",
+     "SGDay"
+ ]
+ #
+@@ -662,7 +661,7 @@ plist_fragment(
      template =
      """
      <key>CFBundleDisplayName</key>
@@ -1821,7 +3312,7 @@ index dda4186..7fdb38d 100644
      """
  )
  #
-@@ -1063,7 +1063,7 @@ plist_fragment(
+@@ -1063,7 +1062,7 @@ plist_fragment(
      <key>CFBundleIdentifier</key>
      <string>{telegram_bundle_id}.Share</string>
      <key>CFBundleName</key>
@@ -1830,7 +3321,7 @@ index dda4186..7fdb38d 100644
      <key>CFBundlePackageType</key>
      <string>XPC!</string>
      <key>NSExtension</key>
-@@ -1170,7 +1170,7 @@ plist_fragment(
+@@ -1170,7 +1169,7 @@ plist_fragment(
      <key>CFBundleIdentifier</key>
      <string>{telegram_bundle_id}.NotificationContent</string>
      <key>CFBundleName</key>
@@ -1839,7 +3330,7 @@ index dda4186..7fdb38d 100644
      <key>CFBundlePackageType</key>
      <string>XPC!</string>
      <key>NSExtension</key>
-@@ -1280,7 +1280,7 @@ plist_fragment(
+@@ -1280,7 +1279,7 @@ plist_fragment(
      <key>CFBundleIdentifier</key>
      <string>{telegram_bundle_id}.Widget</string>
      <key>CFBundleName</key>
@@ -1848,7 +3339,7 @@ index dda4186..7fdb38d 100644
      <key>CFBundlePackageType</key>
      <string>XPC!</string>
      <key>NSExtension</key>
-@@ -1399,7 +1399,7 @@ plist_fragment(
+@@ -1399,7 +1398,7 @@ plist_fragment(
      <key>CFBundleIdentifier</key>
      <string>{telegram_bundle_id}.SiriIntents</string>
      <key>CFBundleName</key>
@@ -1857,7 +3348,7 @@ index dda4186..7fdb38d 100644
      <key>CFBundlePackageType</key>
      <string>XPC!</string>
      <key>NSExtension</key>
-@@ -1565,7 +1565,7 @@ plist_fragment(
+@@ -1565,7 +1564,7 @@ plist_fragment(
      <key>CFBundleIdentifier</key>
      <string>{telegram_bundle_id}.SGActionRequestHandler</string>
      <key>CFBundleName</key>
@@ -1866,7 +3357,7 @@ index dda4186..7fdb38d 100644
      <key>CFBundleDisplayName</key>
      <string>Open in Swiftgram</string>
      <key>CFBundlePackageType</key>
-@@ -1705,7 +1705,7 @@ plist_fragment(
+@@ -1705,7 +1704,7 @@ plist_fragment(
      <key>CFBundleIdentifier</key>
      <string>{telegram_bundle_id}.BroadcastUpload</string>
      <key>CFBundleName</key>
@@ -1875,7 +3366,7 @@ index dda4186..7fdb38d 100644
      <key>CFBundlePackageType</key>
      <string>XPC!</string>
      <key>NSExtension</key>
-@@ -1801,7 +1801,7 @@ plist_fragment(
+@@ -1801,7 +1800,7 @@ plist_fragment(
      <key>CFBundleIdentifier</key>
      <string>{telegram_bundle_id}.NotificationService</string>
      <key>CFBundleName</key>
@@ -1884,7 +3375,7 @@ index dda4186..7fdb38d 100644
      <key>CFBundlePackageType</key>
      <string>XPC!</string>
      <key>NSExtension</key>
-@@ -1872,11 +1872,11 @@ plist_fragment(
+@@ -1872,11 +1871,11 @@ plist_fragment(
      <key>CFBundleDevelopmentRegion</key>
      <string>en</string>
      <key>CFBundleDisplayName</key>
@@ -1916,3 +3407,1132 @@ index 5d8809e..776f724 100644
  "NSCameraUsageDescription" = "We need this so that you can take and share photos and videos, as well as make video calls.";
  "NSPhotoLibraryUsageDescription" = "We need this so that you can share photos and videos from your photo library and save the ones you capture.";
  "NSPhotoLibraryAddUsageDescription" = "We need this so that you can save photos and videos to your photo library and save the ones you capture.";
+diff --git a/submodules/SettingsUI/Sources/Data and Storage/WebBrowserSettingsController.swift b/submodules/SettingsUI/Sources/Data and Storage/WebBrowserSettingsController.swift
+index c6b9589..fb13bb5 100644
+--- a/submodules/SettingsUI/Sources/Data and Storage/WebBrowserSettingsController.swift	
++++ b/submodules/SettingsUI/Sources/Data and Storage/WebBrowserSettingsController.swift	
+@@ -1,562 +1,562 @@
+-import Foundation
+-import UIKit
+-import Display
+-import SwiftSignalKit
+-import TelegramCore
+-import TelegramPresentationData
+-import TelegramUIPreferences
+-import PresentationDataUtils
+-import ItemListUI
+-import AccountContext
+-import OpenInExternalAppUI
+-import ItemListPeerActionItem
+-import UndoUI
+-import WebKit
+-import PersistentStringHash
+-
+-private final class WebBrowserSettingsControllerArguments {
+-    let context: AccountContext
+-    let updateDefaultBrowser: (String?) -> Void
+-    let clearCookies: () -> Void
+-    let clearCache: () -> Void
+-    let addException: (Bool) -> Void
+-    let removeException: (AccountWebBrowserException) -> Void
+-    let clearExceptions: () -> Void
+-    
+-    init(
+-        context: AccountContext,
+-        updateDefaultBrowser: @escaping (String?) -> Void,
+-        clearCookies: @escaping () -> Void,
+-        clearCache: @escaping () -> Void,
+-        addException: @escaping (Bool) -> Void,
+-        removeException: @escaping (AccountWebBrowserException) -> Void,
+-        clearExceptions: @escaping () -> Void
+-    ) {
+-        self.context = context
+-        self.updateDefaultBrowser = updateDefaultBrowser
+-        self.clearCookies = clearCookies
+-        self.clearCache = clearCache
+-        self.addException = addException
+-        self.removeException = removeException
+-        self.clearExceptions = clearExceptions
+-    }
+-}
+-
+-private enum WebBrowserSettingsSection: Int32 {
+-    case browsers
+-    case clearCookies
+-    case neverExceptions
+-    case alwaysExceptions
+-    case clear
+-}
+-
+-private enum WebBrowserSettingsControllerEntry: ItemListNodeEntry {
+-    case browserHeader(PresentationTheme, String)
+-    case browser(PresentationTheme, String, OpenInApplication?, String?, Bool, Int32)
+-    case browserInfo(PresentationTheme, String)
+-    
+-    case clearCookies(PresentationTheme, String)
+-    case clearCache(PresentationTheme, String)
+-    case clearCookiesInfo(PresentationTheme, String)
+-    
+-    case neverHeader(PresentationTheme, String)
+-    case neverAdd(PresentationTheme, String)
+-    case neverException(Int32, PresentationTheme, AccountWebBrowserException)
+-    case neverExceptionsInfo(PresentationTheme, String)
+-    case neverExceptionsClear(PresentationTheme, String)
+-    
+-    case alwaysHeader(PresentationTheme, String)
+-    case alwaysAdd(PresentationTheme, String)
+-    case alwaysException(Int32, PresentationTheme, AccountWebBrowserException)
+-    case alwaysExceptionsInfo(PresentationTheme, String)
+-    case alwaysExceptionsClear(PresentationTheme, String)
+-    
+-    var section: ItemListSectionId {
+-        switch self {
+-            case .browserHeader, .browser, .browserInfo:
+-                return WebBrowserSettingsSection.browsers.rawValue
+-            case .clearCookies, .clearCache, .clearCookiesInfo:
+-                return WebBrowserSettingsSection.clearCookies.rawValue
+-            case .neverHeader, .neverAdd, .neverException, .neverExceptionsInfo:
+-                return WebBrowserSettingsSection.neverExceptions.rawValue
+-            case .alwaysHeader, .alwaysAdd, .alwaysException, .alwaysExceptionsInfo:
+-                return WebBrowserSettingsSection.alwaysExceptions.rawValue
+-            case .neverExceptionsClear, .alwaysExceptionsClear:
+-                return WebBrowserSettingsSection.clear.rawValue
+-        }
+-    }
+-    
+-    var stableId: UInt64 {
+-        switch self {
+-            case .browserHeader:
+-                return 0
+-            case let .browser(_, _, _, _, _, index):
+-                return UInt64(1 + index)
+-            case .browserInfo:
+-                return 101
+-            case .clearCookies:
+-                return 102
+-            case .clearCache:
+-                return 103
+-            case .clearCookiesInfo:
+-                return 104
+-            case .neverHeader:
+-                return 105
+-            case .neverAdd:
+-                return 106
+-            case let .neverException(_, _, exception):
+-                return 107 + exception.domain.persistentHashValue
+-            case .neverExceptionsInfo:
+-                return 1001
+-            case .neverExceptionsClear:
+-                return 1002
+-            case .alwaysHeader:
+-                return 1003
+-            case .alwaysAdd:
+-                return 1004
+-            case let .alwaysException(_, _, exception):
+-                return 1005 + exception.domain.persistentHashValue
+-            case .alwaysExceptionsInfo:
+-                return 2000
+-            case .alwaysExceptionsClear:
+-                return 3000
+-        }
+-    }
+-    
+-    var sortId: Int32 {
+-        switch self {
+-            case .browserHeader:
+-                return 0
+-            case let .browser(_, _, _, _, _, index):
+-                return 1 + index
+-            case .browserInfo:
+-                return 101
+-            case .clearCookies:
+-                return 102
+-            case .clearCache:
+-                return 103
+-            case .clearCookiesInfo:
+-                return 104
+-            case .neverHeader:
+-                return 105
+-            case .neverAdd:
+-                return 106
+-            case let .neverException(index, _, _):
+-                return 107 + index
+-            case .neverExceptionsInfo:
+-                return 1001
+-            case .neverExceptionsClear:
+-                return 1002
+-            case .alwaysHeader:
+-                return 1003
+-            case .alwaysAdd:
+-                return 1004
+-            case let .alwaysException(index, _, _):
+-                return 1005 + index
+-            case .alwaysExceptionsInfo:
+-                return 2000
+-            case .alwaysExceptionsClear:
+-                return 3000
+-        }
+-    }
+-    
+-    static func ==(lhs: WebBrowserSettingsControllerEntry, rhs: WebBrowserSettingsControllerEntry) -> Bool {
+-        switch lhs {
+-            case let .browserHeader(lhsTheme, lhsText):
+-                if case let .browserHeader(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .browser(lhsTheme, lhsTitle, lhsApplication, lhsIdentifier, lhsSelected, lhsIndex):
+-                if case let .browser(rhsTheme, rhsTitle, rhsApplication, rhsIdentifier, rhsSelected, rhsIndex) = rhs, lhsTheme === rhsTheme, lhsTitle == rhsTitle, lhsApplication == rhsApplication, lhsIdentifier == rhsIdentifier, lhsSelected == rhsSelected, lhsIndex == rhsIndex {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .browserInfo(lhsTheme, lhsText):
+-                if case let .browserInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .clearCookies(lhsTheme, lhsText):
+-                if case let .clearCookies(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .clearCache(lhsTheme, lhsText):
+-                if case let .clearCache(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .clearCookiesInfo(lhsTheme, lhsText):
+-                if case let .clearCookiesInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .neverHeader(lhsTheme, lhsText):
+-                if case let .neverHeader(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .neverException(lhsIndex, lhsTheme, lhsException):
+-                if case let .neverException(rhsIndex, rhsTheme, rhsException) = rhs, lhsIndex == rhsIndex, lhsTheme === rhsTheme, lhsException == rhsException {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .neverAdd(lhsTheme, lhsText):
+-                if case let .neverAdd(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .neverExceptionsInfo(lhsTheme, lhsText):
+-                if case let .neverExceptionsInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .neverExceptionsClear(lhsTheme, lhsText):
+-                if case let .neverExceptionsClear(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .alwaysHeader(lhsTheme, lhsText):
+-                if case let .alwaysHeader(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .alwaysException(lhsIndex, lhsTheme, lhsException):
+-                if case let .alwaysException(rhsIndex, rhsTheme, rhsException) = rhs, lhsIndex == rhsIndex, lhsTheme === rhsTheme, lhsException == rhsException {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .alwaysAdd(lhsTheme, lhsText):
+-                if case let .alwaysAdd(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .alwaysExceptionsInfo(lhsTheme, lhsText):
+-                if case let .alwaysExceptionsInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-            case let .alwaysExceptionsClear(lhsTheme, lhsText):
+-                if case let .alwaysExceptionsClear(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+-                    return true
+-                } else {
+-                    return false
+-                }
+-        }
+-    }
+-        
+-    static func <(lhs: WebBrowserSettingsControllerEntry, rhs: WebBrowserSettingsControllerEntry) -> Bool {
+-        return lhs.sortId < rhs.sortId
+-    }
+-    
+-    func item(presentationData: ItemListPresentationData, arguments: Any) -> ListViewItem {
+-        let arguments = arguments as! WebBrowserSettingsControllerArguments
+-        switch self {
+-            case let .browserHeader(_, text):
+-                return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
+-            case let .browser(_, title, application, identifier, selected, _):
+-                return WebBrowserItem(context: arguments.context, presentationData: presentationData, systemStyle: .glass, title: title, application: application, identifier: identifier, checked: selected, sectionId: self.section) {
+-                    arguments.updateDefaultBrowser(identifier)
+-                }
+-            case let .browserInfo(_, text):
+-                return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
+-            case let .clearCookies(_, text):
+-                return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: text, kind: .generic, alignment: .center, sectionId: self.section, style: .blocks, action: {
+-                    arguments.clearCookies()
+-                })
+-            case let .clearCache(_, text):
+-                return ItemListPeerActionItem(presentationData: presentationData, systemStyle: .glass, icon: PresentationResourcesItemList.accentDeleteIconImage(presentationData.theme), title: text, sectionId: self.section, height: .generic, color: .accent, editing: false, action: {
+-                    arguments.clearCache()
+-                })
+-            case let .clearCookiesInfo(_, text):
+-                return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
+-            case let .neverHeader(_, text):
+-                return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
+-            case let .neverException(_, _, exception):
+-                return WebBrowserDomainExceptionItem(presentationData: presentationData, systemStyle: .glass, context: arguments.context, title: exception.title, label: exception.domain, favicon: exception.favicon, sectionId: self.section, style: .blocks, deleted: {
+-                    arguments.removeException(exception)
+-                })
+-            case let .neverAdd(_, text):
+-                return ItemListPeerActionItem(presentationData: presentationData, systemStyle: .glass, icon: PresentationResourcesItemList.plusIconImage(presentationData.theme), title: text, sectionId: self.section, height: .generic, color: .accent, editing: false, action: {
+-                    arguments.addException(false)
+-                })
+-            case let .neverExceptionsInfo(_, text):
+-                return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
+-            case let .neverExceptionsClear(_, text):
+-                return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: text, kind: .destructive, alignment: .center, sectionId: self.section, style: .blocks, action: {
+-                    arguments.clearExceptions()
+-                })
+-            case let .alwaysHeader(_, text):
+-                return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
+-            case let .alwaysException(_, _, exception):
+-                return WebBrowserDomainExceptionItem(presentationData: presentationData, systemStyle: .glass, context: arguments.context, title: exception.title, label: exception.domain, favicon: exception.favicon, sectionId: self.section, style: .blocks, deleted: {
+-                    arguments.removeException(exception)
+-                })
+-            case let .alwaysAdd(_, text):
+-                return ItemListPeerActionItem(presentationData: presentationData, systemStyle: .glass, icon: PresentationResourcesItemList.plusIconImage(presentationData.theme), title: text, sectionId: self.section, height: .generic, color: .accent, editing: false, action: {
+-                    arguments.addException(true)
+-                })
+-            case let .alwaysExceptionsInfo(_, text):
+-                return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
+-            case let .alwaysExceptionsClear(_, text):
+-                return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: text, kind: .destructive, alignment: .center, sectionId: self.section, style: .blocks, action: {
+-                    arguments.clearExceptions()
+-                })
+-        }
+-    }
+-}
+-
+-private func webBrowserSettingsControllerEntries(context: AccountContext, presentationData: PresentationData, localSettings: WebBrowserSettings, accountSettings: AccountWebBrowserSettings) -> [WebBrowserSettingsControllerEntry] {
+-    var entries: [WebBrowserSettingsControllerEntry] = []
+-    
+-    let options = availableOpenInOptions(context: context, item: .url(url: "https://telegram.org"))
+-    let defaultExternalBrowser = localSettings.defaultWebBrowser ?? "default"
+-    
+-    entries.append(.browserHeader(presentationData.theme, presentationData.strings.WebBrowser_OpenLinksIn_Title))
+-    entries.append(.browser(presentationData.theme, presentationData.strings.WebBrowser_Telegram.replacingOccurrences(of: "Telegram", with: "Swiftgram"), nil, nil, !accountSettings.openExternalBrowser, 0))
+-        // MARK: Swiftgram
+-    entries.append(.browser(presentationData.theme, presentationData.strings.WebBrowser_InAppSafari, .safari, "inApp", accountSettings.openExternalBrowser && localSettings.defaultWebBrowser == "inApp", 1))
+-    var index: Int32 = 2
+-    for option in options {
+-        entries.append(.browser(presentationData.theme, option.title, option.application, option.identifier, accountSettings.openExternalBrowser && option.identifier == defaultExternalBrowser, index))
+-        index += 1
+-    }
+-    
+-    entries.append(.browserInfo(presentationData.theme, presentationData.strings.WebBrowser_OpenLinksInfo))
+-    
+-    entries.append(.clearCookies(presentationData.theme, presentationData.strings.WebBrowser_ClearCookies))
+-    entries.append(.clearCookiesInfo(presentationData.theme, presentationData.strings.WebBrowser_ClearCookies_Info))
+-    
+-    if accountSettings.openExternalBrowser {
+-        entries.append(.neverHeader(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_OpenInApp))
+-        entries.append(.neverAdd(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_AddException))
+-        
+-        var exceptionIndex: Int32 = 0
+-        for exception in accountSettings.inAppExceptions.reversed() {
+-            entries.append(.neverException(exceptionIndex, presentationData.theme, exception))
+-            exceptionIndex += 1
+-        }
+-        entries.append(.neverExceptionsInfo(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_InAppInfo))
+-        
+-        if !accountSettings.inAppExceptions.isEmpty {
+-            entries.append(.neverExceptionsClear(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_DeleteAll))
+-        }
+-    } else {
+-        entries.append(.alwaysHeader(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_DontOpenInApp))
+-        entries.append(.alwaysAdd(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_AddException))
+-        
+-        var exceptionIndex: Int32 = 0
+-        for exception in accountSettings.externalExceptions.reversed() {
+-            entries.append(.alwaysException(exceptionIndex, presentationData.theme, exception))
+-            exceptionIndex += 1
+-        }
+-        entries.append(.alwaysExceptionsInfo(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_Info))
+-        
+-        if !accountSettings.externalExceptions.isEmpty {
+-            entries.append(.alwaysExceptionsClear(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_DeleteAll))
+-        }
+-    }
+-        
+-    return entries
+-}
+-
+-public func webBrowserSettingsController(context: AccountContext) -> ViewController {
+-    var clearCookiesImpl: (() -> Void)?
+-    var clearCacheImpl: (() -> Void)?
+-    var addExceptionImpl: ((Bool) -> Void)?
+-    var removeExceptionImpl: ((AccountWebBrowserException) -> Void)?
+-    var clearExceptionsImpl: (() -> Void)?
+-    
+-    let arguments = WebBrowserSettingsControllerArguments(
+-        context: context,
+-        updateDefaultBrowser: { identifier in
+-            let openExternalBrowser = identifier != nil
+-            if let identifier {
+-                let _ = (updateWebBrowserSettingsInteractively(accountManager: context.sharedContext.accountManager, {
+-                    $0.withUpdatedDefaultWebBrowser(identifier)
+-                })
+-                |> then(updateRemoteWebBrowserSettings(postbox: context.account.postbox, network: context.account.network, openExternalBrowser: openExternalBrowser))).start()
+-            } else {
+-                let _ = updateRemoteWebBrowserSettings(postbox: context.account.postbox, network: context.account.network, openExternalBrowser: openExternalBrowser).start()
+-            }
+-        },
+-        clearCookies: {
+-            clearCookiesImpl?()
+-        },
+-        clearCache: {
+-            clearCacheImpl?()
+-        },
+-        addException: { external in
+-            addExceptionImpl?(external)
+-        },
+-        removeException: { exception in
+-            removeExceptionImpl?(exception)
+-        },
+-        clearExceptions: {
+-            clearExceptionsImpl?()
+-        }
+-    )
+-    
+-    let previousSettings = Atomic<(WebBrowserSettings, AccountWebBrowserSettings)?>(value: nil)
+-    
+-    let signal = combineLatest(
+-        context.sharedContext.presentationData,
+-        context.sharedContext.accountManager.sharedData(keys: [ApplicationSpecificSharedDataKeys.webBrowserSettings]),
+-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.webBrowserSettings))
+-    )
+-    |> deliverOnMainQueue
+-    |> map { presentationData, sharedData, accountSettingsEntry -> (ItemListControllerState, (ItemListNodeState, Any)) in
+-        let localSettings = sharedData.entries[ApplicationSpecificSharedDataKeys.webBrowserSettings]?.get(WebBrowserSettings.self) ?? WebBrowserSettings.defaultSettings
+-        let accountSettings = accountSettingsEntry?.get(AccountWebBrowserSettings.self) ?? AccountWebBrowserSettings.defaultSettings
+-        let previousSettings = previousSettings.swap((localSettings, accountSettings))
+-        
+-        var animateChanges = false
+-        if let previousSettings {
+-            if previousSettings.0.defaultWebBrowser != localSettings.defaultWebBrowser || previousSettings.1.openExternalBrowser != accountSettings.openExternalBrowser {
+-                animateChanges = true
+-            }
+-            if previousSettings.1.externalExceptions.count != accountSettings.externalExceptions.count || previousSettings.1.inAppExceptions.count != accountSettings.inAppExceptions.count {
+-                animateChanges = true
+-            }
+-        }
+-        
+-        let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text(presentationData.strings.WebBrowser_Title), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
+-        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: webBrowserSettingsControllerEntries(context: context, presentationData: presentationData, localSettings: localSettings, accountSettings: accountSettings), style: .blocks, animateChanges: animateChanges)
+-        
+-        return (controllerState, (listState, arguments))
+-    }
+-    
+-    let controller = ItemListController(context: context, state: signal)
+-    
+-    clearCookiesImpl = { [weak controller] in
+-        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+-        
+-        let alertController = textAlertController(
+-            context: context,
+-            updatedPresentationData: nil,
+-            title: nil,
+-            text: presentationData.strings.WebBrowser_ClearCookies_ClearConfirmation_Text,
+-            actions: [
+-                TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
+-                TextAlertAction(type: .defaultAction, title: presentationData.strings.WebBrowser_ClearCookies_ClearConfirmation_Clear, action: {
+-                    WKWebsiteDataStore.default().removeData(ofTypes: [WKWebsiteDataTypeCookies, WKWebsiteDataTypeLocalStorage, WKWebsiteDataTypeSessionStorage], modifiedSince: Date(timeIntervalSince1970: 0), completionHandler:{})
+-                            
+-                    let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+-                    controller?.present(UndoOverlayController(
+-                        presentationData: presentationData,
+-                        content: .info(
+-                            title: nil,
+-                            text: presentationData.strings.WebBrowser_ClearCookies_Succeed,
+-                            timeout: nil,
+-                            customUndoText: nil
+-                        ),
+-                        elevatedLayout: false,
+-                        position: .bottom,
+-                        action: { _ in return false }), in: .current
+-                    )
+-                })
+-            ]
+-        )
+-        controller?.present(alertController, in: .window(.root))
+-    }
+-    
+-    clearCacheImpl = { [weak controller] in
+-        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+-        
+-        let alertController = textAlertController(
+-            context: context,
+-            updatedPresentationData: nil,
+-            title: nil,
+-            text: presentationData.strings.WebBrowser_ClearCache_ClearConfirmation_Text,
+-            actions: [
+-                TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
+-                TextAlertAction(type: .defaultAction, title: presentationData.strings.WebBrowser_ClearCache_ClearConfirmation_Clear, action: {
+-                    WKWebsiteDataStore.default().removeData(ofTypes: [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache], modifiedSince: Date(timeIntervalSince1970: 0), completionHandler:{})
+-                            
+-                    let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+-                    controller?.present(UndoOverlayController(
+-                        presentationData: presentationData,
+-                        content: .info(
+-                            title: nil,
+-                            text: presentationData.strings.WebBrowser_ClearCache_Succeed,
+-                            timeout: nil,
+-                            customUndoText: nil
+-                        ),
+-                        elevatedLayout: false,
+-                        position: .bottom,
+-                        action: { _ in return false }), in: .current
+-                    )
+-                })
+-            ]
+-        )
+-        controller?.present(alertController, in: .window(.root))
+-    }
+-    
+-    addExceptionImpl = { [weak controller] external in
+-        var dismissImpl: (() -> Void)?
+-        let linkController = webBrowserDomainController(context: context, external: external, apply: { url in
+-            if let url {
+-                let _ = (context.account.postbox.transaction { transaction -> AccountWebBrowserSettings in
+-                    return transaction.getPreferencesEntry(key: PreferencesKeys.webBrowserSettings)?.get(AccountWebBrowserSettings.self) ?? AccountWebBrowserSettings.defaultSettings
+-                }
+-                |> mapToSignal { settings -> Signal<Bool, NoError> in
+-                    return toggleWebBrowserSettingsException(postbox: context.account.postbox, network: context.account.network, openExternalBrowser: !settings.openExternalBrowser, delete: false, url: url)
+-                }
+-                |> deliverOnMainQueue).startStandalone(next: { _ in
+-                    dismissImpl?()
+-                })
+-            }
+-        })
+-        dismissImpl = { [weak linkController] in
+-            linkController?.view.endEditing(true)
+-            linkController?.dismiss(completion: nil)
+-        }
+-        controller?.present(linkController, in: .window(.root))
+-    }
+-    
+-    removeExceptionImpl = { exception in
+-        let url = exception.url.isEmpty ? exception.domain : exception.url
+-        let _ = (context.account.postbox.transaction { transaction -> AccountWebBrowserSettings in
+-            return transaction.getPreferencesEntry(key: PreferencesKeys.webBrowserSettings)?.get(AccountWebBrowserSettings.self) ?? AccountWebBrowserSettings.defaultSettings
+-        }
+-        |> mapToSignal { settings -> Signal<Bool, NoError> in
+-            return toggleWebBrowserSettingsException(postbox: context.account.postbox, network: context.account.network, openExternalBrowser: !settings.openExternalBrowser, delete: true, url: url)
+-        }).start()
+-    }
+-    
+-    clearExceptionsImpl = { [weak controller] in
+-        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+-        
+-        let alertController = textAlertController(
+-            context: context,
+-            updatedPresentationData: nil,
+-            title: nil,
+-            text: presentationData.strings.WebBrowser_Exceptions_ClearConfirmation_Text,
+-            actions: [
+-                TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
+-                TextAlertAction(type: .defaultAction, title: presentationData.strings.WebBrowser_Exceptions_ClearConfirmation_Clear, action: {
+-                    let _ = deleteWebBrowserSettingsExceptions(postbox: context.account.postbox, network: context.account.network).start()
+-                })
+-            ]
+-        )
+-        controller?.present(alertController, in: .window(.root))
+-    }
+-    
+-    return controller
+-}
++import Foundation
++import UIKit
++import Display
++import SwiftSignalKit
++import TelegramCore
++import TelegramPresentationData
++import TelegramUIPreferences
++import PresentationDataUtils
++import ItemListUI
++import AccountContext
++import OpenInExternalAppUI
++import ItemListPeerActionItem
++import UndoUI
++import WebKit
++import PersistentStringHash
++
++private final class WebBrowserSettingsControllerArguments {
++    let context: AccountContext
++    let updateDefaultBrowser: (String?) -> Void
++    let clearCookies: () -> Void
++    let clearCache: () -> Void
++    let addException: (Bool) -> Void
++    let removeException: (AccountWebBrowserException) -> Void
++    let clearExceptions: () -> Void
++    
++    init(
++        context: AccountContext,
++        updateDefaultBrowser: @escaping (String?) -> Void,
++        clearCookies: @escaping () -> Void,
++        clearCache: @escaping () -> Void,
++        addException: @escaping (Bool) -> Void,
++        removeException: @escaping (AccountWebBrowserException) -> Void,
++        clearExceptions: @escaping () -> Void
++    ) {
++        self.context = context
++        self.updateDefaultBrowser = updateDefaultBrowser
++        self.clearCookies = clearCookies
++        self.clearCache = clearCache
++        self.addException = addException
++        self.removeException = removeException
++        self.clearExceptions = clearExceptions
++    }
++}
++
++private enum WebBrowserSettingsSection: Int32 {
++    case browsers
++    case clearCookies
++    case neverExceptions
++    case alwaysExceptions
++    case clear
++}
++
++private enum WebBrowserSettingsControllerEntry: ItemListNodeEntry {
++    case browserHeader(PresentationTheme, String)
++    case browser(PresentationTheme, String, OpenInApplication?, String?, Bool, Int32)
++    case browserInfo(PresentationTheme, String)
++    
++    case clearCookies(PresentationTheme, String)
++    case clearCache(PresentationTheme, String)
++    case clearCookiesInfo(PresentationTheme, String)
++    
++    case neverHeader(PresentationTheme, String)
++    case neverAdd(PresentationTheme, String)
++    case neverException(Int32, PresentationTheme, AccountWebBrowserException)
++    case neverExceptionsInfo(PresentationTheme, String)
++    case neverExceptionsClear(PresentationTheme, String)
++    
++    case alwaysHeader(PresentationTheme, String)
++    case alwaysAdd(PresentationTheme, String)
++    case alwaysException(Int32, PresentationTheme, AccountWebBrowserException)
++    case alwaysExceptionsInfo(PresentationTheme, String)
++    case alwaysExceptionsClear(PresentationTheme, String)
++    
++    var section: ItemListSectionId {
++        switch self {
++            case .browserHeader, .browser, .browserInfo:
++                return WebBrowserSettingsSection.browsers.rawValue
++            case .clearCookies, .clearCache, .clearCookiesInfo:
++                return WebBrowserSettingsSection.clearCookies.rawValue
++            case .neverHeader, .neverAdd, .neverException, .neverExceptionsInfo:
++                return WebBrowserSettingsSection.neverExceptions.rawValue
++            case .alwaysHeader, .alwaysAdd, .alwaysException, .alwaysExceptionsInfo:
++                return WebBrowserSettingsSection.alwaysExceptions.rawValue
++            case .neverExceptionsClear, .alwaysExceptionsClear:
++                return WebBrowserSettingsSection.clear.rawValue
++        }
++    }
++    
++    var stableId: UInt64 {
++        switch self {
++            case .browserHeader:
++                return 0
++            case let .browser(_, _, _, _, _, index):
++                return UInt64(1 + index)
++            case .browserInfo:
++                return 101
++            case .clearCookies:
++                return 102
++            case .clearCache:
++                return 103
++            case .clearCookiesInfo:
++                return 104
++            case .neverHeader:
++                return 105
++            case .neverAdd:
++                return 106
++            case let .neverException(_, _, exception):
++                return 107 + exception.domain.persistentHashValue
++            case .neverExceptionsInfo:
++                return 1001
++            case .neverExceptionsClear:
++                return 1002
++            case .alwaysHeader:
++                return 1003
++            case .alwaysAdd:
++                return 1004
++            case let .alwaysException(_, _, exception):
++                return 1005 + exception.domain.persistentHashValue
++            case .alwaysExceptionsInfo:
++                return 2000
++            case .alwaysExceptionsClear:
++                return 3000
++        }
++    }
++    
++    var sortId: Int32 {
++        switch self {
++            case .browserHeader:
++                return 0
++            case let .browser(_, _, _, _, _, index):
++                return 1 + index
++            case .browserInfo:
++                return 101
++            case .clearCookies:
++                return 102
++            case .clearCache:
++                return 103
++            case .clearCookiesInfo:
++                return 104
++            case .neverHeader:
++                return 105
++            case .neverAdd:
++                return 106
++            case let .neverException(index, _, _):
++                return 107 + index
++            case .neverExceptionsInfo:
++                return 1001
++            case .neverExceptionsClear:
++                return 1002
++            case .alwaysHeader:
++                return 1003
++            case .alwaysAdd:
++                return 1004
++            case let .alwaysException(index, _, _):
++                return 1005 + index
++            case .alwaysExceptionsInfo:
++                return 2000
++            case .alwaysExceptionsClear:
++                return 3000
++        }
++    }
++    
++    static func ==(lhs: WebBrowserSettingsControllerEntry, rhs: WebBrowserSettingsControllerEntry) -> Bool {
++        switch lhs {
++            case let .browserHeader(lhsTheme, lhsText):
++                if case let .browserHeader(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .browser(lhsTheme, lhsTitle, lhsApplication, lhsIdentifier, lhsSelected, lhsIndex):
++                if case let .browser(rhsTheme, rhsTitle, rhsApplication, rhsIdentifier, rhsSelected, rhsIndex) = rhs, lhsTheme === rhsTheme, lhsTitle == rhsTitle, lhsApplication == rhsApplication, lhsIdentifier == rhsIdentifier, lhsSelected == rhsSelected, lhsIndex == rhsIndex {
++                    return true
++                } else {
++                    return false
++                }
++            case let .browserInfo(lhsTheme, lhsText):
++                if case let .browserInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .clearCookies(lhsTheme, lhsText):
++                if case let .clearCookies(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .clearCache(lhsTheme, lhsText):
++                if case let .clearCache(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .clearCookiesInfo(lhsTheme, lhsText):
++                if case let .clearCookiesInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .neverHeader(lhsTheme, lhsText):
++                if case let .neverHeader(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .neverException(lhsIndex, lhsTheme, lhsException):
++                if case let .neverException(rhsIndex, rhsTheme, rhsException) = rhs, lhsIndex == rhsIndex, lhsTheme === rhsTheme, lhsException == rhsException {
++                    return true
++                } else {
++                    return false
++                }
++            case let .neverAdd(lhsTheme, lhsText):
++                if case let .neverAdd(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .neverExceptionsInfo(lhsTheme, lhsText):
++                if case let .neverExceptionsInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .neverExceptionsClear(lhsTheme, lhsText):
++                if case let .neverExceptionsClear(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .alwaysHeader(lhsTheme, lhsText):
++                if case let .alwaysHeader(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .alwaysException(lhsIndex, lhsTheme, lhsException):
++                if case let .alwaysException(rhsIndex, rhsTheme, rhsException) = rhs, lhsIndex == rhsIndex, lhsTheme === rhsTheme, lhsException == rhsException {
++                    return true
++                } else {
++                    return false
++                }
++            case let .alwaysAdd(lhsTheme, lhsText):
++                if case let .alwaysAdd(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .alwaysExceptionsInfo(lhsTheme, lhsText):
++                if case let .alwaysExceptionsInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++            case let .alwaysExceptionsClear(lhsTheme, lhsText):
++                if case let .alwaysExceptionsClear(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
++                    return true
++                } else {
++                    return false
++                }
++        }
++    }
++        
++    static func <(lhs: WebBrowserSettingsControllerEntry, rhs: WebBrowserSettingsControllerEntry) -> Bool {
++        return lhs.sortId < rhs.sortId
++    }
++    
++    func item(presentationData: ItemListPresentationData, arguments: Any) -> ListViewItem {
++        let arguments = arguments as! WebBrowserSettingsControllerArguments
++        switch self {
++            case let .browserHeader(_, text):
++                return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
++            case let .browser(_, title, application, identifier, selected, _):
++                return WebBrowserItem(context: arguments.context, presentationData: presentationData, systemStyle: .glass, title: title, application: application, identifier: identifier, checked: selected, sectionId: self.section) {
++                    arguments.updateDefaultBrowser(identifier)
++                }
++            case let .browserInfo(_, text):
++                return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
++            case let .clearCookies(_, text):
++                return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: text, kind: .generic, alignment: .center, sectionId: self.section, style: .blocks, action: {
++                    arguments.clearCookies()
++                })
++            case let .clearCache(_, text):
++                return ItemListPeerActionItem(presentationData: presentationData, systemStyle: .glass, icon: PresentationResourcesItemList.accentDeleteIconImage(presentationData.theme), title: text, sectionId: self.section, height: .generic, color: .accent, editing: false, action: {
++                    arguments.clearCache()
++                })
++            case let .clearCookiesInfo(_, text):
++                return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
++            case let .neverHeader(_, text):
++                return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
++            case let .neverException(_, _, exception):
++                return WebBrowserDomainExceptionItem(presentationData: presentationData, systemStyle: .glass, context: arguments.context, title: exception.title, label: exception.domain, favicon: exception.favicon, sectionId: self.section, style: .blocks, deleted: {
++                    arguments.removeException(exception)
++                })
++            case let .neverAdd(_, text):
++                return ItemListPeerActionItem(presentationData: presentationData, systemStyle: .glass, icon: PresentationResourcesItemList.plusIconImage(presentationData.theme), title: text, sectionId: self.section, height: .generic, color: .accent, editing: false, action: {
++                    arguments.addException(false)
++                })
++            case let .neverExceptionsInfo(_, text):
++                return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
++            case let .neverExceptionsClear(_, text):
++                return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: text, kind: .destructive, alignment: .center, sectionId: self.section, style: .blocks, action: {
++                    arguments.clearExceptions()
++                })
++            case let .alwaysHeader(_, text):
++                return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
++            case let .alwaysException(_, _, exception):
++                return WebBrowserDomainExceptionItem(presentationData: presentationData, systemStyle: .glass, context: arguments.context, title: exception.title, label: exception.domain, favicon: exception.favicon, sectionId: self.section, style: .blocks, deleted: {
++                    arguments.removeException(exception)
++                })
++            case let .alwaysAdd(_, text):
++                return ItemListPeerActionItem(presentationData: presentationData, systemStyle: .glass, icon: PresentationResourcesItemList.plusIconImage(presentationData.theme), title: text, sectionId: self.section, height: .generic, color: .accent, editing: false, action: {
++                    arguments.addException(true)
++                })
++            case let .alwaysExceptionsInfo(_, text):
++                return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
++            case let .alwaysExceptionsClear(_, text):
++                return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: text, kind: .destructive, alignment: .center, sectionId: self.section, style: .blocks, action: {
++                    arguments.clearExceptions()
++                })
++        }
++    }
++}
++
++private func webBrowserSettingsControllerEntries(context: AccountContext, presentationData: PresentationData, localSettings: WebBrowserSettings, accountSettings: AccountWebBrowserSettings) -> [WebBrowserSettingsControllerEntry] {
++    var entries: [WebBrowserSettingsControllerEntry] = []
++    
++    let options = availableOpenInOptions(context: context, item: .url(url: "https://telegram.org"))
++    let defaultExternalBrowser = localSettings.defaultWebBrowser ?? "default"
++    
++    entries.append(.browserHeader(presentationData.theme, presentationData.strings.WebBrowser_OpenLinksIn_Title))
++    entries.append(.browser(presentationData.theme, presentationData.strings.WebBrowser_Telegram.replacingOccurrences(of: "Telegram", with: "Spacegram"), nil, nil, !accountSettings.openExternalBrowser, 0))
++        // MARK: Swiftgram
++    entries.append(.browser(presentationData.theme, presentationData.strings.WebBrowser_InAppSafari, .safari, "inApp", accountSettings.openExternalBrowser && localSettings.defaultWebBrowser == "inApp", 1))
++    var index: Int32 = 2
++    for option in options {
++        entries.append(.browser(presentationData.theme, option.title, option.application, option.identifier, accountSettings.openExternalBrowser && option.identifier == defaultExternalBrowser, index))
++        index += 1
++    }
++    
++    entries.append(.browserInfo(presentationData.theme, presentationData.strings.WebBrowser_OpenLinksInfo))
++    
++    entries.append(.clearCookies(presentationData.theme, presentationData.strings.WebBrowser_ClearCookies))
++    entries.append(.clearCookiesInfo(presentationData.theme, presentationData.strings.WebBrowser_ClearCookies_Info))
++    
++    if accountSettings.openExternalBrowser {
++        entries.append(.neverHeader(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_OpenInApp))
++        entries.append(.neverAdd(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_AddException))
++        
++        var exceptionIndex: Int32 = 0
++        for exception in accountSettings.inAppExceptions.reversed() {
++            entries.append(.neverException(exceptionIndex, presentationData.theme, exception))
++            exceptionIndex += 1
++        }
++        entries.append(.neverExceptionsInfo(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_InAppInfo))
++        
++        if !accountSettings.inAppExceptions.isEmpty {
++            entries.append(.neverExceptionsClear(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_DeleteAll))
++        }
++    } else {
++        entries.append(.alwaysHeader(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_DontOpenInApp))
++        entries.append(.alwaysAdd(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_AddException))
++        
++        var exceptionIndex: Int32 = 0
++        for exception in accountSettings.externalExceptions.reversed() {
++            entries.append(.alwaysException(exceptionIndex, presentationData.theme, exception))
++            exceptionIndex += 1
++        }
++        entries.append(.alwaysExceptionsInfo(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_Info))
++        
++        if !accountSettings.externalExceptions.isEmpty {
++            entries.append(.alwaysExceptionsClear(presentationData.theme, presentationData.strings.WebBrowser_Exceptions_DeleteAll))
++        }
++    }
++        
++    return entries
++}
++
++public func webBrowserSettingsController(context: AccountContext) -> ViewController {
++    var clearCookiesImpl: (() -> Void)?
++    var clearCacheImpl: (() -> Void)?
++    var addExceptionImpl: ((Bool) -> Void)?
++    var removeExceptionImpl: ((AccountWebBrowserException) -> Void)?
++    var clearExceptionsImpl: (() -> Void)?
++    
++    let arguments = WebBrowserSettingsControllerArguments(
++        context: context,
++        updateDefaultBrowser: { identifier in
++            let openExternalBrowser = identifier != nil
++            if let identifier {
++                let _ = (updateWebBrowserSettingsInteractively(accountManager: context.sharedContext.accountManager, {
++                    $0.withUpdatedDefaultWebBrowser(identifier)
++                })
++                |> then(updateRemoteWebBrowserSettings(postbox: context.account.postbox, network: context.account.network, openExternalBrowser: openExternalBrowser))).start()
++            } else {
++                let _ = updateRemoteWebBrowserSettings(postbox: context.account.postbox, network: context.account.network, openExternalBrowser: openExternalBrowser).start()
++            }
++        },
++        clearCookies: {
++            clearCookiesImpl?()
++        },
++        clearCache: {
++            clearCacheImpl?()
++        },
++        addException: { external in
++            addExceptionImpl?(external)
++        },
++        removeException: { exception in
++            removeExceptionImpl?(exception)
++        },
++        clearExceptions: {
++            clearExceptionsImpl?()
++        }
++    )
++    
++    let previousSettings = Atomic<(WebBrowserSettings, AccountWebBrowserSettings)?>(value: nil)
++    
++    let signal = combineLatest(
++        context.sharedContext.presentationData,
++        context.sharedContext.accountManager.sharedData(keys: [ApplicationSpecificSharedDataKeys.webBrowserSettings]),
++        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.webBrowserSettings))
++    )
++    |> deliverOnMainQueue
++    |> map { presentationData, sharedData, accountSettingsEntry -> (ItemListControllerState, (ItemListNodeState, Any)) in
++        let localSettings = sharedData.entries[ApplicationSpecificSharedDataKeys.webBrowserSettings]?.get(WebBrowserSettings.self) ?? WebBrowserSettings.defaultSettings
++        let accountSettings = accountSettingsEntry?.get(AccountWebBrowserSettings.self) ?? AccountWebBrowserSettings.defaultSettings
++        let previousSettings = previousSettings.swap((localSettings, accountSettings))
++        
++        var animateChanges = false
++        if let previousSettings {
++            if previousSettings.0.defaultWebBrowser != localSettings.defaultWebBrowser || previousSettings.1.openExternalBrowser != accountSettings.openExternalBrowser {
++                animateChanges = true
++            }
++            if previousSettings.1.externalExceptions.count != accountSettings.externalExceptions.count || previousSettings.1.inAppExceptions.count != accountSettings.inAppExceptions.count {
++                animateChanges = true
++            }
++        }
++        
++        let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text(presentationData.strings.WebBrowser_Title), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
++        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: webBrowserSettingsControllerEntries(context: context, presentationData: presentationData, localSettings: localSettings, accountSettings: accountSettings), style: .blocks, animateChanges: animateChanges)
++        
++        return (controllerState, (listState, arguments))
++    }
++    
++    let controller = ItemListController(context: context, state: signal)
++    
++    clearCookiesImpl = { [weak controller] in
++        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++        
++        let alertController = textAlertController(
++            context: context,
++            updatedPresentationData: nil,
++            title: nil,
++            text: presentationData.strings.WebBrowser_ClearCookies_ClearConfirmation_Text,
++            actions: [
++                TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
++                TextAlertAction(type: .defaultAction, title: presentationData.strings.WebBrowser_ClearCookies_ClearConfirmation_Clear, action: {
++                    WKWebsiteDataStore.default().removeData(ofTypes: [WKWebsiteDataTypeCookies, WKWebsiteDataTypeLocalStorage, WKWebsiteDataTypeSessionStorage], modifiedSince: Date(timeIntervalSince1970: 0), completionHandler:{})
++                            
++                    let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++                    controller?.present(UndoOverlayController(
++                        presentationData: presentationData,
++                        content: .info(
++                            title: nil,
++                            text: presentationData.strings.WebBrowser_ClearCookies_Succeed,
++                            timeout: nil,
++                            customUndoText: nil
++                        ),
++                        elevatedLayout: false,
++                        position: .bottom,
++                        action: { _ in return false }), in: .current
++                    )
++                })
++            ]
++        )
++        controller?.present(alertController, in: .window(.root))
++    }
++    
++    clearCacheImpl = { [weak controller] in
++        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++        
++        let alertController = textAlertController(
++            context: context,
++            updatedPresentationData: nil,
++            title: nil,
++            text: presentationData.strings.WebBrowser_ClearCache_ClearConfirmation_Text,
++            actions: [
++                TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
++                TextAlertAction(type: .defaultAction, title: presentationData.strings.WebBrowser_ClearCache_ClearConfirmation_Clear, action: {
++                    WKWebsiteDataStore.default().removeData(ofTypes: [WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache], modifiedSince: Date(timeIntervalSince1970: 0), completionHandler:{})
++                            
++                    let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++                    controller?.present(UndoOverlayController(
++                        presentationData: presentationData,
++                        content: .info(
++                            title: nil,
++                            text: presentationData.strings.WebBrowser_ClearCache_Succeed,
++                            timeout: nil,
++                            customUndoText: nil
++                        ),
++                        elevatedLayout: false,
++                        position: .bottom,
++                        action: { _ in return false }), in: .current
++                    )
++                })
++            ]
++        )
++        controller?.present(alertController, in: .window(.root))
++    }
++    
++    addExceptionImpl = { [weak controller] external in
++        var dismissImpl: (() -> Void)?
++        let linkController = webBrowserDomainController(context: context, external: external, apply: { url in
++            if let url {
++                let _ = (context.account.postbox.transaction { transaction -> AccountWebBrowserSettings in
++                    return transaction.getPreferencesEntry(key: PreferencesKeys.webBrowserSettings)?.get(AccountWebBrowserSettings.self) ?? AccountWebBrowserSettings.defaultSettings
++                }
++                |> mapToSignal { settings -> Signal<Bool, NoError> in
++                    return toggleWebBrowserSettingsException(postbox: context.account.postbox, network: context.account.network, openExternalBrowser: !settings.openExternalBrowser, delete: false, url: url)
++                }
++                |> deliverOnMainQueue).startStandalone(next: { _ in
++                    dismissImpl?()
++                })
++            }
++        })
++        dismissImpl = { [weak linkController] in
++            linkController?.view.endEditing(true)
++            linkController?.dismiss(completion: nil)
++        }
++        controller?.present(linkController, in: .window(.root))
++    }
++    
++    removeExceptionImpl = { exception in
++        let url = exception.url.isEmpty ? exception.domain : exception.url
++        let _ = (context.account.postbox.transaction { transaction -> AccountWebBrowserSettings in
++            return transaction.getPreferencesEntry(key: PreferencesKeys.webBrowserSettings)?.get(AccountWebBrowserSettings.self) ?? AccountWebBrowserSettings.defaultSettings
++        }
++        |> mapToSignal { settings -> Signal<Bool, NoError> in
++            return toggleWebBrowserSettingsException(postbox: context.account.postbox, network: context.account.network, openExternalBrowser: !settings.openExternalBrowser, delete: true, url: url)
++        }).start()
++    }
++    
++    clearExceptionsImpl = { [weak controller] in
++        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++        
++        let alertController = textAlertController(
++            context: context,
++            updatedPresentationData: nil,
++            title: nil,
++            text: presentationData.strings.WebBrowser_Exceptions_ClearConfirmation_Text,
++            actions: [
++                TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
++                TextAlertAction(type: .defaultAction, title: presentationData.strings.WebBrowser_Exceptions_ClearConfirmation_Clear, action: {
++                    let _ = deleteWebBrowserSettingsExceptions(postbox: context.account.postbox, network: context.account.network).start()
++                })
++            ]
++        )
++        controller?.present(alertController, in: .window(.root))
++    }
++    
++    return controller
++}

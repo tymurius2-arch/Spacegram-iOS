@@ -1,5 +1,5 @@
 diff --git a/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift b/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
-index 2a7ab11..33e952e 100644
+index 2a7ab11..da7c11b 100644
 --- a/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
 +++ b/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
 @@ -26,6 +26,7 @@ import UndoUI
@@ -60,6 +60,15 @@ index 2a7ab11..33e952e 100644
          case .showRepostToStory:
              SGSimpleSettings.shared.showRepostToStoryV2 = value
          case .contextShowSelectFromUser:
+@@ -724,7 +754,7 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
+         
+         let entries = SGControllerEntries(presentationData: presentationData, callListSettings: callListSettings, experimentalUISettings: experimentalUISettings, appConfiguration: appConfiguration, nameColors: PeerNameColors.with(availableReplyColors: availableReplyColors, availableProfileColors: availableProfileColors), state: state)
+         
+-        let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text("Swiftgram"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
++        let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text("Spacegram"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
+         
+         // TODO(swiftgram): focusOnItemTag support
+         /* var index = 0
 diff --git a/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift b/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
 index b56740d..6e55938 100644
 --- a/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
