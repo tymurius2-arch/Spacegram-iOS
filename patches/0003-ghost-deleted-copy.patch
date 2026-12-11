@@ -356,10 +356,10 @@ index b56740d4..7fcb98fe 100644
      public var messageFilterKeywords: [String]
 diff --git a/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
 new file mode 100644
-index 00000000..ddf0d222
+index 00000000..b5a209d8
 --- /dev/null
 +++ b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
-@@ -0,0 +1,312 @@
+@@ -0,0 +1,315 @@
 +import Foundation
 +import JavaScriptCore
 +
@@ -631,6 +631,9 @@ index 00000000..ddf0d222
 +                }
 +            }
 +        }
++        var escaped = current.replacingOccurrences(of: "\\", with: "\\\\")
++        escaped = escaped.replacingOccurrences(of: "\"", with: "\\\"").replacingOccurrences(of: "\n", with: "\\n").replacingOccurrences(of: "\r", with: "")
++        self.emit("message_out", payload: "{\"text\":\"" + escaped + "\"}")
 +        return current
 +    }
 +

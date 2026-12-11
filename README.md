@@ -37,6 +37,7 @@ API (`spacegram`):
 | `spacegram.log(text)` | запись в журнал плагина |
 | `spacegram.on("app_start", fn)` | запуск приложения |
 | `spacegram.on("message_in", fn(json))` | новое входящее сообщение: `{peerId, messageId, isPrivate, outgoing, text}` |
+| `spacegram.on("message_out", fn(json))` | исходящий текст после обработки: `{text}` |
 | `spacegram.on("before_send", fn(text))` | меняет исходящий текст (верните новую строку) |
 | `spacegram.sendMessage(peerId, text)` | отправка сообщения от текущего аккаунта |
 | `spacegram.http(url, fn(status, body))` | GET-запрос |
