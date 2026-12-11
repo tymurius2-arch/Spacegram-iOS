@@ -212,7 +212,7 @@ index 2a7ab110..ed59dbe6 100644
          // TODO(swiftgram): focusOnItemTag support
          /* var index = 0
 diff --git a/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift b/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
-index b56740d4..4da69954 100644
+index b56740d4..82c494ee 100644
 --- a/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
 +++ b/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
 @@ -97,6 +97,20 @@ public class SGSimpleSettings {
@@ -308,6 +308,15 @@ index b56740d4..4da69954 100644
      // @available(*, deprecated, message: "Use showRepostToStoryV2 instead")
      @UserDefault(key: Keys.showRepostToStory.rawValue)
      public var showRepostToStory: Bool
+@@ -570,7 +642,7 @@ public class SGSimpleSettings {
+     @UserDefault(key: Keys.status.rawValue, userDefaults: UserDefaults(suiteName: APP_GROUP_IDENTIFIER) ?? .standard)
+     public var status: Int64
+ 
+-    public var ephemeralStatus: Int64 = 1
++    public var ephemeralStatus: Int64 = 2
+     
+     @UserDefault(key: Keys.messageFilterKeywords.rawValue)
+     public var messageFilterKeywords: [String]
 diff --git a/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
 new file mode 100644
 index 00000000..2170ca38
