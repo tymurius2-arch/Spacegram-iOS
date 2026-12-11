@@ -1,3 +1,113 @@
+diff --git a/Swiftgram/SGSettingsUI/Sources/SGPluginsController.swift b/Swiftgram/SGSettingsUI/Sources/SGPluginsController.swift
+new file mode 100644
+index 0000000..920cab2
+--- /dev/null
++++ b/Swiftgram/SGSettingsUI/Sources/SGPluginsController.swift
+@@ -0,0 +1,104 @@
++import Foundation
++import UIKit
++import UniformTypeIdentifiers
++import SGItemListUI
++import SGSimpleSettings
++import AccountContext
++import Display
++import ItemListUI
++import SwiftSignalKit
++import TelegramPresentationData
++import PresentationDataUtils
++
++private enum SGPluginsSection: Int32, SGItemListSection {
++    case list
++    case actions
++}
++
++private enum SGPluginsAction: Hashable {
++    case install
++    case remove(String)
++}
++
++private typealias SGPluginsEntry = SGItemListUIEntry<SGPluginsSection, String, AnyHashable, AnyHashable, AnyHashable, SGPluginsAction>
++
++private final class SGPluginPickerDelegate: NSObject, UIDocumentPickerDelegate {
++    var completion: ((URL) -> Void)?
++
++    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
++        if let url = urls.first {
++            self.completion?(url)
++        }
++    }
++}
++
++private var sgPluginPickerDelegate: SGPluginPickerDelegate?
++
++private func sgPluginsEntries(presentationData: PresentationData) -> [SGPluginsEntry] {
++    let ru = presentationData.strings.baseLanguageCode == "ru"
++    var entries: [SGPluginsEntry] = []
++    let id = SGItemListCounter()
++    let plugins = SpacegramPlugins.shared.list()
++
++    entries.append(.header(id: id.count, section: .list, text: (ru ? "УСТАНОВЛЕННЫЕ" : "INSTALLED"), badge: nil))
++    if plugins.isEmpty {
++        entries.append(.notice(id: id.count, section: .list, text: ru ? "Плагинов пока нет. Установите .js файл ниже." : "No plugins yet. Install a .js file below."))
++    }
++    for plugin in plugins {
++        var title = plugin.name + " " + plugin.version
++        if !plugin.author.isEmpty {
++            title += " — " + plugin.author
++        }
++        entries.append(.toggle(id: id.count, section: .list, settingName: plugin.id, value: SpacegramPlugins.shared.isEnabled(plugin.id), text: title, enabled: true))
++        if !plugin.summary.isEmpty {
++            entries.append(.notice(id: id.count, section: .list, text: plugin.summary))
++        }
++        entries.append(.action(id: id.count, section: .list, actionType: .remove(plugin.id), text: (ru ? "Удалить: " : "Remove: ") + plugin.name, kind: .destructive))
++    }
++
++    entries.append(.action(id: id.count, section: .actions, actionType: .install, text: ru ? "Установить из файла (.js)" : "Install from file (.js)", kind: .generic))
++    entries.append(.notice(id: id.count, section: .actions, text: ru ? "Плагин — обычный JavaScript файл. API: spacegram.log(text), spacegram.on(\"app_start\", fn), spacegram.storage.get/set." : "A plugin is a plain JavaScript file. API: spacegram.log(text), spacegram.on(\"app_start\", fn), spacegram.storage.get/set."))
++    return entries
++}
++
++public func sgPluginsController(context: AccountContext) -> ViewController {
++    var presentImpl: ((UIViewController) -> Void)?
++    let refresh = ValuePromise(true, ignoreRepeated: false)
++
++    let arguments = SGItemListArguments<String, AnyHashable, AnyHashable, AnyHashable, SGPluginsAction>(context: context, setBoolValue: { pluginId, value in
++        SpacegramPlugins.shared.setEnabled(pluginId, value)
++        refresh.set(true)
++    }, action: { action in
++        switch action {
++        case .install:
++            let types: [UTType] = [UTType(filenameExtension: "js") ?? .plainText, .javaScript, .plainText]
++            let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
++            let delegate = SGPluginPickerDelegate()
++            delegate.completion = { url in
++                let _ = SpacegramPlugins.shared.install(from: url)
++                sgPluginPickerDelegate = nil
++                refresh.set(true)
++            }
++            sgPluginPickerDelegate = delegate
++            picker.delegate = delegate
++            presentImpl?(picker)
++        case let .remove(pluginId):
++            SpacegramPlugins.shared.remove(pluginId)
++            refresh.set(true)
++        }
++    })
++
++    let signal = combineLatest(context.sharedContext.presentationData, refresh.get())
++    |> map { presentationData, _ -> (ItemListControllerState, (ItemListNodeState, Any)) in
++        let title = presentationData.strings.baseLanguageCode == "ru" ? "Плагины" : "Plugins"
++        let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text(title), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
++        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: sgPluginsEntries(presentationData: presentationData), style: .blocks, ensureVisibleItemTag: nil, initialScrollToItem: nil)
++        return (controllerState, (listState, arguments))
++    }
++
++    let controller = ItemListController(context: context, state: signal)
++    presentImpl = { [weak controller] picker in
++        controller?.present(picker, animated: true, completion: nil)
++    }
++    return controller
++}
 diff --git a/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift b/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
 index 2a7ab11..da7c11b 100644
 --- a/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
@@ -126,6 +236,196 @@ index b56740d..6e55938 100644
      // @available(*, deprecated, message: "Use showRepostToStoryV2 instead")
      @UserDefault(key: Keys.showRepostToStory.rawValue)
      public var showRepostToStory: Bool
+diff --git a/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
+new file mode 100644
+index 0000000..1c764e9
+--- /dev/null
++++ b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
+@@ -0,0 +1,184 @@
++import Foundation
++import JavaScriptCore
++
++/// Spacegram JS plugin engine (v1): plugins are plain `.js` files stored in Documents/SpacegramPlugins.
++/// Metadata is read from header comments:  // @name  // @version  // @author  // @description
++public struct SpacegramPluginInfo: Equatable {
++    public let id: String
++    public let name: String
++    public let version: String
++    public let author: String
++    public let summary: String
++    public let fileName: String
++}
++
++public final class SpacegramPlugins {
++    public static let shared = SpacegramPlugins()
++
++    private let enabledKey = "spacegram.plugins.enabled"
++    private var contexts: [String: JSContext] = [:]
++    private var handlers: [String: [String: [JSValue]]] = [:]
++    public private(set) var log: [String] = []
++
++    private init() {}
++
++    public var directory: URL {
++        let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
++        let url = base.appendingPathComponent("SpacegramPlugins", isDirectory: true)
++        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true, attributes: nil)
++        return url
++    }
++
++    public var enabledIds: Set<String> {
++        get { return Set(UserDefaults.standard.stringArray(forKey: self.enabledKey) ?? []) }
++        set { UserDefaults.standard.set(Array(newValue).sorted(), forKey: self.enabledKey) }
++    }
++
++    public func isEnabled(_ id: String) -> Bool {
++        return self.enabledIds.contains(id)
++    }
++
++    public func list() -> [SpacegramPluginInfo] {
++        let files = (try? FileManager.default.contentsOfDirectory(atPath: self.directory.path)) ?? []
++        var result: [SpacegramPluginInfo] = []
++        for file in files.sorted() where file.hasSuffix(".js") {
++            let id = String(file.dropLast(3))
++            let source = (try? String(contentsOf: self.directory.appendingPathComponent(file), encoding: .utf8)) ?? ""
++            result.append(SpacegramPluginInfo(
++                id: id,
++                name: SpacegramPlugins.header("name", source) ?? id,
++                version: SpacegramPlugins.header("version", source) ?? "1.0",
++                author: SpacegramPlugins.header("author", source) ?? "",
++                summary: SpacegramPlugins.header("description", source) ?? "",
++                fileName: file
++            ))
++        }
++        return result
++    }
++
++    private static func header(_ key: String, _ source: String) -> String? {
++        for line in source.components(separatedBy: "\n").prefix(30) {
++            let trimmed = line.trimmingCharacters(in: .whitespaces)
++            let prefix = "// @" + key
++            if trimmed.hasPrefix(prefix) {
++                let value = trimmed.dropFirst(prefix.count).trimmingCharacters(in: .whitespaces)
++                return value.isEmpty ? nil : value
++            }
++        }
++        return nil
++    }
++
++    @discardableResult
++    public func install(from url: URL) -> Bool {
++        let didAccess = url.startAccessingSecurityScopedResource()
++        defer {
++            if didAccess {
++                url.stopAccessingSecurityScopedResource()
++            }
++        }
++        guard url.pathExtension.lowercased() == "js", let data = try? Data(contentsOf: url), data.count < 2_000_000 else {
++            return false
++        }
++        let name = url.deletingPathExtension().lastPathComponent
++        let allowed = name.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "_" ? Character($0) : "_" }
++        let safeName = String(allowed)
++        do {
++            try data.write(to: self.directory.appendingPathComponent(safeName + ".js"), options: .atomic)
++            return true
++        } catch {
++            return false
++        }
++    }
++
++    public func remove(_ id: String) {
++        self.unload(id)
++        try? FileManager.default.removeItem(at: self.directory.appendingPathComponent(id + ".js"))
++        var ids = self.enabledIds
++        ids.remove(id)
++        self.enabledIds = ids
++    }
++
++    public func setEnabled(_ id: String, _ value: Bool) {
++        var ids = self.enabledIds
++        if value {
++            ids.insert(id)
++            self.load(id)
++        } else {
++            ids.remove(id)
++            self.unload(id)
++        }
++        self.enabledIds = ids
++    }
++
++    public func startEnabled() {
++        for id in self.enabledIds {
++            self.load(id)
++        }
++        self.emit("app_start", payload: "")
++    }
++
++    private func append(_ line: String) {
++        self.log.append(line)
++        if self.log.count > 200 {
++            self.log.removeFirst(self.log.count - 200)
++        }
++    }
++
++    private func load(_ id: String) {
++        if self.contexts[id] != nil {
++            return
++        }
++        guard let source = try? String(contentsOf: self.directory.appendingPathComponent(id + ".js"), encoding: .utf8), let context = JSContext() else {
++            return
++        }
++        context.exceptionHandler = { [weak self] _, exception in
++            self?.append("[" + id + "] error: " + (exception?.toString() ?? "unknown"))
++        }
++        let logFn: @convention(block) (String) -> Void = { [weak self] message in
++            self?.append("[" + id + "] " + message)
++        }
++        let storageKey = "spacegram.plugin." + id + "."
++        let getFn: @convention(block) (String) -> Any? = { key in
++            return UserDefaults.standard.object(forKey: storageKey + key)
++        }
++        let setFn: @convention(block) (String, Any?) -> Void = { key, value in
++            UserDefaults.standard.set(value, forKey: storageKey + key)
++        }
++        let onFn: @convention(block) (String, JSValue) -> Void = { [weak self] event, callback in
++            guard let self = self else {
++                return
++            }
++            var byEvent = self.handlers[id] ?? [:]
++            var list = byEvent[event] ?? []
++            list.append(callback)
++            byEvent[event] = list
++            self.handlers[id] = byEvent
++        }
++        let api = JSValue(newObjectIn: context)
++        api?.setObject(logFn, forKeyedSubscript: "log" as NSString)
++        api?.setObject(onFn, forKeyedSubscript: "on" as NSString)
++        api?.setObject("1.0", forKeyedSubscript: "version" as NSString)
++        let storage = JSValue(newObjectIn: context)
++        storage?.setObject(getFn, forKeyedSubscript: "get" as NSString)
++        storage?.setObject(setFn, forKeyedSubscript: "set" as NSString)
++        api?.setObject(storage, forKeyedSubscript: "storage" as NSString)
++        context.setObject(api, forKeyedSubscript: "spacegram" as NSString)
++        context.evaluateScript(source)
++        self.contexts[id] = context
++        self.append("[" + id + "] loaded")
++    }
++
++    private func unload(_ id: String) {
++        self.contexts[id] = nil
++        self.handlers[id] = nil
++    }
++
++    /// Delivers an event to every enabled plugin that subscribed with `spacegram.on(event, fn)`.
++    public func emit(_ event: String, payload: String) {
++        for (_, byEvent) in self.handlers {
++            for callback in byEvent[event] ?? [] {
++                callback.call(withArguments: [payload])
++            }
++        }
++    }
++}
 diff --git a/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift b/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift
 new file mode 100644
 index 0000000..549d86e
