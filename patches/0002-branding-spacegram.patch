@@ -1321,7 +1321,7 @@ index a509c14..dbc4ce1 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Να κάνω μια Κλήση;";
 diff --git a/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
-index 164281b..6e3996a 100644
+index 164281b..8ed5164 100644
 --- a/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
 @@ -20,7 +20,7 @@
@@ -1432,7 +1432,7 @@ index 164281b..6e3996a 100644
  
  "PayWall.Button.OpenPro" = "Use Pro features";
  "PayWall.Button.Purchasing" = "Purchasing...";
-@@ -292,3 +292,14 @@
+@@ -292,3 +292,18 @@
  "Settings.NY.Style.lightning" = "Lightning";
  "Settings.NY.Notice" = "Available for a limited time only!";
  "Settings.HideAccountInNotifications" = "Hide Account in Notifications";
@@ -1447,6 +1447,10 @@ index 164281b..6e3996a 100644
 +"Spacegram.SaveDeleted" = "Keep Deleted Messages";
 +"Spacegram.BypassCopyProtection" = "Allow Saving Protected Content";
 +"Spacegram.SaveDeleted.Notice" = "Messages deleted by others stay in the chat marked with 🗑 and deletion time.";
++"Spacegram.NoListened" = "Keep Voice & Video Notes Unlistened";
++"Spacegram.NoScreenshotNotify" = "Hide Screenshot Notifications";
++"Spacegram.ForwardNoAuthor" = "Forward Without Author by Default";
++"Spacegram.HidePremium" = "Hide Premium, Stars and Gifts Rows";
 diff --git a/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings
 index b163c44..1ff8105 100644
 --- a/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings
@@ -2245,7 +2249,7 @@ index 0b24042..a148e98 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Ești sigur că vrei să faci un apel?";
 diff --git a/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
-index 0df0401..1dd11be 100644
+index 0df0401..b0a8077 100644
 --- a/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
 @@ -18,7 +18,7 @@
@@ -2356,7 +2360,7 @@ index 0df0401..1dd11be 100644
  
  "PayWall.Button.OpenPro" = "Pro функции";
  "PayWall.Button.Purchasing" = "Покупка...";
-@@ -284,3 +284,14 @@
+@@ -284,3 +284,18 @@
  "Settings.NY.Notice" = "Доступны только на ограниченное время!";
  "Settings.videoControlsInFooter" = "Кнопки видео снизу";
  "Settings.HideAccountInNotifications" = "Скрыть аккаунт в уведомлениях";
@@ -2371,6 +2375,10 @@ index 0df0401..1dd11be 100644
 +"Spacegram.SaveDeleted" = "Сохранять удалённые сообщения";
 +"Spacegram.BypassCopyProtection" = "Разрешить сохранение защищённого";
 +"Spacegram.SaveDeleted.Notice" = "Сообщения, удалённые собеседником, остаются в чате с пометкой 🗑 и временем удаления.";
++"Spacegram.NoListened" = "Не отмечать голосовые и кружки прослушанными";
++"Spacegram.NoScreenshotNotify" = "Скрывать уведомления о скриншоте";
++"Spacegram.ForwardNoAuthor" = "Пересылать без автора по умолчанию";
++"Spacegram.HidePremium" = "Скрыть Premium, Stars и подарки в настройках";
 diff --git a/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings
 index 8fba9ce..b7bead8 100644
 --- a/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings
@@ -21935,10 +21943,10 @@ index 446979e..e3892c0 100644
 +    }
 +}
 diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift
-index bb35640..8f13284 100644
+index bb35640..c37940d 100644
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift
-@@ -1,589 +1,590 @@
+@@ -1,589 +1,591 @@
 -import Foundation
 -import UIKit
 -import Display
@@ -22528,6 +22536,7 @@ index bb35640..8f13284 100644
 -    }
 -    return result
 -}
++import SGSimpleSettings
 +import Foundation
 +import UIKit
 +import Display
@@ -22828,7 +22837,7 @@ index bb35640..8f13284 100644
 +    }))
 +    
 +    let premiumConfiguration = PremiumConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
-+    let isPremiumDisabled = premiumConfiguration.isPremiumDisabled
++    let isPremiumDisabled = premiumConfiguration.isPremiumDisabled || SGSimpleSettings.shared.spacegramHidePremium
 +    if !isPremiumDisabled || context.isPremium {
 +        items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 100, label: .text(""), text: presentationData.strings.Settings_Premium, icon: PresentationResourcesSettings.premium, action: {
 +            interaction.openSettings(.premium)
