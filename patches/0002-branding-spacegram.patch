@@ -1,5 +1,5 @@
 diff --git a/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift b/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift
-index 5240c48..bcf4b40 100644
+index 5240c482..bcf4b406 100644
 --- a/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift
 +++ b/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift
 @@ -178,12 +178,15 @@ func sgPeerInfoSettingsItems(context: AccountContext, paymentsEnabled: Bool, pre
@@ -21,7 +21,7 @@ index 5240c48..bcf4b40 100644
      return items
  }
 diff --git a/Swiftgram/SGProUI/Sources/AppBadgeSelectorController.swift b/Swiftgram/SGProUI/Sources/AppBadgeSelectorController.swift
-index 4b55d4a..ae3d5f4 100644
+index 4b55d4a6..ae3d5f4a 100644
 --- a/Swiftgram/SGProUI/Sources/AppBadgeSelectorController.swift
 +++ b/Swiftgram/SGProUI/Sources/AppBadgeSelectorController.swift
 @@ -24,9 +24,6 @@ func getAvailableAppBadges() -> [AppBadge] {
@@ -35,7 +35,7 @@ index 4b55d4a..ae3d5f4 100644
          .init(displayName: "Sparkling", assetName: "SparklingAppBadge"),
      ]
 diff --git a/Swiftgram/SGProUI/Sources/SGProUI.swift b/Swiftgram/SGProUI/Sources/SGProUI.swift
-index 4a8813c..6d2ed93 100644
+index 4a8813c2..6d2ed937 100644
 --- a/Swiftgram/SGProUI/Sources/SGProUI.swift
 +++ b/Swiftgram/SGProUI/Sources/SGProUI.swift
 @@ -159,7 +159,7 @@ public func sgProController(context: AccountContext) -> ViewController {
@@ -48,7 +48,7 @@ index 4a8813c..6d2ed93 100644
          let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: entries, style: .blocks, ensureVisibleItemTag: /*focusOnItemTag*/ nil, initialScrollToItem: nil /* scrollToItem*/ )
          
 diff --git a/Swiftgram/SGStrings/Sources/LocalizationManager.swift b/Swiftgram/SGStrings/Sources/LocalizationManager.swift
-index 331586a..49043ca 100644
+index 331586aa..49043ca6 100644
 --- a/Swiftgram/SGStrings/Sources/LocalizationManager.swift
 +++ b/Swiftgram/SGStrings/Sources/LocalizationManager.swift
 @@ -65,6 +65,10 @@ public class SGLocalizationManager {
@@ -63,7 +63,7 @@ index 331586a..49043ca 100644
          SGLogger.shared.log("Strings", "DEBUG ignoring locale download: \(locale)")
          if ({ return true }()) {
 diff --git a/Swiftgram/SGStrings/Strings/af.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/af.lproj/SGLocalizable.strings
-index 8d1f56d..da45198 100644
+index 8d1f56dd..da45198a 100644
 --- a/Swiftgram/SGStrings/Strings/af.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/af.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -103,7 +103,7 @@ index 8d1f56d..da45198 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Maak 'n Oproep?";
 diff --git a/Swiftgram/SGStrings/Strings/ar.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ar.lproj/SGLocalizable.strings
-index 3297ca1..56fe608 100644
+index 3297ca17..56fe6089 100644
 --- a/Swiftgram/SGStrings/Strings/ar.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/ar.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -143,7 +143,7 @@ index 3297ca1..56fe608 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "هل ترغب في إجراء مكالمة؟";
 diff --git a/Swiftgram/SGStrings/Strings/ca.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ca.lproj/SGLocalizable.strings
-index 773a0db..c8dc9ba 100644
+index 773a0db3..c8dc9ba3 100644
 --- a/Swiftgram/SGStrings/Strings/ca.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/ca.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -183,7 +183,7 @@ index 773a0db..c8dc9ba 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Vols fer una trucada?";
 diff --git a/Swiftgram/SGStrings/Strings/cs.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/cs.lproj/SGLocalizable.strings
-index 962769f..8bf2a7b 100644
+index 962769fd..8bf2a7b4 100644
 --- a/Swiftgram/SGStrings/Strings/cs.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/cs.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -223,7 +223,7 @@ index 962769f..8bf2a7b 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Uskutečnit hovor?";
 diff --git a/Swiftgram/SGStrings/Strings/da.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/da.lproj/SGLocalizable.strings
-index 612faa0..2e5c3af 100644
+index 612faa09..2e5c3afd 100644
 --- a/Swiftgram/SGStrings/Strings/da.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/da.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -263,7 +263,7 @@ index 612faa0..2e5c3af 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Foretage et opkald?";
 diff --git a/Swiftgram/SGStrings/Strings/de.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/de.lproj/SGLocalizable.strings
-index dce777f..8252bc8 100644
+index dce777ff..8252bc8a 100644
 --- a/Swiftgram/SGStrings/Strings/de.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/de.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -303,7 +303,7 @@ index dce777f..8252bc8 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Einen Anruf tätigen?";
 diff --git a/Swiftgram/SGStrings/Strings/el.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/el.lproj/SGLocalizable.strings
-index a509c14..dbc4ce1 100644
+index a509c147..dbc4ce12 100644
 --- a/Swiftgram/SGStrings/Strings/el.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/el.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -343,7 +343,7 @@ index a509c14..dbc4ce1 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Να κάνω μια Κλήση;";
 diff --git a/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
-index 164281b..cfc32fc 100644
+index 164281b9..19878827 100644
 --- a/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/en.lproj/SGLocalizable.strings
 @@ -20,7 +20,7 @@
@@ -454,7 +454,7 @@ index 164281b..cfc32fc 100644
  
  "PayWall.Button.OpenPro" = "Use Pro features";
  "PayWall.Button.Purchasing" = "Purchasing...";
-@@ -292,3 +292,22 @@
+@@ -292,3 +292,23 @@
  "Settings.NY.Style.lightning" = "Lightning";
  "Settings.NY.Notice" = "Available for a limited time only!";
  "Settings.HideAccountInNotifications" = "Hide Account in Notifications";
@@ -477,8 +477,9 @@ index 164281b..cfc32fc 100644
 +"Spacegram.HideAds" = "Hide Sponsored Messages";
 +"Spacegram.ShowMessageId" = "Show Message ID in Bubbles";
 +"Spacegram.SilentSend" = "Send Messages Silently by Default";
++"Spacegram.DelayedSend" = "Delay Sending by 5 s (delete message to cancel)";
 diff --git a/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings
-index b163c44..1ff8105 100644
+index b163c440..1ff8105c 100644
 --- a/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/es.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -518,7 +519,7 @@ index b163c44..1ff8105 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "¿Hacer una llamada?";
 diff --git a/Swiftgram/SGStrings/Strings/fi.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/fi.lproj/SGLocalizable.strings
-index 244159d..e43cf57 100644
+index 244159de..e43cf57e 100644
 --- a/Swiftgram/SGStrings/Strings/fi.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/fi.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -597,7 +598,7 @@ index 244159d..e43cf57 100644
  "PayWall.Button.OpenPro" = "Käytä Pro-ominaisuuksia";
  "PayWall.Button.Purchasing" = "Ostetaan...";
 diff --git a/Swiftgram/SGStrings/Strings/fr.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/fr.lproj/SGLocalizable.strings
-index 47a1a79..fe29dc8 100644
+index 47a1a79f..fe29dc89 100644
 --- a/Swiftgram/SGStrings/Strings/fr.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/fr.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -628,7 +629,7 @@ index 47a1a79..fe29dc8 100644
  
  "Settings.ChatSwipeOptions" = "Options de balayage de la liste de chat";
 diff --git a/Swiftgram/SGStrings/Strings/he.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/he.lproj/SGLocalizable.strings
-index db05ef6..ab5bc6a 100644
+index db05ef6a..ab5bc6a4 100644
 --- a/Swiftgram/SGStrings/Strings/he.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/he.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -668,7 +669,7 @@ index db05ef6..ab5bc6a 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "לבצע שיחה?";
 diff --git a/Swiftgram/SGStrings/Strings/hi.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/hi.lproj/SGLocalizable.strings
-index 88ffb61..e1f84ac 100644
+index 88ffb612..e1f84ac2 100644
 --- a/Swiftgram/SGStrings/Strings/hi.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/hi.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -690,7 +691,7 @@ index 88ffb61..e1f84ac 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "कॉल करें?";
 diff --git a/Swiftgram/SGStrings/Strings/hu.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/hu.lproj/SGLocalizable.strings
-index 75b7619..85f2d1e 100644
+index 75b7619b..85f2d1eb 100644
 --- a/Swiftgram/SGStrings/Strings/hu.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/hu.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -730,7 +731,7 @@ index 75b7619..85f2d1e 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Hívást kezdeni?";
 diff --git a/Swiftgram/SGStrings/Strings/id.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/id.lproj/SGLocalizable.strings
-index 4740d95..eb0148d 100644
+index 4740d958..eb0148de 100644
 --- a/Swiftgram/SGStrings/Strings/id.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/id.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -770,7 +771,7 @@ index 4740d95..eb0148d 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Buat Panggilan?";
 diff --git a/Swiftgram/SGStrings/Strings/it.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/it.lproj/SGLocalizable.strings
-index e7c772e..358d5df 100644
+index e7c772e8..358d5dfa 100644
 --- a/Swiftgram/SGStrings/Strings/it.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/it.lproj/SGLocalizable.strings
 @@ -11,11 +11,11 @@
@@ -815,7 +816,7 @@ index e7c772e..358d5df 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Effettuare una chiamata?";
 diff --git a/Swiftgram/SGStrings/Strings/ja.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ja.lproj/SGLocalizable.strings
-index 4fe3a68..a9e2559 100644
+index 4fe3a68c..a9e2559f 100644
 --- a/Swiftgram/SGStrings/Strings/ja.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/ja.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -909,7 +910,7 @@ index 4fe3a68..a9e2559 100644
  "PayWall.Button.OpenPro" = "プロ機能を使用する";
  "PayWall.Button.Purchasing" = "購入中…";
 diff --git a/Swiftgram/SGStrings/Strings/ko.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ko.lproj/SGLocalizable.strings
-index 5c88c10..c210cc1 100644
+index 5c88c101..c210cc11 100644
 --- a/Swiftgram/SGStrings/Strings/ko.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/ko.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -949,7 +950,7 @@ index 5c88c10..c210cc1 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "통화를 하시겠습니까?";
 diff --git a/Swiftgram/SGStrings/Strings/nl.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/nl.lproj/SGLocalizable.strings
-index 1139bac..d559129 100644
+index 1139bac1..d5591290 100644
 --- a/Swiftgram/SGStrings/Strings/nl.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/nl.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -989,7 +990,7 @@ index 1139bac..d559129 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Een oproep maken?";
 diff --git a/Swiftgram/SGStrings/Strings/no.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/no.lproj/SGLocalizable.strings
-index 7b194ca..7ac46f4 100644
+index 7b194caf..7ac46f4a 100644
 --- a/Swiftgram/SGStrings/Strings/no.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/no.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -1029,7 +1030,7 @@ index 7b194ca..7ac46f4 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Vil du ringe?";
 diff --git a/Swiftgram/SGStrings/Strings/pl.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/pl.lproj/SGLocalizable.strings
-index 5ca6e26..aa4307f 100644
+index 5ca6e26d..aa4307f6 100644
 --- a/Swiftgram/SGStrings/Strings/pl.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/pl.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -1123,7 +1124,7 @@ index 5ca6e26..aa4307f 100644
  "PayWall.Button.OpenPro" = "Używaj funkcji Pro";
  "PayWall.Button.Purchasing" = "Kupowanie…";
 diff --git a/Swiftgram/SGStrings/Strings/pt.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/pt.lproj/SGLocalizable.strings
-index 661b51b..240309a 100644
+index 661b51b0..240309ac 100644
 --- a/Swiftgram/SGStrings/Strings/pt.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/pt.lproj/SGLocalizable.strings
 @@ -18,7 +18,7 @@
@@ -1235,7 +1236,7 @@ index 661b51b..240309a 100644
  "PayWall.Button.OpenPro" = "Usar recursos Pro";
  "PayWall.Button.Purchasing" = "Adquirindo...";
 diff --git a/Swiftgram/SGStrings/Strings/ro.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ro.lproj/SGLocalizable.strings
-index 0b24042..a148e98 100644
+index 0b240426..a148e98f 100644
 --- a/Swiftgram/SGStrings/Strings/ro.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/ro.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -1275,7 +1276,7 @@ index 0b24042..a148e98 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Ești sigur că vrei să faci un apel?";
 diff --git a/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
-index 0df0401..6f35b75 100644
+index 0df04019..30f466ba 100644
 --- a/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/ru.lproj/SGLocalizable.strings
 @@ -18,7 +18,7 @@
@@ -1386,7 +1387,7 @@ index 0df0401..6f35b75 100644
  
  "PayWall.Button.OpenPro" = "Pro функции";
  "PayWall.Button.Purchasing" = "Покупка...";
-@@ -284,3 +284,22 @@
+@@ -284,3 +284,23 @@
  "Settings.NY.Notice" = "Доступны только на ограниченное время!";
  "Settings.videoControlsInFooter" = "Кнопки видео снизу";
  "Settings.HideAccountInNotifications" = "Скрыть аккаунт в уведомлениях";
@@ -1409,8 +1410,9 @@ index 0df0401..6f35b75 100644
 +"Spacegram.HideAds" = "Скрыть рекламные сообщения";
 +"Spacegram.ShowMessageId" = "Показывать ID сообщения в пузыре";
 +"Spacegram.SilentSend" = "Отправлять сообщения без звука по умолчанию";
++"Spacegram.DelayedSend" = "Отложить отправку на 5 с (удалите сообщение для отмены)";
 diff --git a/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings
-index 8fba9ce..b7bead8 100644
+index 8fba9ce3..b7bead80 100644
 --- a/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/sr.lproj/SGLocalizable.strings
 @@ -97,7 +97,7 @@
@@ -1432,7 +1434,7 @@ index 8fba9ce..b7bead8 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Направити позив?";
 diff --git a/Swiftgram/SGStrings/Strings/sv.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/sv.lproj/SGLocalizable.strings
-index 1ac709b..1e15326 100644
+index 1ac709b1..1e15326a 100644
 --- a/Swiftgram/SGStrings/Strings/sv.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/sv.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -1472,7 +1474,7 @@ index 1ac709b..1e15326 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Vill du ringa ett samtal?";
 diff --git a/Swiftgram/SGStrings/Strings/tr.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/tr.lproj/SGLocalizable.strings
-index 4877bd9..27a9b7b 100644
+index 4877bd90..27a9b7b9 100644
 --- a/Swiftgram/SGStrings/Strings/tr.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/tr.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -1512,7 +1514,7 @@ index 4877bd9..27a9b7b 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Arama Yapmak mı?";
 diff --git a/Swiftgram/SGStrings/Strings/uk.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/uk.lproj/SGLocalizable.strings
-index f120614..91681d8 100644
+index f120614e..91681d8b 100644
 --- a/Swiftgram/SGStrings/Strings/uk.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/uk.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -1606,7 +1608,7 @@ index f120614..91681d8 100644
  "PayWall.Button.OpenPro" = "Використовувати функції Pro";
  "PayWall.Button.Purchasing" = "Придбання...";
 diff --git a/Swiftgram/SGStrings/Strings/uz.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/uz.lproj/SGLocalizable.strings
-index 45f7cd7..0b22f63 100644
+index 45f7cd7c..0b22f631 100644
 --- a/Swiftgram/SGStrings/Strings/uz.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/uz.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -1646,7 +1648,7 @@ index 45f7cd7..0b22f63 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Qo'ng'iroq qilish?";
 diff --git a/Swiftgram/SGStrings/Strings/vi.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/vi.lproj/SGLocalizable.strings
-index daecd22..16a1a3e 100644
+index daecd227..16a1a3ea 100644
 --- a/Swiftgram/SGStrings/Strings/vi.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/vi.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -1686,7 +1688,7 @@ index daecd22..16a1a3e 100644
  /* Confirmation before making a Call */
  "CallConfirmation.Audio.Title" = "Thực hiện cuộc gọi?";
 diff --git a/Swiftgram/SGStrings/Strings/zh-hans.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/zh-hans.lproj/SGLocalizable.strings
-index 53116d7..6607832 100644
+index 53116d73..66078320 100644
 --- a/Swiftgram/SGStrings/Strings/zh-hans.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/zh-hans.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -1780,7 +1782,7 @@ index 53116d7..6607832 100644
  "PayWall.Button.OpenPro" = "使用专业功能";
  "PayWall.Button.Purchasing" = "正在购买……";
 diff --git a/Swiftgram/SGStrings/Strings/zh-hant.lproj/SGLocalizable.strings b/Swiftgram/SGStrings/Strings/zh-hant.lproj/SGLocalizable.strings
-index 0a6b055..1d44862 100644
+index 0a6b0551..1d448621 100644
 --- a/Swiftgram/SGStrings/Strings/zh-hant.lproj/SGLocalizable.strings
 +++ b/Swiftgram/SGStrings/Strings/zh-hant.lproj/SGLocalizable.strings
 @@ -15,7 +15,7 @@
@@ -1874,7 +1876,7 @@ index 0a6b055..1d44862 100644
  "PayWall.Button.OpenPro" = "使用 Pro 功能";
  "PayWall.Button.Purchasing" = "購買中……";
 diff --git a/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift b/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift
-index ae932d1..a1bae50 100644
+index ae932d12..a1bae50d 100644
 --- a/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift
 +++ b/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift
 @@ -211,7 +211,7 @@ func sgInsertContextMenu(actions: inout [ContextMenuItem], sgActions: inout [Con
@@ -1887,7 +1889,7 @@ index ae932d1..a1bae50 100644
      }, action: { c, _ in
          popSGItems = { [weak c] in
 diff --git a/Telegram/BUILD b/Telegram/BUILD
-index dda4186..9ceaca4 100644
+index dda41862..9ceaca45 100644
 --- a/Telegram/BUILD
 +++ b/Telegram/BUILD
 @@ -338,7 +338,6 @@ alternate_icon_folders = [
@@ -1985,7 +1987,7 @@ index dda4186..9ceaca4 100644
      <string>APPL</string>
      <key>CFBundleSignature</key>
 diff --git a/Telegram/Telegram-iOS/en.lproj/InfoPlist.strings b/Telegram/Telegram-iOS/en.lproj/InfoPlist.strings
-index 5d8809e..776f724 100644
+index 5d8809ed..776f7246 100644
 --- a/Telegram/Telegram-iOS/en.lproj/InfoPlist.strings
 +++ b/Telegram/Telegram-iOS/en.lproj/InfoPlist.strings
 @@ -1,9 +1,9 @@
@@ -2003,7 +2005,7 @@ index 5d8809e..776f724 100644
  "NSPhotoLibraryUsageDescription" = "We need this so that you can share photos and videos from your photo library and save the ones you capture.";
  "NSPhotoLibraryAddUsageDescription" = "We need this so that you can save photos and videos to your photo library and save the ones you capture.";
 diff --git a/submodules/SettingsUI/Sources/Data and Storage/WebBrowserSettingsController.swift b/submodules/SettingsUI/Sources/Data and Storage/WebBrowserSettingsController.swift
-index c6b9589..aa8e4a3 100644
+index c6b95896..aa8e4a31 100644
 --- a/submodules/SettingsUI/Sources/Data and Storage/WebBrowserSettingsController.swift	
 +++ b/submodules/SettingsUI/Sources/Data and Storage/WebBrowserSettingsController.swift	
 @@ -329,7 +329,7 @@ private func webBrowserSettingsControllerEntries(context: AccountContext, presen
@@ -2016,7 +2018,7 @@ index c6b9589..aa8e4a3 100644
      entries.append(.browser(presentationData.theme, presentationData.strings.WebBrowser_InAppSafari, .safari, "inApp", accountSettings.openExternalBrowser && localSettings.defaultWebBrowser == "inApp", 1))
      var index: Int32 = 2
 diff --git a/submodules/TelegramPresentationData/Sources/Resources/PresentationResourcesSettings.swift b/submodules/TelegramPresentationData/Sources/Resources/PresentationResourcesSettings.swift
-index 0035738..8795981 100644
+index 00357388..87959812 100644
 --- a/submodules/TelegramPresentationData/Sources/Resources/PresentationResourcesSettings.swift
 +++ b/submodules/TelegramPresentationData/Sources/Resources/PresentationResourcesSettings.swift
 @@ -119,6 +119,7 @@ let colorViolet = UIColor(rgb: 0x5E5CE6)
@@ -2028,7 +2030,7 @@ index 0035738..8795981 100644
      public static let savedMessages = renderSettingsIcon(name: "Item List/Icons/SavedMessages", backgroundColors: [colorBlue])
      public static let recentCalls = renderSettingsIcon(name: "Item List/Icons/Phone", backgroundColors: [colorGreen])
 diff --git a/submodules/TelegramUI/Components/Chat/ChatMessageDateAndStatusNode/Sources/StringForMessageTimestampStatus.swift b/submodules/TelegramUI/Components/Chat/ChatMessageDateAndStatusNode/Sources/StringForMessageTimestampStatus.swift
-index bf71cb2..bc18089 100644
+index bf71cb20..bc180890 100644
 --- a/submodules/TelegramUI/Components/Chat/ChatMessageDateAndStatusNode/Sources/StringForMessageTimestampStatus.swift
 +++ b/submodules/TelegramUI/Components/Chat/ChatMessageDateAndStatusNode/Sources/StringForMessageTimestampStatus.swift
 @@ -1,3 +1,4 @@
@@ -2047,7 +2049,7 @@ index bf71cb2..bc18089 100644
          dateText = "         "
      }
 diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift
-index 5f1e30c..ad36cf6 100644
+index 5f1e30c2..ad36cf67 100644
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift
 @@ -172,6 +172,7 @@ enum PeerInfoSettingsSection {
@@ -2059,7 +2061,7 @@ index 5f1e30c..ad36cf6 100644
      case avatar
      case edit
 diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift
-index 446979e..eb00de6 100644
+index 446979e1..eb00de6c 100644
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift
 @@ -56,6 +56,8 @@ extension PeerInfoScreenNode {
@@ -2072,7 +2074,7 @@ index 446979e..eb00de6 100644
              if self.context.sharedContext.immediateSGStatus.status > 1 {
                  self.controller?.push(self.context.sharedContext.makeSGProController(context: self.context))
 diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift
-index bb35640..89d9f61 100644
+index bb35640b..89d9f614 100644
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift
 @@ -1,3 +1,4 @@
@@ -2098,7 +2100,7 @@ index bb35640..89d9f61 100644
          items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 100, label: .text(""), text: presentationData.strings.Settings_Premium, icon: PresentationResourcesSettings.premium, action: {
              interaction.openSettings(.premium)
 diff --git a/submodules/TelegramUI/Sources/AppDelegate.swift b/submodules/TelegramUI/Sources/AppDelegate.swift
-index fe72c3a..9fc19f4 100644
+index fe72c3ad..9fc19f4f 100644
 --- a/submodules/TelegramUI/Sources/AppDelegate.swift
 +++ b/submodules/TelegramUI/Sources/AppDelegate.swift
 @@ -363,6 +363,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco

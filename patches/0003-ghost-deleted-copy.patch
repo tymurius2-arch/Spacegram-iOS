@@ -1,6 +1,6 @@
 diff --git a/Swiftgram/SGSettingsUI/Sources/SGPluginsController.swift b/Swiftgram/SGSettingsUI/Sources/SGPluginsController.swift
 new file mode 100644
-index 0000000..920cab2
+index 00000000..920cab27
 --- /dev/null
 +++ b/Swiftgram/SGSettingsUI/Sources/SGPluginsController.swift
 @@ -0,0 +1,104 @@
@@ -109,7 +109,7 @@ index 0000000..920cab2
 +    return controller
 +}
 diff --git a/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift b/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
-index 2a7ab11..02caa02 100644
+index 2a7ab110..d9d3676b 100644
 --- a/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
 +++ b/Swiftgram/SGSettingsUI/Sources/SGSettingsController.swift
 @@ -26,6 +26,7 @@ import UndoUI
@@ -120,7 +120,7 @@ index 2a7ab11..02caa02 100644
      case trending
      case content
      case tabs
-@@ -45,6 +46,20 @@ private enum SGControllerSection: Int32, SGItemListSection {
+@@ -45,6 +46,21 @@ private enum SGControllerSection: Int32, SGItemListSection {
  }
  
  private enum SGBoolSetting: String {
@@ -130,6 +130,7 @@ index 2a7ab11..02caa02 100644
 +    case spacegramGhostNoStoryView
 +    case spacegramSaveDeleted
 +    case spacegramBypassCopyProtection
++    case spacegramDelayedSend
 +    case spacegramSilentSend
 +    case spacegramKeepEdits
 +    case spacegramHideAds
@@ -141,7 +142,7 @@ index 2a7ab11..02caa02 100644
      case hidePhoneInSettings
      case showTabNames
      case showContactsTab
-@@ -154,6 +169,25 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
+@@ -154,6 +170,26 @@ private func SGControllerEntries(presentationData: PresentationData, callListSet
      entries.append(.searchInput(id: id.count, section: .search, title: NSAttributedString(string: "🔍"), text: state.searchQuery ?? "", placeholder: strings.Common_Search))
      
      
@@ -162,12 +163,13 @@ index 2a7ab11..02caa02 100644
 +    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramHideAds, value: SGSimpleSettings.shared.spacegramHideAds, text: i18n("Spacegram.HideAds", lang), enabled: true))
 +    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramShowMessageId, value: SGSimpleSettings.shared.spacegramShowMessageId, text: i18n("Spacegram.ShowMessageId", lang), enabled: true))
 +    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramSilentSend, value: SGSimpleSettings.shared.spacegramSilentSend, text: i18n("Spacegram.SilentSend", lang), enabled: true))
++    entries.append(.toggle(id: id.count, section: .spacegram, settingName: .spacegramDelayedSend, value: SGSimpleSettings.shared.spacegramDelayedSend, text: i18n("Spacegram.DelayedSend", lang), enabled: true))
 +    entries.append(.notice(id: id.count, section: .spacegram, text: i18n("Spacegram.SaveDeleted.Notice", lang)))
 +    
      if SGSimpleSettings.shared.canUseNY {
          entries.append(.header(id: id.count, section: .trending, text: i18n("Settings.NY.Header", lang), badge: newStr))
          entries.append(.toggle(id: id.count, section: .trending, settingName: .nyStyleSnow, value: SGSimpleSettings.shared.nyStyle == SGSimpleSettings.NYStyle.snow.rawValue, text: i18n("Settings.NY.Style.snow", lang), enabled: true))
-@@ -427,6 +461,34 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
+@@ -427,6 +463,36 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
              SGSimpleSettings.shared.uploadSpeedBoost = value
          case .hideReactions:
              SGSimpleSettings.shared.hideReactions = value
@@ -183,6 +185,8 @@ index 2a7ab11..02caa02 100644
 +            SGSimpleSettings.shared.spacegramSaveDeleted = value
 +        case .spacegramBypassCopyProtection:
 +            SGSimpleSettings.shared.spacegramBypassCopyProtection = value
++        case .spacegramDelayedSend:
++            SGSimpleSettings.shared.spacegramDelayedSend = value
 +        case .spacegramSilentSend:
 +            SGSimpleSettings.shared.spacegramSilentSend = value
 +        case .spacegramKeepEdits:
@@ -202,7 +206,7 @@ index 2a7ab11..02caa02 100644
          case .showRepostToStory:
              SGSimpleSettings.shared.showRepostToStoryV2 = value
          case .contextShowSelectFromUser:
-@@ -724,7 +786,7 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
+@@ -724,7 +790,7 @@ public func sgSettingsController(context: AccountContext/*, focusOnItemTag: Int?
          
          let entries = SGControllerEntries(presentationData: presentationData, callListSettings: callListSettings, experimentalUISettings: experimentalUISettings, appConfiguration: appConfiguration, nameColors: PeerNameColors.with(availableReplyColors: availableReplyColors, availableProfileColors: availableProfileColors), state: state)
          
@@ -212,10 +216,10 @@ index 2a7ab11..02caa02 100644
          // TODO(swiftgram): focusOnItemTag support
          /* var index = 0
 diff --git a/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift b/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
-index b56740d..8d9d345 100644
+index b56740d4..27e58695 100644
 --- a/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
 +++ b/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
-@@ -97,6 +97,20 @@ public class SGSimpleSettings {
+@@ -97,6 +97,21 @@ public class SGSimpleSettings {
      }
      
      public enum Keys: String, CaseIterable {
@@ -225,6 +229,7 @@ index b56740d..8d9d345 100644
 +        case spacegramGhostNoStoryView
 +        case spacegramSaveDeleted
 +        case spacegramBypassCopyProtection
++        case spacegramDelayedSend
 +        case spacegramSilentSend
 +        case spacegramKeepEdits
 +        case spacegramHideAds
@@ -236,7 +241,7 @@ index b56740d..8d9d345 100644
          case hidePhoneInSettings
          case showTabNames
          case startTelescopeWithRearCam
-@@ -260,6 +274,20 @@ public class SGSimpleSettings {
+@@ -260,6 +275,21 @@ public class SGSimpleSettings {
      }
      
      public static let defaultValues: [String: Any] = [
@@ -246,6 +251,7 @@ index b56740d..8d9d345 100644
 +        Keys.spacegramGhostNoStoryView.rawValue: false,
 +        Keys.spacegramSaveDeleted.rawValue: true,
 +        Keys.spacegramBypassCopyProtection.rawValue: false,
++        Keys.spacegramDelayedSend.rawValue: false,
 +        Keys.spacegramSilentSend.rawValue: false,
 +        Keys.spacegramKeepEdits.rawValue: true,
 +        Keys.spacegramHideAds.rawValue: true,
@@ -257,7 +263,7 @@ index b56740d..8d9d345 100644
          Keys.hidePhoneInSettings.rawValue: true,
          Keys.showTabNames.rawValue: true,
          Keys.startTelescopeWithRearCam.rawValue: false,
-@@ -427,6 +455,50 @@ public class SGSimpleSettings {
+@@ -427,6 +457,53 @@ public class SGSimpleSettings {
      @UserDefault(key: Keys.hideReactions.rawValue)
      public var hideReactions: Bool
  
@@ -279,6 +285,9 @@ index b56740d..8d9d345 100644
 +
 +    @UserDefault(key: Keys.spacegramBypassCopyProtection.rawValue)
 +    public var spacegramBypassCopyProtection: Bool
++
++    @UserDefault(key: Keys.spacegramDelayedSend.rawValue)
++    public var spacegramDelayedSend: Bool
 +
 +    @UserDefault(key: Keys.spacegramSilentSend.rawValue)
 +    public var spacegramSilentSend: Bool
@@ -310,7 +319,7 @@ index b56740d..8d9d345 100644
      public var showRepostToStory: Bool
 diff --git a/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
 new file mode 100644
-index 0000000..1c764e9
+index 00000000..1c764e90
 --- /dev/null
 +++ b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
 @@ -0,0 +1,184 @@
@@ -499,7 +508,7 @@ index 0000000..1c764e9
 +    }
 +}
 diff --git a/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift b/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift
-index 2889758..fff0254 100644
+index 2889758c..fff02543 100644
 --- a/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift
 +++ b/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift
 @@ -1342,7 +1342,7 @@ func enqueueMessages(transaction: Transaction, account: Account, peerId: PeerId,
@@ -512,7 +521,7 @@ index 2889758..fff0254 100644
                          for attribute in requestedAttributes {
                              if let attribute = attribute as? ForwardOptionsMessageAttribute {
 diff --git a/submodules/TelegramCore/Sources/SecretChats/SetSecretChatMessageAutoremoveTimeoutInteractively.swift b/submodules/TelegramCore/Sources/SecretChats/SetSecretChatMessageAutoremoveTimeoutInteractively.swift
-index 1474df5..5b7b713 100644
+index 1474df55..5b7b7137 100644
 --- a/submodules/TelegramCore/Sources/SecretChats/SetSecretChatMessageAutoremoveTimeoutInteractively.swift
 +++ b/submodules/TelegramCore/Sources/SecretChats/SetSecretChatMessageAutoremoveTimeoutInteractively.swift
 @@ -26,6 +26,9 @@ func _internal_setSecretChatMessageAutoremoveTimeoutInteractively(transaction: T
@@ -527,10 +536,10 @@ index 1474df5..5b7b713 100644
              switch state.embeddedState {
 diff --git a/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift b/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift
 new file mode 100644
-index 0000000..c0873bb
+index 00000000..b7e896eb
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/Spacegram/SpacegramCore.swift
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,97 @@
 +import Foundation
 +import Postbox
 +import SGSimpleSettings
@@ -624,8 +633,12 @@ index 0000000..c0873bb
 +func spacegramSilentSend() -> Bool {
 +    return SGSimpleSettings.shared.spacegramSilentSend
 +}
++
++func spacegramSendDelay() -> Double {
++    return SGSimpleSettings.shared.spacegramDelayedSend ? 5.0 : 0.0
++}
 diff --git a/submodules/TelegramCore/Sources/State/ManagedAccountPresence.swift b/submodules/TelegramCore/Sources/State/ManagedAccountPresence.swift
-index 7256668..514bc47 100644
+index 7256668b..514bc47c 100644
 --- a/submodules/TelegramCore/Sources/State/ManagedAccountPresence.swift
 +++ b/submodules/TelegramCore/Sources/State/ManagedAccountPresence.swift
 @@ -42,7 +42,9 @@ private final class AccountPresenceManagerImpl {
@@ -640,7 +653,7 @@ index 7256668..514bc47 100644
          if isOnline {
              let timer = SignalKitTimer(timeout: 30.0, repeat: false, completion: { [weak self] in
 diff --git a/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift b/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift
-index e8e0887..e60f80c 100644
+index e8e08874..e60f80c0 100644
 --- a/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift
 +++ b/submodules/TelegramCore/Sources/State/ManagedLocalInputActivities.swift
 @@ -142,6 +142,10 @@ private func actionFromActivity(_ activity: PeerInputActivity?) -> Api.SendMessa
@@ -655,7 +668,7 @@ index e8e0887..e60f80c 100644
          if let peer = transaction.getPeer(peerId) {
              if peerId == accountPeerId {
 diff --git a/submodules/TelegramCore/Sources/State/ManagedSynchronizeViewStoriesOperations.swift b/submodules/TelegramCore/Sources/State/ManagedSynchronizeViewStoriesOperations.swift
-index e38c0f9..5a15a9b 100644
+index e38c0f96..5a15a9b8 100644
 --- a/submodules/TelegramCore/Sources/State/ManagedSynchronizeViewStoriesOperations.swift
 +++ b/submodules/TelegramCore/Sources/State/ManagedSynchronizeViewStoriesOperations.swift
 @@ -119,6 +119,10 @@ func managedSynchronizeViewStoriesOperations(postbox: Postbox, network: Network,
@@ -670,10 +683,33 @@ index e38c0f9..5a15a9b 100644
          return .complete()
      }
 diff --git a/submodules/TelegramCore/Sources/State/PendingMessageManager.swift b/submodules/TelegramCore/Sources/State/PendingMessageManager.swift
-index 79fcb6e..4123d1b 100644
+index 79fcb6e0..b1ede7f5 100644
 --- a/submodules/TelegramCore/Sources/State/PendingMessageManager.swift
 +++ b/submodules/TelegramCore/Sources/State/PendingMessageManager.swift
-@@ -1208,7 +1208,7 @@ public final class PendingMessageManager {
+@@ -476,7 +476,21 @@ public final class PendingMessageManager {
+ 
+             if !addedMessageIds.isEmpty {
+                 Logger.shared.log("PendingMessageManager", "added messages: \(addedMessageIds)")
+-                self.beginSendingMessages(Array(addedMessageIds).sorted())
++                let sortedAddedIds = Array(addedMessageIds).sorted()
++                let spacegramDelay = spacegramSendDelay()
++                if spacegramDelay > 0.0 {
++                    self.queue.after(spacegramDelay, { [weak self] in
++                        guard let strongSelf = self else {
++                            return
++                        }
++                        let stillPending = sortedAddedIds.filter({ strongSelf.pendingMessageIds.contains($0) })
++                        if !stillPending.isEmpty {
++                            strongSelf.beginSendingMessages(stillPending)
++                        }
++                    })
++                } else {
++                    self.beginSendingMessages(sortedAddedIds)
++                }
+             }
+             
+             self.pendingMessageIds = messageIds
+@@ -1208,7 +1222,7 @@ public final class PendingMessageManager {
                  return .complete()
              } else if let peer = transaction.getPeer(peerId), let inputPeer = apiInputPeer(peer) {
                  var isForward = false
@@ -682,7 +718,7 @@ index 79fcb6e..4123d1b 100644
                  var hideCaptions = false
                  var replyMessageId: Int32?
                  var replyPeerId: PeerId?
-@@ -1225,7 +1225,7 @@ public final class PendingMessageManager {
+@@ -1225,7 +1239,7 @@ public final class PendingMessageManager {
                  var allowPaidStars: Int64?
                  var suggestedPost: Api.SuggestedPost?
                  
@@ -691,7 +727,7 @@ index 79fcb6e..4123d1b 100644
                  
                  for attribute in messages[0].0.attributes {
                      if let replyAttribute = attribute as? ReplyMessageAttribute {
-@@ -1727,7 +1727,7 @@ public final class PendingMessageManager {
+@@ -1727,7 +1741,7 @@ public final class PendingMessageManager {
                  var allowPaidStars: Int64?
                  var suggestedPost: Api.SuggestedPost?
                  
@@ -701,7 +737,7 @@ index 79fcb6e..4123d1b 100644
                  var topMsgId: Int32?
                  var monoforumPeerId: Api.InputPeer?
 diff --git a/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift b/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift
-index cf1ab15..dffb87c 100644
+index cf1ab15d..dffb87c1 100644
 --- a/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift
 +++ b/submodules/TelegramCore/Sources/State/Sync/StateReplay+Messages.swift
 @@ -274,6 +274,11 @@ extension ReplayContext {
@@ -738,7 +774,7 @@ index cf1ab15..dffb87c 100644
          // A fetch in flight may be bringing the message with its old content, over the edited one or, with none stored
          // here, instead of it; it stores this edit in its place (Postbox's record of recent edits,
 diff --git a/submodules/TelegramCore/Sources/State/SynchronizePeerReadState.swift b/submodules/TelegramCore/Sources/State/SynchronizePeerReadState.swift
-index b2e6589..19b9649 100644
+index b2e65895..19b96494 100644
 --- a/submodules/TelegramCore/Sources/State/SynchronizePeerReadState.swift
 +++ b/submodules/TelegramCore/Sources/State/SynchronizePeerReadState.swift
 @@ -252,6 +252,10 @@ private func validatePeerReadState(network: Network, postbox: Postbox, stateMana
@@ -753,7 +789,7 @@ index b2e6589..19b9649 100644
          // Decide whether a request is needed before looking the peer up: inputSecretChat goes
          // through loadedPeerWithId, which never emits when the peer row is missing and fails
 diff --git a/submodules/TelegramCore/Sources/TelegramEngine/Messages/AdMessages.swift b/submodules/TelegramCore/Sources/TelegramEngine/Messages/AdMessages.swift
-index a8e5b04..de05bcc 100644
+index a8e5b04b..de05bcc9 100644
 --- a/submodules/TelegramCore/Sources/TelegramEngine/Messages/AdMessages.swift
 +++ b/submodules/TelegramCore/Sources/TelegramEngine/Messages/AdMessages.swift
 @@ -491,7 +491,7 @@ private class AdMessagesHistoryContextImpl {
@@ -766,7 +802,7 @@ index a8e5b04..de05bcc 100644
              }
              var flags: Int32 = 0
 diff --git a/submodules/TelegramCore/Sources/TelegramEngine/Messages/MarkMessageContentAsConsumedInteractively.swift b/submodules/TelegramCore/Sources/TelegramEngine/Messages/MarkMessageContentAsConsumedInteractively.swift
-index 79f9010..2fe542e 100644
+index 79f90106..2fe542ea 100644
 --- a/submodules/TelegramCore/Sources/TelegramEngine/Messages/MarkMessageContentAsConsumedInteractively.swift
 +++ b/submodules/TelegramCore/Sources/TelegramEngine/Messages/MarkMessageContentAsConsumedInteractively.swift
 @@ -4,6 +4,9 @@ internal import TelegramApi
@@ -780,7 +816,7 @@ index 79f9010..2fe542e 100644
          if let message = transaction.getMessage(messageId), message.flags.contains(.Incoming) {
              var updateMessage = false
 diff --git a/submodules/TelegramCore/Sources/TelegramEngine/Messages/Stories.swift b/submodules/TelegramCore/Sources/TelegramEngine/Messages/Stories.swift
-index e74f207..2e909e9 100644
+index e74f2074..2e909e95 100644
 --- a/submodules/TelegramCore/Sources/TelegramEngine/Messages/Stories.swift
 +++ b/submodules/TelegramCore/Sources/TelegramEngine/Messages/Stories.swift
 @@ -2123,6 +2123,11 @@ func _internal_markStoryAsSeen(account: Account, peerId: PeerId, id: Int32, asPi
@@ -796,7 +832,7 @@ index e74f207..2e909e9 100644
              |> `catch` { _ -> Signal<Api.Bool, NoError> in
                  return .single(.boolFalse)
 diff --git a/submodules/TelegramCore/Sources/Utils/MessageUtils.swift b/submodules/TelegramCore/Sources/Utils/MessageUtils.swift
-index 5e2bce1..3dee2d5 100644
+index 5e2bce1e..3dee2d5c 100644
 --- a/submodules/TelegramCore/Sources/Utils/MessageUtils.swift
 +++ b/submodules/TelegramCore/Sources/Utils/MessageUtils.swift
 @@ -536,6 +536,10 @@ public extension Message {
