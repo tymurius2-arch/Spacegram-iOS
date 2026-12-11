@@ -310,10 +310,10 @@ index b56740d4..4da69954 100644
      public var showRepostToStory: Bool
 diff --git a/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
 new file mode 100644
-index 00000000..e94cfa9b
+index 00000000..2170ca38
 --- /dev/null
 +++ b/Swiftgram/SGSimpleSettings/Sources/SpacegramPlugins.swift
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,230 @@
 +import Foundation
 +import JavaScriptCore
 +
@@ -523,12 +523,57 @@ index 00000000..e94cfa9b
 +            }
 +        }
 +    }
++
++    /// Пропускает исходящий текст через обработчики `spacegram.on("before_send", fn)`: функция получает текст и может вернуть новый.
++    public func transformOutgoing(_ text: String) -> String {
++        self.lock.lock()
++        defer {
++            self.lock.unlock()
++        }
++        if self.handlers.isEmpty {
++            return text
++        }
++        var current = text
++        for (_, byEvent) in self.handlers {
++            for callback in byEvent["before_send"] ?? [] {
++                if let result = callback.call(withArguments: [current]), result.isString, let updated = result.toString(), !updated.isEmpty {
++                    current = updated
++                }
++            }
++        }
++        return current
++    }
 +}
 diff --git a/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift b/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift
-index 2889758c..fff02543 100644
+index 2889758c..a2d64dbd 100644
 --- a/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift
 +++ b/submodules/TelegramCore/Sources/PendingMessages/EnqueueMessage.swift
-@@ -1342,7 +1342,7 @@ func enqueueMessages(transaction: Transaction, account: Account, peerId: PeerId,
+@@ -1,3 +1,4 @@
++import SGSimpleSettings
+ import Foundation
+ import Postbox
+ internal import TelegramApi
+@@ -749,7 +750,18 @@ private func opportunisticallyTransformOutgoingMedia(network: Network, postbox:
+                         return (result != nil, .message(text: text, attributes: attributes, inlineStickers: inlineStickers, mediaReference: result ?? mediaReference, threadId: threadId, replyToMessageId: replyToMessageId, replyToStoryId: replyToStoryId, localGroupingKey: localGroupingKey, correlationId: correlationId, bubbleUpEmojiOrStickersets: bubbleUpEmojiOrStickersets))
+                     })
+                 } else {
+-                    signals.append(.single((false, message)))
++                    var hasEntities = false
++                    for attribute in attributes {
++                        if attribute is TextEntitiesMessageAttribute {
++                            hasEntities = true
++                        }
++                    }
++                    let spacegramText = hasEntities ? text : SpacegramPlugins.shared.transformOutgoing(text)
++                    if spacegramText != text {
++                        signals.append(.single((false, .message(text: spacegramText, attributes: attributes, inlineStickers: inlineStickers, mediaReference: nil, threadId: threadId, replyToMessageId: replyToMessageId, replyToStoryId: replyToStoryId, localGroupingKey: localGroupingKey, correlationId: correlationId, bubbleUpEmojiOrStickersets: bubbleUpEmojiOrStickersets))))
++                    } else {
++                        signals.append(.single((false, message)))
++                    }
+                 }
+             case .forward:
+                 signals.append(.single((false, message)))
+@@ -1342,7 +1354,7 @@ func enqueueMessages(transaction: Transaction, account: Account, peerId: PeerId,
                          
                          var forwardInfo: StoreMessageForwardInfo?
                          
