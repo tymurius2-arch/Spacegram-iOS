@@ -1,8 +1,8 @@
 diff --git a/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift b/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift
-index 5240c482..bcf4b406 100644
+index 5240c482..bb176ff9 100644
 --- a/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift
 +++ b/Swiftgram/SGPeerInfoRows/Sources/SGPeerInfoRows.swift
-@@ -178,12 +178,15 @@ func sgPeerInfoSettingsItems(context: AccountContext, paymentsEnabled: Bool, pre
+@@ -178,12 +178,18 @@ func sgPeerInfoSettingsItems(context: AccountContext, paymentsEnabled: Bool, pre
  
      var items: [PeerInfoScreenItem] = []
      if paymentsEnabled || context.sharedContext.immediateSGStatus.status > 1 {
@@ -17,6 +17,9 @@ index 5240c482..bcf4b406 100644
      }))
 +    items.append(PeerInfoScreenDisclosureItem(id: 2, label: .none, text: presentationData.strings.baseLanguageCode == "ru" ? "Плагины" : "Plugins", icon: PresentationResourcesSettings.spacegramPlugins, action: {
 +        interaction.openSettings(.spacegramPlugins)
++    }))
++    items.append(PeerInfoScreenDisclosureItem(id: 3, label: .none, text: presentationData.strings.baseLanguageCode == "ru" ? "Инструменты Spacegram" : "Spacegram Tools", icon: PresentationResourcesSettings.spacegramPlugins, action: {
++        interaction.openSettings(.spacegramTools)
 +    }))
      return items
  }
@@ -1880,7 +1883,7 @@ index 0a6b0551..1d448621 100644
  "PayWall.Button.OpenPro" = "使用 Pro 功能";
  "PayWall.Button.Purchasing" = "購買中……";
 diff --git a/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift b/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift
-index ae932d12..a1bae50d 100644
+index ae932d12..e3dfd2f0 100644
 --- a/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift
 +++ b/Swiftgram/SGTelegramUIExtensions/Sources/SGTelegramUIExtensions.swift
 @@ -211,7 +211,7 @@ func sgInsertContextMenu(actions: inout [ContextMenuItem], sgActions: inout [Con
@@ -1892,6 +1895,83 @@ index ae932d12..a1bae50d 100644
          return generateTintedImage(image: UIImage(bundleImageName: "SwiftgramContextMenu"), color: theme.actionSheet.primaryTextColor)
      }, action: { c, _ in
          popSGItems = { [weak c] in
+@@ -225,3 +225,76 @@ func sgInsertContextMenu(actions: inout [ContextMenuItem], sgActions: inout [Con
+         actions.append(swiftgramSubMenu)
+     }
+ }
++
++/// Spacegram: экспорт загруженной истории чата в HTML-файл (до 5000 последних сообщений из локальной базы).
++func sgMakeExportChatAction(context: AccountContext, chatPresentationInterfaceState: ChatPresentationInterfaceState, controllerInteraction: ChatControllerInteraction, message: EngineRawMessage) -> ContextMenuItem {
++    let peerId = message.id.peerId
++    let ru = chatPresentationInterfaceState.strings.baseLanguageCode == "ru"
++    return .action(ContextMenuActionItem(text: ru ? "Экспорт чата в HTML" : "Export Chat to HTML", icon: { theme in
++        return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Save"), color: theme.actionSheet.primaryTextColor)
++    }, action: { _, f in
++        f(.dismissWithoutContent)
++        let _ = (context.account.postbox.transaction { transaction -> String in
++            let escape: (String) -> String = { value in
++                return value.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\n", with: "<br>")
++            }
++            let formatter = DateFormatter()
++            formatter.dateFormat = "dd.MM.yyyy HH:mm:ss"
++            var rows: [String] = []
++            transaction.withAllMessages(peerId: peerId, reversed: true, { item in
++                if rows.count >= 5000 {
++                    return false
++                }
++                if item.media.contains(where: { $0 is TelegramMediaAction }) {
++                    return true
++                }
++                var text = escape(item.text)
++                if !item.media.isEmpty && !item.media.contains(where: { $0 is TelegramMediaAction }) {
++                    text += "<i> [media]</i>"
++                }
++                let author = escape(item.author?.debugDisplayTitle ?? "")
++                let date = formatter.string(from: Date(timeIntervalSince1970: Double(item.timestamp)))
++                rows.append("<div class=\"m\"><b>" + author + "</b> <span>" + date + "</span><div>" + text + "</div></div>")
++                return true
++            })
++            let title = escape(transaction.getPeer(peerId)?.debugDisplayTitle ?? "Chat")
++            return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + title + "</title><style>body{font-family:-apple-system,sans-serif;max-width:720px;margin:20px auto;padding:0 12px;background:#101018;color:#eee}.m{margin:10px 0;padding:8px 12px;background:#1b1b2a;border-radius:12px}.m span{color:#888;font-size:12px}</style></head><body><h2>" + title + "</h2>" + rows.reversed().joined() + "</body></html>"
++        }
++        |> deliverOnMainQueue).start(next: { html in
++            let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Spacegram-chat-export.html")
++            if let data = html.data(using: .utf8), (try? data.write(to: url, options: .atomic)) != nil {
++                context.sharedContext.mainWindow?.presentNative(UIActivityViewController(activityItems: [url], applicationActivities: nil))
++            }
++        })
++    }))
++}
++
++/// Spacegram: личная заметка или тег к пользователю (хранится только на устройстве).
++func sgMakeProfileNoteAction(context: AccountContext, chatPresentationInterfaceState: ChatPresentationInterfaceState, message: EngineRawMessage) -> ContextMenuItem? {
++    guard let author = message.author else {
++        return nil
++    }
++    let key = "spacegram.note." + String(author.id.toInt64())
++    let ru = chatPresentationInterfaceState.strings.baseLanguageCode == "ru"
++    return .action(ContextMenuActionItem(text: ru ? "Заметка о пользователе" : "Note About User", icon: { theme in
++        return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Edit"), color: theme.actionSheet.primaryTextColor)
++    }, action: { _, f in
++        f(.dismissWithoutContent)
++        let alert = UIAlertController(title: author.debugDisplayTitle, message: ru ? "Заметка видна только вам" : "Visible only to you", preferredStyle: .alert)
++        alert.addTextField(configurationHandler: { field in
++            field.text = UserDefaults.standard.string(forKey: key)
++            field.placeholder = ru ? "Заметка или тег" : "Note or tag"
++        })
++        alert.addAction(UIAlertAction(title: ru ? "Сохранить" : "Save", style: .default, handler: { _ in
++            let value = alert.textFields?.first?.text ?? ""
++            if value.isEmpty {
++                UserDefaults.standard.removeObject(forKey: key)
++            } else {
++                UserDefaults.standard.set(value, forKey: key)
++            }
++        }))
++        alert.addAction(UIAlertAction(title: ru ? "Отмена" : "Cancel", style: .cancel, handler: nil))
++        context.sharedContext.mainWindow?.presentNative(alert)
++    }))
++}
++
 diff --git a/Telegram/BUILD b/Telegram/BUILD
 index dda41862..9ceaca45 100644
 --- a/Telegram/BUILD
@@ -2075,39 +2155,43 @@ index c8cf0659..1db27ec8 100644
                       self.alpha = item.presentationData.theme.theme.overallDarkAppearance ? 0.2 : 0.3
                  }
 diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift
-index 5f1e30c2..ad36cf67 100644
+index 5f1e30c2..499e54f3 100644
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift
-@@ -172,6 +172,7 @@ enum PeerInfoSettingsSection {
+@@ -172,6 +172,8 @@ enum PeerInfoSettingsSection {
      // MARK: Swiftgram
      case swiftgram
      case swiftgramPro
 +    case spacegramPlugins
++    case spacegramTools
      //
      case avatar
      case edit
 diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift
-index 446979e1..eb00de6c 100644
+index 446979e1..575cd0ff 100644
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift
-@@ -56,6 +56,8 @@ extension PeerInfoScreenNode {
+@@ -56,6 +56,10 @@ extension PeerInfoScreenNode {
          switch section {
          case .swiftgram:
              self.controller?.push(sgSettingsController(context: self.context))
 +        case .spacegramPlugins:
 +            self.controller?.push(sgPluginsController(context: self.context))
++        case .spacegramTools:
++            self.controller?.push(sgToolsController(context: self.context))
          case .swiftgramPro:
              if self.context.sharedContext.immediateSGStatus.status > 1 {
                  self.controller?.push(self.context.sharedContext.makeSGProController(context: self.context))
 diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift
-index bb35640b..0683fdd5 100644
+index bb35640b..48631c68 100644
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift
-@@ -24,6 +24,7 @@ enum SettingsSection: Int, CaseIterable {
+@@ -24,6 +24,8 @@ enum SettingsSection: Int, CaseIterable {
      // MARK: Swiftgram
      case swiftgram
      case swiftgramPro
 +    case spacegramPlugins
++    case spacegramTools
      //
      case apps
      case shortcuts
@@ -2148,3 +2232,18 @@ index fe72c3ad..a8aa0488 100644
          guard let receiptData = getPurchaceReceiptData() else {
              return
          }
+diff --git a/submodules/TelegramUI/Sources/ChatInterfaceStateContextMenus.swift b/submodules/TelegramUI/Sources/ChatInterfaceStateContextMenus.swift
+index 5a4e994f..e60e0f56 100644
+--- a/submodules/TelegramUI/Sources/ChatInterfaceStateContextMenus.swift
++++ b/submodules/TelegramUI/Sources/ChatInterfaceStateContextMenus.swift
+@@ -1596,6 +1596,10 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
+         } else {
+             sgActions.append(showJsonAction)
+         }
++        sgActions.append(sgMakeExportChatAction(context: context, chatPresentationInterfaceState: chatPresentationInterfaceState, controllerInteraction: controllerInteraction, message: message))
++        if let noteAction = sgMakeProfileNoteAction(context: context, chatPresentationInterfaceState: chatPresentationInterfaceState, message: message) {
++            sgActions.append(noteAction)
++        }
+         //
+         
+         var threadId: Int64?
