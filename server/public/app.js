@@ -105,3 +105,19 @@ async function loadDownload() {
 
 loadPlugins();
 loadDownload();
+
+// Разделы плавно появляются при прокрутке. Без JavaScript они видны сразу.
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("shown");
+        observer.unobserve(entry.target);
+      }
+    }
+  }, { rootMargin: "0px 0px -60px 0px" });
+  for (const section of document.querySelectorAll("main > section:not(.hero)")) {
+    section.classList.add("reveal");
+    observer.observe(section);
+  }
+}

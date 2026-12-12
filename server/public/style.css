@@ -38,3 +38,33 @@ input,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid 
 footer{padding-top:24px;padding-bottom:40px;color:var(--muted);font-size:.9rem}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.mascot{max-width:220px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* фиолетовая подсветка */
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-10% -5%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side at 75% 50%,rgba(124,58,237,.45),transparent),radial-gradient(closest-side at 20% 30%,rgba(124,58,237,.2),transparent);
+  animation:glow 7s ease-in-out infinite alternate}
+h2{text-shadow:0 0 24px rgba(139,92,246,.8)}
+.top{box-shadow:0 0 24px rgba(124,58,237,.25)}
+nav a{transition:color .25s,text-shadow .25s}
+nav a:hover{text-shadow:0 0 12px #a78bfa}
+article{transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+article:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 10px 36px rgba(124,58,237,.45)}
+.button{box-shadow:0 0 18px rgba(124,58,237,.55);transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+.button:hover:not([aria-disabled="true"]){transform:translateY(-2px);box-shadow:0 0 34px rgba(139,92,246,.95)}
+.button.ghost{box-shadow:0 0 12px rgba(124,58,237,.3) inset,0 0 12px rgba(124,58,237,.3)}
+input,textarea{transition:border-color .25s,box-shadow .25s}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 18px rgba(124,58,237,.55)}
+
+/* плавные анимации */
+.mascot{filter:drop-shadow(0 0 34px rgba(139,92,246,.7));animation:float 5s ease-in-out infinite}
+.hero>div{animation:rise .8s ease both}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.shown{opacity:1;transform:none}
+@keyframes float{50%{transform:translateY(-14px)}}
+@keyframes glow{from{opacity:.6}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
