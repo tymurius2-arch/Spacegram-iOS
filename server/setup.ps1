@@ -39,10 +39,16 @@ if ($config -match 'KV_ID_PLACEHOLDER') {
     [IO.File]::WriteAllText("$PSScriptRoot\wrangler.jsonc", ($config -replace 'KV_ID_PLACEHOLDER', $id))
 }
 
-Write-Host "`nСейчас попросят токен бота (из @BotFather)"
-Invoke-Wrangler secret put BOT_TOKEN
-Write-Host "`nТеперь придумайте пароль для бота"
-Invoke-Wrangler secret put BOT_PASSWORD
+# Уже сохранённые токен и пароль повторно не спрашиваются.
+$saved = npx --yes wrangler@4 secret list | Out-String
+if ($saved -notmatch '"BOT_TOKEN"') {
+    Write-Host "`nСейчас попросят токен бота (из @BotFather)"
+    Invoke-Wrangler secret put BOT_TOKEN
+}
+if ($saved -notmatch '"BOT_PASSWORD"') {
+    Write-Host "`nТеперь придумайте пароль для бота"
+    Invoke-Wrangler secret put BOT_PASSWORD
+}
 
 $bytes = New-Object byte[] 32
 [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
@@ -53,7 +59,7 @@ function Publish-Site($folder) {
     Push-Location $folder
     try {
         $out = npx --yes wrangler@4 deploy | Out-String
-        if ($LASTEXITCODE -ne 0) { throw "deploy $folder" }
+        if ($LASTEXITCODE -ne 0) { throw "Сайт не выложен ($folder). Если выше написано про workers.dev subdomain: выберите имя по ссылке из того сообщения и запустите скрипт снова." }
     } finally { Pop-Location }
     Write-Host $out
     if ($out -match 'https://[^\s]+\.workers\.dev') { return $Matches[0] }
