@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spacegram — клиент Telegram для iOS</title>
+<meta name="description" content="Неофициальный клиент Telegram для iOS: режим призрака, сохранение удалённых сообщений, плагины.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><img src="logo.png" alt="" width="34" height="34">Spacegram</a>
+  <nav>
+    <a href="#install">Установка</a>
+    <a href="#features">Функции</a>
+    <a href="#plugins">Плагины</a>
+    <a href="#news">Новости</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <h1>Telegram, в котором решаете вы</h1>
+      <p class="lead">Неофициальный клиент для iOS на базе Swiftgram. Режим призрака, удалённые сообщения остаются, плагины на JavaScript. Без платных подписок внутри приложения.</p>
+      <a class="button" data-link="releases">Скачать IPA</a>
+      <a class="button ghost" href="#install">Как установить</a>
+    </div>
+    <img class="mascot" src="mascot.png" alt="Маскот Spacegram: лягушка с утиным клювом держит планету" width="320" height="320">
+  </section>
+
+  <section id="install">
+    <h2>Установка</h2>
+    <div class="cards">
+      <article><h3>Sideloadly</h3><p>Windows или Mac. Подключите iPhone, перетащите <code>Spacegram.ipa</code>, введите Apple ID и нажмите Start.</p></article>
+      <article><h3>AltStore</h3><p>Установите AltServer на компьютер, в меню выберите «Sideload .ipa» и укажите файл.</p></article>
+      <article><h3>TrollStore</h3><p>Если TrollStore уже стоит, просто откройте IPA в нём. Переподписывать не нужно.</p></article>
+    </div>
+    <p class="note">С бесплатным Apple ID приложение работает 7 дней, затем его нужно переустановить. Если мешает лимит App ID, включите «Remove app extensions».</p>
+  </section>
+
+  <section id="features">
+    <h2>Функции</h2>
+    <div class="cards">
+      <article><h3>Призрак</h3><ul><li>не отправлять «прочитано» и «печатает»</li><li>не показывать «в сети»</li><li>истории без следа в просмотрах</li></ul></article>
+      <article><h3>Сообщения</h3><ul><li>удалённые остаются с пометкой</li><li>видно старый текст после правки</li><li>пересылка без автора</li><li>отложенная отправка на 5 секунд</li></ul></article>
+      <article><h3>Инструменты</h3><ul><li>экспорт чата в HTML</li><li>заметки о пользователях</li><li>копия настроек в «Избранное»</li><li>без рекламы</li></ul></article>
+    </div>
+    <p class="note">Часть функций зависит от того, что присылает сервер Telegram: например, удалённое сообщение сохранится, только если приложение успело его получить.</p>
+  </section>
+
+  <section id="plugins">
+    <h2>Плагины</h2>
+    <p>Маленькие JavaScript-файлы, которые добавляют функции. Каждый проходит проверку перед публикацией, но читает и отправляет ваши сообщения именно плагин: ставьте только то, чему доверяете.</p>
+    <div id="plugin-list" class="cards" aria-live="polite"></div>
+    <p id="plugin-status" class="note">Загрузка…</p>
+
+    <h3>Добавить свой плагин</h3>
+    <form id="submit-form">
+      <label>Название <input name="name" maxlength="48" required></label>
+      <label>Автор <input name="author" maxlength="48" required></label>
+      <label>Версия <input name="version" maxlength="16" value="1.0" required></label>
+      <label>Описание <textarea name="description" maxlength="500" rows="3" required></textarea></label>
+      <label>Аватарка (необязательно) <input name="avatar" type="file" accept="image/png,image/jpeg"></label>
+      <label>Файл плагина, .js до 100 КБ <input name="code" type="file" accept=".js" required></label>
+      <button class="button" type="submit">Отправить на проверку</button>
+      <p id="form-status" role="status"></p>
+    </form>
+  </section>
+
+  <section id="news">
+    <h2>Новости и релизы</h2>
+    <p><a class="button ghost" data-link="news">Канал новостей</a> <a class="button ghost" data-link="releases">Канал релизов</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>Spacegram не связан с Telegram FZ-LLC и Swiftgram. Основан на Swiftgram и Telegram-iOS, лицензия GPL-2.0. <a data-link="source">Исходный код</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
