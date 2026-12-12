@@ -41,7 +41,7 @@ footer{padding-top:24px;padding-bottom:40px;color:var(--muted);font-size:.9rem}
 
 /* фиолетовая подсветка */
 .hero{position:relative;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:-10% -5%;z-index:-1;pointer-events:none;
+.hero::before{content:"";position:absolute;inset:-10% 0;z-index:-1;pointer-events:none;
   background:radial-gradient(closest-side at 75% 50%,rgba(124,58,237,.45),transparent),radial-gradient(closest-side at 20% 30%,rgba(124,58,237,.2),transparent);
   animation:glow 7s ease-in-out infinite alternate}
 h2{text-shadow:0 0 24px rgba(139,92,246,.8)}
