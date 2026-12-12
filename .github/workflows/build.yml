@@ -47,6 +47,21 @@ jobs:
             git apply --whitespace=nowarn "$p"
           done
 
+      - name: Connect plugin library
+        if: vars.LIBRARY_URL != ''
+        env:
+          LIBRARY_URL: ${{ vars.LIBRARY_URL }}
+        run: |
+          python3 - "$SOURCE_DIR/Swiftgram/SGSettingsUI/Sources/SpacegramLibrary.swift" <<'PY'
+          import os, re, sys
+          url = os.environ["LIBRARY_URL"].strip().rstrip("/")
+          if not re.fullmatch(r"https://[A-Za-z0-9.-]+", url):
+              sys.exit("LIBRARY_URL must look like https://name.workers.dev")
+          path = sys.argv[1]
+          text = open(path, encoding="utf-8").read().replace('"SPACEGRAM_LIBRARY_URL"', f'"{url}"')
+          open(path, "w", encoding="utf-8").write(text)
+          PY
+
       - name: Generate Spacegram brand assets
         run: |
           python3 -m pip install --quiet --break-system-packages Pillow || python3 -m pip install --quiet Pillow

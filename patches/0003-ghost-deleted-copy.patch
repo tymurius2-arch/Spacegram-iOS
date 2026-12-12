@@ -1,9 +1,9 @@
 diff --git a/Swiftgram/SGSettingsUI/Sources/SGPluginsController.swift b/Swiftgram/SGSettingsUI/Sources/SGPluginsController.swift
 new file mode 100644
-index 00000000..2214c2c9
+index 00000000..2c7b4da2
 --- /dev/null
 +++ b/Swiftgram/SGSettingsUI/Sources/SGPluginsController.swift
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,124 @@
 +import Foundation
 +import UIKit
 +import UniformTypeIdentifiers
@@ -22,6 +22,7 @@ index 00000000..2214c2c9
 +}
 +
 +private enum SGPluginsAction: Hashable {
++    case library
 +    case install
 +    case reload
 +    case remove(String)
@@ -63,6 +64,7 @@ index 00000000..2214c2c9
 +        entries.append(.action(id: id.count, section: .list, actionType: .remove(plugin.id), text: (ru ? "Удалить: " : "Remove: ") + plugin.name, kind: .destructive))
 +    }
 +
++    entries.append(.action(id: id.count, section: .actions, actionType: .library, text: ru ? "Библиотека плагинов" : "Plugin library", kind: .generic))
 +    entries.append(.action(id: id.count, section: .actions, actionType: .install, text: ru ? "Установить из файла (.js)" : "Install from file (.js)", kind: .generic))
 +    entries.append(.action(id: id.count, section: .actions, actionType: .reload, text: ru ? "Перезапустить плагины" : "Reload plugins", kind: .generic))
 +    let recent = SpacegramPlugins.shared.recentLog(12)
@@ -83,6 +85,11 @@ index 00000000..2214c2c9
 +        refresh.set(true)
 +    }, action: { action in
 +        switch action {
++        case .library:
++            let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode == "ru"
++            let library = UINavigationController(rootViewController: SpacegramLibraryController(ru: ru))
++            library.modalPresentationStyle = .fullScreen
++            presentImpl?(library)
 +        case .install:
 +            let types: [UTType] = [UTType(filenameExtension: "js") ?? .plainText, .javaScript, .plainText]
 +            let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
@@ -113,6 +120,9 @@ index 00000000..2214c2c9
 +    }
 +
 +    let controller = ItemListController(context: context, state: signal)
++    controller.didAppear = { _ in
++        refresh.set(true)
++    }
 +    presentImpl = { [weak controller] picker in
 +        controller?.present(picker, animated: true, completion: nil)
 +    }
@@ -346,6 +356,321 @@ index 00000000..a1af465d
 +        return (controllerState, (listState, arguments))
 +    }
 +    return ItemListController(context: context, state: signal)
++}
+diff --git a/Swiftgram/SGSettingsUI/Sources/SpacegramLibrary.swift b/Swiftgram/SGSettingsUI/Sources/SpacegramLibrary.swift
+new file mode 100644
+index 00000000..21a571a6
+--- /dev/null
++++ b/Swiftgram/SGSettingsUI/Sources/SpacegramLibrary.swift
+@@ -0,0 +1,309 @@
++import Foundation
++import UIKit
++import CryptoKit
++import UniformTypeIdentifiers
++import SGSimpleSettings
++
++/// Адрес сервера библиотеки. Подставляется при сборке из переменной репозитория LIBRARY_URL.
++private let spacegramLibraryURL = "SPACEGRAM_LIBRARY_URL"
++
++private var spacegramLibraryBase: URL? {
++    guard spacegramLibraryURL.hasPrefix("https://") else {
++        return nil
++    }
++    return URL(string: spacegramLibraryURL)
++}
++
++private struct SpacegramLibraryItem: Decodable {
++    let id: String
++    let name: String
++    let author: String
++    let version: String
++    let description: String
++    let avatar: Bool
++    let sha256: String
++}
++
++private func spacegramAlert(_ controller: UIViewController, _ title: String, _ message: String?) {
++    let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
++    alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
++    controller.present(alert, animated: true, completion: nil)
++}
++
++private func spacegramFetch(_ url: URL, _ completion: @escaping (Data?) -> Void) {
++    var request = URLRequest(url: url)
++    request.cachePolicy = .reloadIgnoringLocalCacheData
++    URLSession.shared.dataTask(with: request, completionHandler: { data, response, _ in
++        let ok = (response as? HTTPURLResponse)?.statusCode == 200
++        DispatchQueue.main.async {
++            completion(ok ? data : nil)
++        }
++    }).resume()
++}
++
++// MARK: - Список
++
++final class SpacegramLibraryController: UITableViewController {
++    private let ru: Bool
++    private var items: [SpacegramLibraryItem] = []
++    private var avatars: [String: UIImage] = [:]
++    private var status = ""
++
++    init(ru: Bool) {
++        self.ru = ru
++        super.init(style: .insetGrouped)
++    }
++
++    required init?(coder: NSCoder) {
++        fatalError("init(coder:) has not been implemented")
++    }
++
++    override func viewDidLoad() {
++        super.viewDidLoad()
++        self.title = self.ru ? "Библиотека" : "Library"
++        self.navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .close, target: self, action: #selector(self.closePressed))
++        self.navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .add, target: self, action: #selector(self.addPressed))
++        self.reload()
++    }
++
++    @objc private func closePressed() {
++        self.dismiss(animated: true, completion: nil)
++    }
++
++    @objc private func addPressed() {
++        self.navigationController?.pushViewController(SpacegramSubmitController(ru: self.ru), animated: true)
++    }
++
++    private func reload() {
++        guard let base = spacegramLibraryBase else {
++            self.status = self.ru ? "Библиотека ещё не подключена." : "The library is not connected yet."
++            self.tableView.reloadData()
++            return
++        }
++        self.status = self.ru ? "Загрузка…" : "Loading…"
++        spacegramFetch(base.appendingPathComponent("plugins"), { [weak self] data in
++            guard let self = self else {
++                return
++            }
++            if let data = data, let items = try? JSONDecoder().decode([SpacegramLibraryItem].self, from: data) {
++                self.items = items
++                self.status = items.isEmpty ? (self.ru ? "Пока пусто. Нажмите «+», чтобы добавить свой плагин." : "Nothing here yet. Tap + to add your plugin.") : ""
++                for item in items where item.avatar {
++                    self.loadAvatar(base, item.id)
++                }
++            } else {
++                self.status = self.ru ? "Не удалось загрузить список." : "Could not load the list."
++            }
++            self.tableView.reloadData()
++        })
++    }
++
++    private func loadAvatar(_ base: URL, _ id: String) {
++        spacegramFetch(base.appendingPathComponent("plugins/\(id)/avatar"), { [weak self] data in
++            guard let self = self, let data = data, let image = UIImage(data: data) else {
++                return
++            }
++            let size = CGSize(width: 44.0, height: 44.0)
++            self.avatars[id] = UIGraphicsImageRenderer(size: size).image { _ in
++                UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 10.0).addClip()
++                image.draw(in: CGRect(origin: .zero, size: size))
++            }
++            self.tableView.reloadData()
++        })
++    }
++
++    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
++        return self.items.count
++    }
++
++    override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
++        return self.status.isEmpty ? nil : self.status
++    }
++
++    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
++        let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
++        let item = self.items[indexPath.row]
++        cell.textLabel?.text = "\(item.name) \(item.version) — \(item.author)"
++        cell.detailTextLabel?.text = item.description
++        cell.detailTextLabel?.numberOfLines = 2
++        cell.imageView?.image = self.avatars[item.id]
++        return cell
++    }
++
++    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
++        tableView.deselectRow(at: indexPath, animated: true)
++        let item = self.items[indexPath.row]
++        let warning = self.ru ? "Плагин сможет читать сообщения и отправлять их от вашего имени. Ставьте только то, чему доверяете." : "A plugin can read messages and send them as you. Install only what you trust."
++        let alert = UIAlertController(title: item.name, message: item.description + "\n\n" + warning, preferredStyle: .alert)
++        alert.addAction(UIAlertAction(title: self.ru ? "Отмена" : "Cancel", style: .cancel, handler: nil))
++        alert.addAction(UIAlertAction(title: self.ru ? "Установить" : "Install", style: .default, handler: { [weak self] _ in
++            self?.install(item)
++        }))
++        self.present(alert, animated: true, completion: nil)
++    }
++
++    private func install(_ item: SpacegramLibraryItem) {
++        guard let base = spacegramLibraryBase else {
++            return
++        }
++        spacegramFetch(base.appendingPathComponent("plugins/\(item.id).js"), { [weak self] data in
++            guard let self = self else {
++                return
++            }
++            let failed = self.ru ? "Не удалось установить" : "Installation failed"
++            guard let data = data, SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined() == item.sha256 else {
++                spacegramAlert(self, failed, nil)
++                return
++            }
++            let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("library-\(item.id).js")
++            if (try? data.write(to: url, options: .atomic)) != nil, SpacegramPlugins.shared.install(from: url) {
++                spacegramAlert(self, self.ru ? "Установлено" : "Installed", self.ru ? "Включите плагин в списке «Плагины»." : "Enable it in the Plugins list.")
++            } else {
++                spacegramAlert(self, failed, nil)
++            }
++        })
++    }
++}
++
++// MARK: - Добавить свой плагин
++
++final class SpacegramSubmitController: UIViewController, UIDocumentPickerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
++    private let ru: Bool
++    private let nameField = UITextField()
++    private let descriptionField = UITextField()
++    private let authorField = UITextField()
++    private let versionField = UITextField()
++    private let avatarButton = UIButton(type: .system)
++    private let fileButton = UIButton(type: .system)
++    private let sendButton = UIButton(type: .system)
++    private var avatar: Data?
++    private var code: String?
++
++    init(ru: Bool) {
++        self.ru = ru
++        super.init(nibName: nil, bundle: nil)
++    }
++
++    required init?(coder: NSCoder) {
++        fatalError("init(coder:) has not been implemented")
++    }
++
++    override func viewDidLoad() {
++        super.viewDidLoad()
++        self.title = self.ru ? "Новый плагин" : "New plugin"
++        self.view.backgroundColor = .systemGroupedBackground
++
++        let fields: [(UITextField, String)] = [
++            (self.nameField, self.ru ? "Название" : "Name"),
++            (self.descriptionField, self.ru ? "Описание: что делает плагин" : "Description"),
++            (self.authorField, self.ru ? "Автор" : "Author"),
++            (self.versionField, self.ru ? "Версия, например 1.0" : "Version, e.g. 1.0")
++        ]
++        for (field, placeholder) in fields {
++            field.placeholder = placeholder
++            field.borderStyle = .roundedRect
++        }
++        self.avatarButton.setTitle(self.ru ? "Выбрать аватарку" : "Choose avatar", for: .normal)
++        self.avatarButton.addTarget(self, action: #selector(self.avatarPressed), for: .touchUpInside)
++        self.fileButton.setTitle(self.ru ? "Выбрать файл .js" : "Choose .js file", for: .normal)
++        self.fileButton.addTarget(self, action: #selector(self.filePressed), for: .touchUpInside)
++        self.sendButton.setTitle(self.ru ? "Отправить на проверку" : "Submit for review", for: .normal)
++        self.sendButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 17.0)
++        self.sendButton.addTarget(self, action: #selector(self.sendPressed), for: .touchUpInside)
++
++        let stack = UIStackView(arrangedSubviews: fields.map { $0.0 } + [self.avatarButton, self.fileButton, self.sendButton])
++        stack.axis = .vertical
++        stack.spacing = 14.0
++        stack.translatesAutoresizingMaskIntoConstraints = false
++        self.view.addSubview(stack)
++        NSLayoutConstraint.activate([
++            stack.topAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.topAnchor, constant: 20.0),
++            stack.leadingAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.leadingAnchor, constant: 20.0),
++            stack.trailingAnchor.constraint(equalTo: self.view.safeAreaLayoutGuide.trailingAnchor, constant: -20.0)
++        ])
++    }
++
++    @objc private func avatarPressed() {
++        let picker = UIImagePickerController()
++        picker.sourceType = .photoLibrary
++        picker.allowsEditing = true
++        picker.delegate = self
++        self.present(picker, animated: true, completion: nil)
++    }
++
++    func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
++        picker.dismiss(animated: true, completion: nil)
++        guard let image = (info[.editedImage] ?? info[.originalImage]) as? UIImage else {
++            return
++        }
++        let size = CGSize(width: 256.0, height: 256.0)
++        let format = UIGraphicsImageRendererFormat()
++        format.scale = 1.0
++        self.avatar = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.85) { _ in
++            image.draw(in: CGRect(origin: .zero, size: size))
++        }
++        self.avatarButton.setTitle(self.ru ? "Аватарка выбрана ✓" : "Avatar selected ✓", for: .normal)
++    }
++
++    @objc private func filePressed() {
++        let types: [UTType] = [UTType(filenameExtension: "js") ?? .plainText, .javaScript, .plainText]
++        let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
++        picker.delegate = self
++        self.present(picker, animated: true, completion: nil)
++    }
++
++    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
++        guard let url = urls.first, let data = try? Data(contentsOf: url), data.count <= 100_000, let text = String(data: data, encoding: .utf8) else {
++            spacegramAlert(self, self.ru ? "Нужен текстовый .js файл до 100 КБ" : "A text .js file up to 100 KB is required", nil)
++            return
++        }
++        self.code = text
++        self.fileButton.setTitle(url.lastPathComponent + " ✓", for: .normal)
++    }
++
++    @objc private func sendPressed() {
++        self.view.endEditing(true)
++        guard let base = spacegramLibraryBase else {
++            spacegramAlert(self, self.ru ? "Библиотека ещё не подключена" : "The library is not connected yet", nil)
++            return
++        }
++        let name = self.nameField.text ?? ""
++        let text = self.descriptionField.text ?? ""
++        let author = self.authorField.text ?? ""
++        let version = self.versionField.text ?? ""
++        guard !name.isEmpty, !text.isEmpty, !author.isEmpty, !version.isEmpty, let code = self.code else {
++            spacegramAlert(self, self.ru ? "Заполните все поля и выберите файл" : "Fill in all fields and choose a file", nil)
++            return
++        }
++        var body: [String: String] = ["name": name, "description": text, "author": author, "version": version, "code": code]
++        if let avatar = self.avatar {
++            body["avatar"] = avatar.base64EncodedString()
++        }
++        var request = URLRequest(url: base.appendingPathComponent("submit"))
++        request.httpMethod = "POST"
++        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
++        request.httpBody = try? JSONSerialization.data(withJSONObject: body, options: [])
++        self.sendButton.isEnabled = false
++        URLSession.shared.dataTask(with: request, completionHandler: { [weak self] _, response, _ in
++            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
++            DispatchQueue.main.async {
++                guard let self = self else {
++                    return
++                }
++                self.sendButton.isEnabled = status != 200
++                let title: String
++                switch status {
++                case 200:
++                    title = self.ru ? "Отправлено на проверку" : "Submitted for review"
++                case 400:
++                    title = self.ru ? "Проверьте поля: название и автор до 48 символов, описание до 500" : "Check field lengths"
++                case 429:
++                    title = self.ru ? "Слишком много заявок, попробуйте позже" : "Too many submissions, try later"
++                default:
++                    title = self.ru ? "Не удалось отправить" : "Could not submit"
++                }
++                spacegramAlert(self, title, nil)
++            }
++        }).resume()
++    }
 +}
 diff --git a/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift b/Swiftgram/SGSimpleSettings/Sources/SimpleSettings.swift
 index b56740d4..7fcb98fe 100644
