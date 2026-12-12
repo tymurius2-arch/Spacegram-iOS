@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spacegram — создать плагин</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><img src="logo.png" alt="" width="34" height="34">Spacegram Плагины</a>
+  <nav>
+    <a href="#editor">Редактор</a>
+    <a href="#api">Справочник</a>
+    <a data-link="main">Основной сайт</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <h1>Сделайте свой плагин</h1>
+      <p class="lead">Напишите код на JavaScript, скачайте файл и проверьте его у себя. Когда всё работает, отправьте на проверку: после одобрения плагин появится в библиотеке Spacegram.</p>
+      <a class="button" href="#editor">Открыть редактор</a>
+    </div>
+    <img class="mascot" src="mascot.png" alt="Маскот Spacegram" width="260" height="260">
+  </section>
+
+  <section id="editor">
+    <h2>Редактор</h2>
+    <form id="submit-form" class="wide">
+      <label>Открыть готовый файл .js <input name="file" type="file" accept=".js"></label>
+      <label>Код плагина <textarea class="editor" name="code" spellcheck="false" required></textarea></label>
+      <div class="row"><button class="button ghost" type="button" id="save">Скачать .js</button></div>
+      <p class="note">Проверка на телефоне: в Spacegram откройте «Плагины», «Установить из файла», выберите скачанный файл и включите его.</p>
+      <h3>Отправить в библиотеку</h3>
+      <label>Название <input name="name" maxlength="48" required></label>
+      <label>Автор <input name="author" maxlength="48" required></label>
+      <label>Версия <input name="version" maxlength="16" value="1.0" required></label>
+      <label>Описание <textarea name="description" maxlength="500" rows="3" required></textarea></label>
+      <label>Аватарка (необязательно) <input name="avatar" type="file" accept="image/png,image/jpeg"></label>
+      <button class="button" type="submit">Отправить на проверку</button>
+      <p id="form-status" role="status"></p>
+    </form>
+  </section>
+
+  <section id="api">
+    <h2>Справочник</h2>
+    <p>Начало файла описывает плагин:</p>
+    <pre>// @name Название
+// @version 1.0
+// @author Автор
+// @description Что делает плагин</pre>
+    <table>
+      <tr><td><code>spacegram.log(text)</code></td><td>запись в журнал плагина</td></tr>
+      <tr><td><code>spacegram.on("app_start", fn)</code></td><td>при запуске приложения</td></tr>
+      <tr><td><code>spacegram.on("message_in", fn(json))</code></td><td>входящее сообщение: peerId, messageId, isPrivate, outgoing, text</td></tr>
+      <tr><td><code>spacegram.on("message_out", fn(json))</code></td><td>исходящий текст после обработки</td></tr>
+      <tr><td><code>spacegram.on("before_send", fn(text))</code></td><td>изменить исходящий текст: верните новую строку</td></tr>
+      <tr><td><code>spacegram.sendMessage(peerId, text)</code></td><td>отправить сообщение от своего аккаунта</td></tr>
+      <tr><td><code>spacegram.http(url, fn(status, body))</code></td><td>GET-запрос</td></tr>
+      <tr><td><code>spacegram.storage.get(key) / set(key, value)</code></td><td>хранилище плагина</td></tr>
+      <tr><td><code>spacegram.settings.get(name) / set(name, bool)</code></td><td>настройки Spacegram, например ghostNoRead, hideAds</td></tr>
+    </table>
+  </section>
+</main>
+<footer><p>Плагин работает с вашими сообщениями. Не добавляйте в код пароли и токены: его читают модератор и все, кто скачает.</p></footer>
+<script src="app.js"></script>
+</body>
+</html>

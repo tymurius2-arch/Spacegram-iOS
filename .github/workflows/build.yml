@@ -48,17 +48,22 @@ jobs:
           done
 
       - name: Connect plugin library
-        if: vars.LIBRARY_URL != ''
+        if: vars.LIBRARY_URL != '' || vars.MAKER_URL != ''
         env:
           LIBRARY_URL: ${{ vars.LIBRARY_URL }}
+          MAKER_URL: ${{ vars.MAKER_URL }}
         run: |
           python3 - "$SOURCE_DIR/Swiftgram/SGSettingsUI/Sources/SpacegramLibrary.swift" <<'PY'
           import os, re, sys
-          url = os.environ["LIBRARY_URL"].strip().rstrip("/")
-          if not re.fullmatch(r"https://[A-Za-z0-9.-]+", url):
-              sys.exit("LIBRARY_URL must look like https://name.workers.dev")
           path = sys.argv[1]
-          text = open(path, encoding="utf-8").read().replace('"SPACEGRAM_LIBRARY_URL"', f'"{url}"')
+          text = open(path, encoding="utf-8").read()
+          for name, placeholder in (("LIBRARY_URL", "SPACEGRAM_LIBRARY_URL"), ("MAKER_URL", "SPACEGRAM_MAKER_URL")):
+              url = os.environ.get(name, "").strip().rstrip("/")
+              if not url:
+                  continue
+              if not re.fullmatch(r"https://[A-Za-z0-9.-]+", url):
+                  sys.exit(name + " must look like https://name.workers.dev")
+              text = text.replace(f'"{placeholder}"', f'"{url}"')
           open(path, "w", encoding="utf-8").write(text)
           PY
 

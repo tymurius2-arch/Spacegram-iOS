@@ -20,11 +20,11 @@ globalThis.fetch = async () => new Response('{"ok":true}');
 const files = { "/": "index.html", "/index.html": "index.html", "/style.css": "style.css", "/app.js": "app.js", "/logo.png": "logo.png", "/mascot.png": "mascot.png" };
 const types = { html: "text/html; charset=utf-8", css: "text/css", js: "text/javascript", png: "image/png" };
 
-createServer(async (req, res) => {
+const serve = (folder, port) => createServer(async (req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
   if (req.method === "GET" && Object.hasOwn(files, path)) {
     res.writeHead(200, { "content-type": types[files[path].split(".").pop()] });
-    return res.end(await readFile(new URL("./public/" + files[path], import.meta.url)));
+    return res.end(await readFile(new URL(folder + files[path], import.meta.url)));
   }
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
@@ -33,4 +33,7 @@ createServer(async (req, res) => {
   }), env);
   res.writeHead(response.status, Object.fromEntries(response.headers));
   res.end(Buffer.from(await response.arrayBuffer()));
-}).listen(8787, "127.0.0.1", () => console.log("http://localhost:8787"));
+}).listen(port, "127.0.0.1", () => console.log("http://localhost:" + port));
+
+serve("./public/", 8787);
+serve("./maker/public/", 8788);

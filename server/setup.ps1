@@ -28,15 +28,30 @@ $bytes = New-Object byte[] 32
 $secret = -join ($bytes | ForEach-Object { $_.ToString('x2') })
 $secret | npx --yes wrangler@4 secret put WEBHOOK_SECRET
 
-$deploy = npx --yes wrangler@4 deploy | Out-String
-Write-Host $deploy
-if ($deploy -notmatch 'https://[^\s]+\.workers\.dev') {
-    $url = Read-Host 'Вставьте адрес сервера (https://...workers.dev)'
-} else {
-    $url = $Matches[0]
+function Publish-Site($folder) {
+    Push-Location $folder
+    try {
+        $out = npx --yes wrangler@4 deploy | Out-String
+        if ($LASTEXITCODE -ne 0) { throw "deploy $folder" }
+    } finally { Pop-Location }
+    Write-Host $out
+    if ($out -match 'https://[^\s]+\.workers\.dev') { return $Matches[0] }
+    return Read-Host 'Вставьте адрес сайта (https://...workers.dev)'
 }
+function Set-Link($path, $name, $value) {
+    $text = [IO.File]::ReadAllText($path)
+    $text = $text -replace "(const LINKS = \{[^}]*?\b$name`: )`"[^`"]*`"", "`${1}`"$value`""
+    [IO.File]::WriteAllText($path, $text)
+}
+
+$url = Publish-Site $PSScriptRoot
+Set-Link "$PSScriptRoot\maker\public\app.js" 'main' $url
+$maker = Publish-Site "$PSScriptRoot\maker"
+Set-Link "$PSScriptRoot\public\app.js" 'maker' $maker
+$url = Publish-Site $PSScriptRoot
 
 $result = Invoke-RestMethod -Method Post -Uri "$url/setup" -Headers @{ 'x-setup-secret' = $secret }
 if (-not $result.ok) { throw "Вебхук не подключён: $($result.description)" }
-Write-Host "`nГотово. Адрес сервера: $url" -ForegroundColor Green
+Write-Host "`nГотово. Основной сайт: $url" -ForegroundColor Green
+Write-Host "Сайт для авторов плагинов: $maker" -ForegroundColor Green
 Write-Host 'Напишите боту: /login ваш_пароль'
