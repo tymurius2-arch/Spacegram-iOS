@@ -1,5 +1,5 @@
 // Ссылки на каналы и исходники. Пустая строка: кнопка неактивна с пометкой «скоро».
-const LINKS = { releases: "", news: "", source: "", maker: "https://spacegram-maker.tymurius2.workers.dev" };
+const LINKS = { releases: "", news: "https://t.me/spacegram_2026", source: "", maker: "https://spacegram-maker.tymurius2.workers.dev" };
 
 for (const el of document.querySelectorAll("[data-link]")) {
   const url = LINKS[el.dataset.link];
