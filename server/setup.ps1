@@ -3,14 +3,14 @@ $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
 function Invoke-Wrangler {
-    npx --yes wrangler@4 @args
+    npx.cmd --yes wrangler@4 @args
     if ($LASTEXITCODE -ne 0) { throw "wrangler $args" }
 }
 
 $env:WRANGLER_HIDE_BANNER = 'true'
 
 function Test-Login {
-    $who = npx --yes wrangler@4 whoami | Out-String
+    $who = npx.cmd --yes wrangler@4 whoami | Out-String
     return ($who -notmatch 'not authenticated')
 }
 if (-not (Test-Login)) {
@@ -19,7 +19,7 @@ if (-not (Test-Login)) {
 }
 
 function Find-Namespace {
-    $list = npx --yes wrangler@4 kv namespace list | Out-String
+    $list = npx.cmd --yes wrangler@4 kv namespace list | Out-String
     foreach ($item in [regex]::Matches($list, '\{[^{}]*\}')) {
         if ($item.Value -match '"title":\s*"[^"]*PLUGINS"' -and $item.Value -match '"id":\s*"([0-9a-f]{32})"') {
             return $Matches[1]
@@ -32,7 +32,7 @@ if ($config -match 'KV_ID_PLACEHOLDER') {
     $id = Find-Namespace
     if (-not $id) {
         # вывод не перехватывается: если Cloudflare откажет, причина будет видна на экране
-        npx --yes wrangler@4 kv namespace create PLUGINS
+        npx.cmd --yes wrangler@4 kv namespace create PLUGINS
         $id = Find-Namespace
     }
     if (-not $id) { throw 'Хранилище не создано. Причина в красных строках выше. Часто это неподтверждённая почта в Cloudflare.' }
@@ -40,7 +40,7 @@ if ($config -match 'KV_ID_PLACEHOLDER') {
 }
 
 # Уже сохранённые токен и пароль повторно не спрашиваются.
-$saved = npx --yes wrangler@4 secret list | Out-String
+$saved = npx.cmd --yes wrangler@4 secret list | Out-String
 if ($saved -notmatch '"BOT_TOKEN"') {
     Write-Host "`nСейчас попросят токен бота (из @BotFather)"
     Invoke-Wrangler secret put BOT_TOKEN
@@ -53,12 +53,12 @@ if ($saved -notmatch '"BOT_PASSWORD"') {
 $bytes = New-Object byte[] 32
 [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
 $secret = -join ($bytes | ForEach-Object { $_.ToString('x2') })
-$secret | npx --yes wrangler@4 secret put WEBHOOK_SECRET
+$secret | npx.cmd --yes wrangler@4 secret put WEBHOOK_SECRET
 
 function Publish-Site($folder) {
     Push-Location $folder
     try {
-        $out = npx --yes wrangler@4 deploy | Out-String
+        $out = npx.cmd --yes wrangler@4 deploy | Out-String
         if ($LASTEXITCODE -ne 0) { throw "Сайт не выложен ($folder). Если выше написано про workers.dev subdomain: выберите имя по ссылке из того сообщения и запустите скрипт снова." }
     } finally { Pop-Location }
     Write-Host $out

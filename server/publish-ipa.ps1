@@ -18,7 +18,7 @@ Write-Host "Файл: $($file.FullName)  версия: $Version"
 if ((Read-Host 'Он станет доступен всем по ссылке. Выложить? (да/нет)') -ne 'да') { return }
 
 function Invoke-Wrangler {
-    npx --yes wrangler@4 @args
+    npx.cmd --yes wrangler@4 @args
     if ($LASTEXITCODE -ne 0) { throw "wrangler $args" }
 }
 function Set-Key($key, $path) {
@@ -26,7 +26,7 @@ function Set-Key($key, $path) {
 }
 
 $old = $null
-try { $old = npx --yes wrangler@4 kv key get ipa --binding PLUGINS --remote --text | Out-String | ConvertFrom-Json } catch {}
+try { $old = npx.cmd --yes wrangler@4 kv key get ipa --binding PLUGINS --remote --text | Out-String | ConvertFrom-Json } catch {}
 
 $id = [guid]::NewGuid().ToString('n').Substring(0, 8)
 $tmp = Join-Path $env:TEMP "spacegram-ipa-$id"

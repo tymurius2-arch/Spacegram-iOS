@@ -1,5 +1,5 @@
 // Адрес основного сайта подставляет setup.ps1.
-const LINKS = { main: "" };
+const LINKS = { main: "https://spacegram-plugins.tymurius2.workers.dev" };
 
 for (const el of document.querySelectorAll("[data-link]")) {
   if (LINKS[el.dataset.link]) el.href = LINKS[el.dataset.link];

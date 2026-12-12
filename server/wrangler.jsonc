@@ -3,5 +3,5 @@
   "main": "worker.js",
   "assets": { "directory": "./public" },
   "compatibility_date": "2026-12-01",
-  "kv_namespaces": [{ "binding": "PLUGINS", "id": "KV_ID_PLACEHOLDER" }]
+  "kv_namespaces": [{ "binding": "PLUGINS", "id": "f12168e1e9084d7bb5c85eb3c130fdc8" }]
 }
