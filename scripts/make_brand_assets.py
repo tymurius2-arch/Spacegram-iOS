@@ -408,6 +408,18 @@ def main():
                    "info": {"author": "xcode", "version": 1}}, open(os.path.join(d, "Contents.json"), "w"), indent=2)
         if preview:
             save_png(settings_row_icon(pro, 256), os.path.join(preview, "row_" + imageset + ".png"))
+    # mascot icon for the Plugins / Tools rows
+    import make_mascot
+    d = os.path.join(sg, "SpacegramPlugins.imageset")
+    os.makedirs(d, exist_ok=True)
+    from PIL import ImageDraw as _Draw
+    icon = make_mascot.mascot(256, bg=True)
+    mask = Image.new("L", icon.size, 0)
+    _Draw.Draw(mask).rounded_rectangle((0, 0, 255, 255), radius=68, fill=255)
+    icon.putalpha(mask)
+    save_png(icon, os.path.join(d, "SpacegramPlugins.png"))
+    json.dump({"images": [{"filename": "SpacegramPlugins.png", "idiom": "universal"}],
+               "info": {"author": "xcode", "version": 1}}, open(os.path.join(d, "Contents.json"), "w"), indent=2)
     d = os.path.join(sg, "SwiftgramContextMenu.imageset")
     if os.path.isdir(d):
         for fn in os.listdir(d):
