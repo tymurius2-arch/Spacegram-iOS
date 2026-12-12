@@ -24,6 +24,7 @@ h3{margin:0 0 8px}
 .button.ghost{background:transparent}
 .button[aria-disabled="true"]{opacity:.5;cursor:default}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+#download-info{overflow-wrap:anywhere}
 article{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;overflow-wrap:anywhere}
 article p{margin:0;color:var(--muted)}
 article ul{margin:0;padding-left:18px;color:var(--muted)}

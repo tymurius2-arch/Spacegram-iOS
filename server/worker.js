@@ -258,7 +258,35 @@ async function onCallback(env, query) {
   await tg(env, "sendMessage", { chat_id: chat, text: result });
 }
 
+// IPA больше лимита одного значения KV, поэтому лежит частями и отдаётся одним потоком.
+async function serveIpa(env) {
+  const manifest = await env.PLUGINS.get("ipa", "json");
+  if (!manifest) return json({ error: "not_found" }, 404);
+  // FixedLengthStream есть только в Cloudflare: с ним браузер видит размер и прогресс.
+  const stream = typeof FixedLengthStream === "function" ? new FixedLengthStream(manifest.size) : new TransformStream();
+  const copy = async () => {
+    for (let i = 0; i < manifest.parts; i++) {
+      const part = await env.PLUGINS.get(`ipapart:${manifest.id}:${i}`, "stream");
+      if (!part) throw new Error("missing part " + i);
+      await part.pipeTo(stream.writable, { preventClose: true });
+    }
+    await stream.writable.close();
+  };
+  copy().catch((error) => stream.writable.abort(error).catch(() => {}));
+  return new Response(stream.readable, {
+    headers: {
+      "content-type": "application/octet-stream",
+      "content-disposition": 'attachment; filename="Spacegram.ipa"',
+    },
+  });
+}
+
 async function serveLibrary(env, path) {
+  if (path === "/download/Spacegram.ipa") return serveIpa(env);
+  if (path === "/download/info") {
+    const manifest = await env.PLUGINS.get("ipa", "json");
+    return manifest ? json({ version: manifest.version, size: manifest.size, sha256: manifest.sha256 }) : json({ error: "not_found" }, 404);
+  }
   if (path === "/plugins") return json(await readIndex(env));
   const match = path.match(/^\/plugins\/([0-9a-f]{12})(\.js|\/avatar)$/);
   if (!match) return json({ error: "not_found" }, 404);

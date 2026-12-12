@@ -87,4 +87,21 @@ document.getElementById("submit-form").addEventListener("submit", async (event) 
   button.disabled = false;
 });
 
+async function loadDownload() {
+  try {
+    const response = await fetch("/download/info");
+    if (!response.ok) return;
+    const info = await response.json();
+    const button = document.getElementById("download");
+    button.href = "/download/Spacegram.ipa";
+    button.removeAttribute("aria-disabled");
+    button.textContent = "Скачать IPA";
+    document.getElementById("download-info").textContent =
+      `Версия ${info.version}, ${Math.round(info.size / 1048576)} МБ. SHA-256: ${info.sha256}`;
+  } catch {
+    // нет связи: кнопка остаётся выключенной
+  }
+}
+
 loadPlugins();
+loadDownload();

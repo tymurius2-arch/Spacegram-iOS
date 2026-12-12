@@ -10,7 +10,7 @@ const env = {
   BOT_PASSWORD: "test-password",
   WEBHOOK_SECRET: "test-secret",
   PLUGINS: {
-    get: async (k, type) => (store.has(k) ? (type === "json" ? JSON.parse(store.get(k)) : store.get(k)) : null),
+    get: async (k, type) => (!store.has(k) ? null : type === "json" ? JSON.parse(store.get(k)) : type === "stream" ? new Blob([store.get(k)]).stream() : store.get(k)),
     put: async (k, v) => void store.set(k, v),
     delete: async (k) => void store.delete(k),
     list: async ({ prefix }) => ({ keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })) }),
@@ -91,6 +91,15 @@ for (let i = 0; i < 6; i++) await hook(message("/login bad", 3));
 await hook(message("/login test-password", 3));
 assert.equal(store.has("owner"), false);
 assert.ok(sent().some((t) => t.startsWith("Слишком много")));
+
+// скачивание IPA: части склеиваются в один файл
+assert.equal((await call("GET", "/download/Spacegram.ipa")).status, 404);
+const parts = [new Uint8Array([1, 2, 3]), new Uint8Array([4, 5])];
+store.set("ipa", JSON.stringify({ id: "a1", parts: 2, size: 5, version: "7", sha256: "x" }));
+parts.forEach((part, i) => store.set(`ipapart:a1:${i}`, part));
+const download = await call("GET", "/download/Spacegram.ipa");
+assert.deepEqual([...new Uint8Array(await download.arrayBuffer())], [1, 2, 3, 4, 5]);
+assert.equal((await (await call("GET", "/download/info")).json()).version, "7");
 
 // сканер
 assert.equal(scanPlugin('spacegram.log("hi")').level, "low");
