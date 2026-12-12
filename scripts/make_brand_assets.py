@@ -408,12 +408,15 @@ def main():
                    "info": {"author": "xcode", "version": 1}}, open(os.path.join(d, "Contents.json"), "w"), indent=2)
         if preview:
             save_png(settings_row_icon(pro, 256), os.path.join(preview, "row_" + imageset + ".png"))
-    # mascot icon for the Plugins / Tools rows
-    import make_mascot
+    # mascot icon for the Plugins row
     d = os.path.join(sg, "SpacegramPlugins.imageset")
     os.makedirs(d, exist_ok=True)
     from PIL import ImageDraw as _Draw
-    icon = make_mascot.mascot(256, bg=True)
+    mascot_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "mascot.png")
+    mascot = Image.open(mascot_path).convert("RGBA").resize((236, 236), Image.LANCZOS)
+    shade = Image.linear_gradient("L").resize((256, 256))
+    icon = Image.composite(Image.new("RGBA", (256, 256), (11, 6, 32, 255)), Image.new("RGBA", (256, 256), (58, 28, 113, 255)), shade)
+    icon.alpha_composite(mascot, (10, 10))
     mask = Image.new("L", icon.size, 0)
     _Draw.Draw(mask).rounded_rectangle((0, 0, 255, 255), radius=68, fill=255)
     icon.putalpha(mask)
