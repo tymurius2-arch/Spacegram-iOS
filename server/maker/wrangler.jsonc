@@ -1,7 +1,5 @@
 {
   "name": "spacegram-maker",
-  "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" },
-  "services": [{ "binding": "API", "service": "spacegram-plugins" }]
+  "assets": { "directory": "./public" }
 }

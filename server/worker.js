@@ -3,7 +3,6 @@
 import { scanPlugin, formatReport } from "./scan.js";
 
 const LIMITS = { name: 48, author: 48, version: 16, description: 500, code: 100_000, avatar: 300_000 };
-const BODY_LIMIT = 600_000;
 const SUBMITS_PER_DAY = 5;
 const PENDING_MAX = 50;
 const PENDING_TTL = 30 * 86400;
@@ -81,35 +80,76 @@ export function validateSubmission(body) {
 const readIndex = async (env) => (await env.PLUGINS.get("index", "json")) || [];
 const ownerId = (env) => env.PLUGINS.get("owner");
 
-async function submit(request, env) {
-  if (Number(request.headers.get("content-length") || 0) > BODY_LIMIT) return json({ error: "too_large" }, 413);
-  const raw = await request.text();
-  if (raw.length > BODY_LIMIT) return json({ error: "too_large" }, 413);
+const HELP = [
+  "Чтобы добавить плагин в библиотеку Spacegram, пришлите сюда файл .js.",
+  "В начале файла должны быть строки:",
+  "// @name Название",
+  "// @version 1.0",
+  "// @author Автор",
+  "// @description Что делает плагин",
+  "",
+  "Аватарка по желанию: сначала отправьте картинку (как фото), затем файл.",
+].join("\n");
 
-  const rateKey = "rate:" + (await sha256(request.headers.get("cf-connecting-ip") || "unknown"));
+function pluginHeader(code) {
+  const field = (name) => code.match(new RegExp(`^\\s*//\\s*@${name}[ \\t]+(.+)$`, "m"))?.[1].trim();
+  return { name: field("name"), version: field("version"), author: field("author"), description: field("description") };
+}
+
+async function downloadFile(env, fileId, maxSize) {
+  const info = await tg(env, "getFile", { file_id: fileId });
+  if (!info.ok || !info.result?.file_path) return null;
+  const res = await fetch(`https://api.telegram.org/file/bot${env.BOT_TOKEN.trim()}/${info.result.file_path}`);
+  if (!res.ok) return null;
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  return bytes.length <= maxSize ? bytes : null;
+}
+
+// Заявки принимаются от любого пользователя; одобряет их только владелец.
+async function onSubmission(env, message, owner) {
+  const chat = String(message.chat.id);
+  const reply = (text) => tg(env, "sendMessage", { chat_id: chat, text });
+
+  if (message.photo) {
+    // берём самый крупный вариант не шире 320 px
+    const photo = [...message.photo].reverse().find((p) => p.width <= 320) || message.photo[0];
+    await env.PLUGINS.put("photo:" + chat, photo.file_id, { expirationTtl: 3600 });
+    return reply("Аватарка принята. Теперь пришлите файл .js.");
+  }
+
+  const file = message.document;
+  if (!/\.js$/i.test(file.file_name || "")) return reply("Нужен файл с расширением .js");
+  if (file.file_size > LIMITS.code) return reply("Файл больше 100 КБ.");
+  if (!owner) return reply("Приём заявок ещё не открыт.");
+
+  const rateKey = "rate:" + chat;
   const used = Number(await env.PLUGINS.get(rateKey)) || 0;
-  if (used >= SUBMITS_PER_DAY) return json({ error: "rate_limited" }, 429);
-
-  let body;
-  try {
-    body = JSON.parse(raw);
-  } catch {
-    return json({ error: "bad_json" }, 400);
-  }
-  const checked = validateSubmission(body);
-  if (checked.error) return json({ error: checked.error }, 400);
-
-  const owner = await ownerId(env);
-  if (!owner) return json({ error: "moderation_not_ready" }, 503);
+  if (used >= SUBMITS_PER_DAY) return reply("Слишком много заявок. Попробуйте завтра.");
   if ((await env.PLUGINS.list({ prefix: "pend:" })).keys.length >= PENDING_MAX) {
-    return json({ error: "queue_full" }, 429);
+    return reply("Очередь на проверку заполнена. Попробуйте позже.");
+  }
+  await env.PLUGINS.put(rateKey, String(used + 1), { expirationTtl: 86400 });
+
+  const bytes = await downloadFile(env, file.file_id, LIMITS.code);
+  if (!bytes) return reply("Не удалось скачать файл. Попробуйте ещё раз.");
+  const code = new TextDecoder().decode(bytes);
+
+  let avatar;
+  const photoId = await env.PLUGINS.get("photo:" + chat);
+  if (photoId) {
+    const image = await downloadFile(env, photoId, LIMITS.avatar);
+    if (image) avatar = btoa(image.reduce((text, byte) => text + String.fromCharCode(byte), ""));
   }
 
-  await env.PLUGINS.put(rateKey, String(used + 1), { expirationTtl: 86400 });
+  const checked = validateSubmission({ ...pluginHeader(code), code, avatar });
+  if (checked.error) {
+    return reply(`Не хватает или слишком длинное поле: ${checked.error.replace("bad_", "@")}\n\n${HELP}`);
+  }
   const id = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("");
   await env.PLUGINS.put("pend:" + id, JSON.stringify(checked), { expirationTtl: PENDING_TTL });
+  await env.PLUGINS.delete("photo:" + chat);
   await notifyModerator(env, owner, id, checked);
-  return json({ ok: true, id });
+  return reply("Отправлено на проверку. После одобрения плагин появится в библиотеке.");
 }
 
 async function notifyModerator(env, owner, id, { meta, code, avatar }) {
@@ -201,12 +241,18 @@ async function login(env, message, password) {
 }
 
 async function onMessage(env, message) {
-  if (message.chat?.type !== "private" || typeof message.text !== "string") return;
+  if (message.chat?.type !== "private") return;
+  if (message.document || message.photo) return onSubmission(env, message, await ownerId(env));
+  if (typeof message.text !== "string") return;
   const chat = String(message.chat.id);
   const [command, ...rest] = message.text.trim().split(/\s+/);
   const argument = rest.join(" ");
 
   if (command === "/login") return login(env, message, argument);
+  if (command === "/start" || command === "/help") {
+    await tg(env, "sendMessage", { chat_id: chat, text: HELP });
+    return;
+  }
 
   const owner = await ownerId(env);
   if (owner && owner !== chat) return;
@@ -309,8 +355,6 @@ export default {
 
     if (request.method === "GET") return serveLibrary(env, pathname);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-
-    if (pathname === "/submit") return submit(request, env);
 
     if (pathname === "/setup") {
       if (!(await sameSecret(request.headers.get("x-setup-secret"), env.WEBHOOK_SECRET))) {

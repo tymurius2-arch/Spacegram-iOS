@@ -20,7 +20,7 @@
   <section class="hero">
     <div>
       <h1>Сделайте свой плагин</h1>
-      <p class="lead">Напишите код на JavaScript, скачайте файл и проверьте его у себя. Когда всё работает, отправьте на проверку: после одобрения плагин появится в библиотеке Spacegram.</p>
+      <p class="lead">Напишите код на JavaScript, скачайте файл и проверьте его у себя. Когда всё работает, отправьте боту: после проверки плагин появится в библиотеке Spacegram.</p>
       <a class="button" href="#editor">Открыть редактор</a>
     </div>
     <img class="mascot" src="mascot.png" alt="Маскот Spacegram" width="260" height="260">
@@ -28,20 +28,16 @@
 
   <section id="editor">
     <h2>Редактор</h2>
-    <form id="submit-form" class="wide">
+    <form id="editor-form" class="wide">
       <label>Открыть готовый файл .js <input name="file" type="file" accept=".js"></label>
       <label>Код плагина <textarea class="editor" name="code" spellcheck="false" required></textarea></label>
       <div class="row"><button class="button ghost" type="button" id="save">Скачать .js</button></div>
-      <p class="note">Проверка на телефоне: в Spacegram откройте «Плагины», «Установить из файла», выберите скачанный файл и включите его.</p>
-      <h3>Отправить в библиотеку</h3>
-      <label>Название <input name="name" maxlength="48" required></label>
-      <label>Автор <input name="author" maxlength="48" required></label>
-      <label>Версия <input name="version" maxlength="16" value="1.0" required></label>
-      <label>Описание <textarea name="description" maxlength="500" rows="3" required></textarea></label>
-      <label>Аватарка (необязательно) <input name="avatar" type="file" accept="image/png,image/jpeg"></label>
-      <button class="button" type="submit">Отправить на проверку</button>
       <p id="form-status" role="status"></p>
+      <p class="note">Проверка на телефоне: в Spacegram откройте «Плагины», «Установить из файла», выберите скачанный файл и включите его.</p>
     </form>
+    <h3>Добавить в библиотеку</h3>
+    <p>Скачайте файл и отправьте его боту <b>@spacegramm_bot</b>. Аватарка по желанию: сначала картинка, затем файл.</p>
+    <p><a class="button" href="https://t.me/spacegramm_bot" rel="noopener">Открыть @spacegramm_bot</a></p>
   </section>
 
   <section id="api">
