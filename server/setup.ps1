@@ -7,15 +7,36 @@ function Invoke-Wrangler {
     if ($LASTEXITCODE -ne 0) { throw "wrangler $args" }
 }
 
-Invoke-Wrangler login
+$env:WRANGLER_HIDE_BANNER = 'true'
+
+function Test-Login {
+    $who = npx --yes wrangler@4 whoami | Out-String
+    return ($who -notmatch 'not authenticated')
+}
+if (-not (Test-Login)) {
+    Invoke-Wrangler login
+    if (-not (Test-Login)) { throw 'Вход в Cloudflare не выполнен. Запустите скрипт снова и нажмите Allow в браузере.' }
+}
+
+function Find-Namespace {
+    $list = npx --yes wrangler@4 kv namespace list | Out-String
+    foreach ($item in [regex]::Matches($list, '\{[^{}]*\}')) {
+        if ($item.Value -match '"title":\s*"[^"]*PLUGINS"' -and $item.Value -match '"id":\s*"([0-9a-f]{32})"') {
+            return $Matches[1]
+        }
+    }
+}
 
 $config = Get-Content -Raw -Encoding utf8 wrangler.jsonc
 if ($config -match 'KV_ID_PLACEHOLDER') {
-    $output = npx --yes wrangler@4 kv namespace create PLUGINS | Out-String
-    Write-Host $output
-    if ($output -notmatch '[0-9a-f]{32}') { throw 'Не удалось получить ID хранилища' }
-    $config = $config -replace 'KV_ID_PLACEHOLDER', $Matches[0]
-    [IO.File]::WriteAllText("$PSScriptRoot\wrangler.jsonc", $config)
+    $id = Find-Namespace
+    if (-not $id) {
+        # вывод не перехватывается: если Cloudflare откажет, причина будет видна на экране
+        npx --yes wrangler@4 kv namespace create PLUGINS
+        $id = Find-Namespace
+    }
+    if (-not $id) { throw 'Хранилище не создано. Причина в красных строках выше. Часто это неподтверждённая почта в Cloudflare.' }
+    [IO.File]::WriteAllText("$PSScriptRoot\wrangler.jsonc", ($config -replace 'KV_ID_PLACEHOLDER', $id))
 }
 
 Write-Host "`nСейчас попросят токен бота (из @BotFather)"
