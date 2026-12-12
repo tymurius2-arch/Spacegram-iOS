@@ -1,0 +1,6 @@
+{
+  "name": "spacegram-plugins",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [{ "binding": "PLUGINS", "id": "KV_ID_PLACEHOLDER" }]
+}
