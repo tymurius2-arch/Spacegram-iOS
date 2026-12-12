@@ -68,3 +68,16 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 18px rgba(1
   *,*::before{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
 }
+
+/* все функции */
+.all{margin-top:20px}
+.all summary{list-style:none}
+.all summary::-webkit-details-marker{display:none}
+.all .opened,.all[open] .closed{display:none}
+.all[open] .opened{display:inline}
+.all .cards{margin-top:16px}
+.all[open] article{animation:rise .5s ease both}
+.all[open] article:nth-child(2){animation-delay:.08s}
+.all[open] article:nth-child(3){animation-delay:.16s}
+.all[open] article:nth-child(4){animation-delay:.24s}
+.all[open] article:nth-child(5){animation-delay:.32s}
