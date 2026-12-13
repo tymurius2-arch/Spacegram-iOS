@@ -1,7 +1,8 @@
 ﻿# Выкладывает IPA на сайт (для кнопки «Скачать IPA»). Запускать после setup.ps1.
 param(
     [string]$Ipa,
-    [string]$Version
+    [string]$Version,
+    [switch]$Yes
 )
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -15,7 +16,7 @@ if (-not $Ipa) {
 $file = Get-Item -LiteralPath $Ipa
 if (-not $Version) { $Version = Get-Date -Format 'yyyy.MM.dd' }
 Write-Host "Файл: $($file.FullName)  версия: $Version"
-if ((Read-Host 'Он станет доступен всем по ссылке. Выложить? (да/нет)') -ne 'да') { return }
+if (-not $Yes -and (Read-Host 'Он станет доступен всем по ссылке. Выложить? (да/нет)') -ne 'да') { return }
 
 function Invoke-Wrangler {
     npx.cmd --yes wrangler@4 @args
